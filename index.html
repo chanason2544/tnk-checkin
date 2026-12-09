@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="loadFallbackXlsx()"></script>
   <style>
     :root {
       --bg-page: #F3F8FC;
@@ -19,7 +19,6 @@
 
       --text-main: #1E293B;
       --text-muted: #64748B;
-      --text-light: #94A3B8;
 
       --primary: #0284C7;
       --primary-hover: #0369A1;
@@ -95,6 +94,24 @@
     .brand-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); line-height: 1.25; }
     .brand-subtitle { font-size: 0.84rem; color: var(--primary); font-weight: 500; }
     .user-pill-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      background: var(--bg-soft-emerald);
+      color: var(--success);
+      border: 1px solid #A7F3D0;
+    }
+    .sync-badge.offline {
+      background: var(--bg-soft-amber);
+      color: #92400E;
+      border-color: #FDE68A;
+    }
 
     .user-chip {
       display: inline-flex;
@@ -369,7 +386,10 @@
           <div class="brand-subtitle">ระบบเช็กชื่อเข้า-ออกบุคลากร &amp; สะสมคะแนนความตรงต่อเวลา</div>
         </div>
       </div>
-      <div id="headerUserArea" class="user-pill-area"></div>
+      <div class="user-pill-area">
+        <span id="cloudSyncBadge" class="sync-badge offline">☁️ รอเชื่อมต่อ Google Sheets</span>
+        <div id="headerUserArea" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;"></div>
+      </div>
     </header>
 
     <section id="loginView" class="login-wrapper">
@@ -429,7 +449,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">ลงเวลาปฏิบัติราชการ (<span id="liveClockText">00:00:00</span>)</h2>
-              <button type="button" class="btn btn-outline btn-sm" onclick="requestDeviceGps()">📡 รีเฟรช GPS</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 ซิงก์ข้อมูลล่าสุด</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="requestDeviceGps()">📡 รีเฟรช GPS</button>
+              </div>
             </div>
 
             <div id="locationBanner" class="status-banner warn">
@@ -461,7 +484,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 ประวัติการลงเวลาและการปรับคะแนนล่าสุด</h2>
+            <h2 class="card-title">📋 ประวัติการลงเวลาและการปรับคะแนนล่าสุด (รวมทุกคน)</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportLogsCSV()">📥 ส่งออก CSV</button>
           </div>
           <div class="table-wrap">
@@ -486,6 +509,7 @@
           <div class="card-header">
             <h2 class="card-title">🏆 กระดานคะแนนสะสมประจำภาคเรียน</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 อัปเดตอันดับล่าสุด</button>
               <select id="deptFilter" class="form-control" style="width:auto;" onchange="renderLeaderboard()">
                 <option value="ALL">ทุกกลุ่มสาระ / ฝ่ายงาน</option>
               </select>
@@ -535,7 +559,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสม</h2>
-              <p style="font-size:0.82rem; color:var(--text-muted);">เพิ่มบุคลากรรายบุคคล นำเข้าผ่าน Excel/CSV อัปโหลดรูปภาพ และแก้ไข/ลบคะแนนสะสมได้โดยตรง</p>
+              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อและคะแนนจะซิงก์ขึ้น Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📄 โหลดไฟล์ต้นแบบ (.csv)</button>
@@ -568,10 +592,18 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🗺️ กำหนดพื้นที่รอบวงโรงเรียน &amp; พิกัด</h2>
+              <h2 class="card-title">🗺️ กำหนดพื้นที่รอบวงโรงเรียน &amp; Google Sheets</h2>
             </div>
 
             <form onsubmit="handleSaveSettings(event)">
+              <div class="form-group" style="background:var(--bg-soft); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
+                <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
+                <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">
+                  ลิงก์ปัจจุบันถูกฝังไว้ในระบบแล้ว สามารถแก้หรืออัปเดตได้ที่นี่เช่นกัน
+                </div>
+              </div>
+
               <div class="form-group">
                 <label class="form-label">ชื่อสถานศึกษา</label>
                 <input type="text" id="setSchoolName" class="form-control" required />
@@ -665,7 +697,7 @@
     </main>
   </div>
 
-  <!-- Modal เพิ่ม / แก้ไขบุคลากร + อัปโหลดรูปภาพ -->
+  <!-- Modal เพิ่ม / แก้ไขบุคลากร -->
   <div id="staffModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -679,7 +711,7 @@
         <div class="avatar-upload-row">
           <div id="staffModalAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
           <div style="flex:1;">
-            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร</div>
+            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร (แสดงในเครื่องนี้)</div>
             <input type="file" id="staffPhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleStaffPhotoChange(event)" />
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" onclick="clearStaffPhoto()">ลบรูปภาพ</button>
@@ -735,7 +767,7 @@
             <input type="number" id="staffPoints" class="form-control" value="0" required />
           </div>
           <div class="form-group">
-            <label class="form-label">สีพื้นหลังอวตาร (กรณีไม่มีรูป)</label>
+            <label class="form-label">สีพื้นหลังอวตาร</label>
             <input type="color" id="staffColor" class="form-control" style="height:40px; padding:4px;" value="#0284C7" />
           </div>
         </div>
@@ -801,7 +833,15 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_PROD_V1';
+    function loadFallbackXlsx() {
+      if (typeof XLSX !== 'undefined') return;
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
+      document.head.appendChild(script);
+    }
+
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwj7MuMKQKa2lIGDppW_ET5ah5fZnzog_u9HEShDl4oTUWLNvO5pMnacjoEwrgwH6wQpg/exec';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V2';
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -820,6 +860,7 @@
 
     const DEFAULT_STATE = {
       settings: {
+        webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
         schoolName: 'โรงเรียนท่านครญาณวโรภาสอุทิศ',
         logoDataUrl: 'logo.png',
         geofenceMode: 'polygon',
@@ -870,6 +911,7 @@
           settings: {
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
+            webAppUrl: (parsed.settings && parsed.settings.webAppUrl) || DEFAULT_GOOGLE_SHEET_URL,
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
               : structuredClone(DEFAULT_POLYGON)
@@ -882,6 +924,99 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getWebAppUrl() {
+      return (state.settings.webAppUrl || DEFAULT_GOOGLE_SHEET_URL || '').trim();
+    }
+
+    function updateSyncBadge(statusText, isOnline) {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!badge) return;
+      badge.textContent = statusText;
+      badge.classList.toggle('offline', !isOnline);
+    }
+
+    async function syncFromGoogleSheet(notify = false) {
+      const url = getWebAppUrl();
+      if (!url) {
+        updateSyncBadge('☁️ ยังไม่ใส่ลิงก์ Google Sheets', false);
+        return;
+      }
+      try {
+        updateSyncBadge('⏳ กำลังซิงก์ข้อมูล...', true);
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          const localPhotos = {};
+          state.staff.forEach((s) => {
+            if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
+          });
+
+          if (Array.isArray(json.data.staff) && json.data.staff.length > 0) {
+            state.staff = json.data.staff.map((s) => ({
+              ...s,
+              photoUrl: localPhotos[s.id] || ''
+            }));
+          }
+          if (Array.isArray(json.data.logs)) {
+            state.logs = json.data.logs;
+          }
+          if (json.data.settings) {
+            state.settings = {
+              ...state.settings,
+              ...json.data.settings,
+              schoolLat: Number(json.data.settings.schoolLat) || state.settings.schoolLat,
+              schoolLng: Number(json.data.settings.schoolLng) || state.settings.schoolLng,
+              allowedRadius: Number(json.data.settings.allowedRadius) || state.settings.allowedRadius,
+              polygon: Array.isArray(json.data.settings.polygon) && json.data.settings.polygon.length >= 3
+                ? json.data.settings.polygon
+                : state.settings.polygon
+            };
+            draftPolygon = structuredClone(state.settings.polygon);
+          }
+          saveState();
+          syncAuthView();
+          renderAll();
+          updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
+          if (notify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+        }
+      } catch (err) {
+        updateSyncBadge('⚠️ ซิงก์ไม่สำเร็จ (ใช้ข้อมูลในเครื่อง)', false);
+        if (notify) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบลิงก์ /exec');
+      }
+    }
+
+    async function pushToGoogleSheet(payload) {
+      const url = getWebAppUrl();
+      if (!url) return;
+      try {
+        updateSyncBadge('⏳ กำลังส่งขึ้น Google Sheets...', true);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          const localPhotos = {};
+          state.staff.forEach((s) => {
+            if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
+          });
+          if (Array.isArray(json.data.staff) && json.data.staff.length > 0) {
+            state.staff = json.data.staff.map((s) => ({ ...s, photoUrl: localPhotos[s.id] || '' }));
+          }
+          if (Array.isArray(json.data.logs)) {
+            state.logs = json.data.logs;
+          }
+          saveState();
+          renderAll();
+          updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
+        }
+      } catch (err) {
+        updateSyncBadge('⚠️ ส่งข้อมูลไม่สำเร็จ', false);
+        showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ');
+      }
     }
 
     function showToast(msg) {
@@ -1032,11 +1167,12 @@
       );
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      await syncFromGoogleSheet(false);
       const code = document.getElementById('loginUsername').value.trim();
       const pass = document.getElementById('loginPassword').value;
-      const found = state.staff.find((s) => s.code.toLowerCase() === code.toLowerCase() && s.password === pass);
+      const found = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase() && String(s.password) === pass);
       if (!found) {
         showToast('รหัสบุคลากรหรือรหัสผ่านไม่ถูกต้อง');
         return;
@@ -1111,7 +1247,7 @@
       }
     }
 
-    function performCheckIn() {
+    async function performCheckIn() {
       const user = getCurrentUser();
       if (!user) return;
       const loc = getLocationStatus();
@@ -1121,30 +1257,45 @@
       }
 
       const now = new Date();
+      const todayStr = now.toISOString().slice(0, 10);
       const mins = now.getHours() * 60 + now.getMinutes();
       const tier = getTierForMinutes(mins);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const timestamp = `${todayStr} ${timeStr}`;
+      const detail = `${tier.label} • ห่าง ${loc.distance} ม.`;
 
       user.points = (Number(user.points) || 0) + tier.points;
       if (tier.points > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
+      user.lastCheckInDate = todayStr;
       user.lastCheckInTime = timeStr;
 
       state.logs.unshift({
         id: 'log-' + Date.now(),
-        timestamp: `วันนี้ ${timeStr}`,
+        timestamp,
         staffId: user.id,
         staffName: user.name,
         type: 'CHECK_IN',
-        detail: `${tier.label} • ห่าง ${loc.distance} ม.`,
+        detail,
         pointsDelta: tier.points
       });
 
       saveState();
       showToast(`เช็กเข้าสำเร็จ (+${tier.points} คะแนน)`);
       renderAll();
+
+      await pushToGoogleSheet({
+        action: 'CHECK_IN',
+        staffId: user.id,
+        staffName: user.name,
+        todayStr,
+        timeStr,
+        timestamp,
+        detail,
+        pointsDelta: tier.points
+      });
     }
 
-    function performCheckOut() {
+    async function performCheckOut() {
       const user = getCurrentUser();
       if (!user) return;
       const loc = getLocationStatus();
@@ -1154,22 +1305,36 @@
       }
 
       const now = new Date();
+      const todayStr = now.toISOString().slice(0, 10);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const timestamp = `${todayStr} ${timeStr}`;
+      const detail = `บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
       user.lastCheckOutTime = timeStr;
 
       state.logs.unshift({
         id: 'log-' + Date.now(),
-        timestamp: `วันนี้ ${timeStr}`,
+        timestamp,
         staffId: user.id,
         staffName: user.name,
         type: 'CHECK_OUT',
-        detail: `บันทึกเวลาออก • ห่าง ${loc.distance} ม.`,
+        detail,
         pointsDelta: 0
       });
 
       saveState();
       showToast('บันทึกเวลาออกโรงเรียนเรียบร้อยแล้ว');
       renderAll();
+
+      await pushToGoogleSheet({
+        action: 'CHECK_OUT',
+        staffId: user.id,
+        staffName: user.name,
+        todayStr,
+        timeStr,
+        timestamp,
+        detail,
+        pointsDelta: 0
+      });
     }
 
     function updateClockOnly() {
@@ -1251,7 +1416,7 @@
         logsBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่มีประวัติการลงเวลา</td></tr>`;
       } else {
         logsBody.innerHTML = state.logs
-          .slice(0, 15)
+          .slice(0, 20)
           .map((log) => {
             const ptsColor = log.pointsDelta > 0 ? 'var(--success)' : log.pointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
             const ptsText = log.pointsDelta > 0 ? `+${log.pointsDelta}` : `${log.pointsDelta}`;
@@ -1289,7 +1454,7 @@
       const sorted = [...state.staff]
         .filter((s) => {
           const matchDept = deptSelect.value === 'ALL' || s.department === deptSelect.value;
-          const matchKey = !keyword || (s.name || '').toLowerCase().includes(keyword) || (s.code || '').toLowerCase().includes(keyword);
+          const matchKey = !keyword || String(s.name || '').toLowerCase().includes(keyword) || String(s.code || '').toLowerCase().includes(keyword);
           return matchDept && matchKey;
         })
         .sort((a, b) => (b.points || 0) - (a.points || 0));
@@ -1354,7 +1519,7 @@
       `;
     }
 
-    function handleChangePassword(e) {
+    async function handleChangePassword(e) {
       e.preventDefault();
       const user = getCurrentUser();
       const newPass = document.getElementById('newPasswordInput').value.trim();
@@ -1363,9 +1528,9 @@
       saveState();
       document.getElementById('newPasswordInput').value = '';
       showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
-    // Admin Staff, Excel Import & Score
     function renderAdminStaffTable() {
       document.getElementById('adminStaffBody').innerHTML = state.staff
         .map((person) => `
@@ -1426,13 +1591,13 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (typeof XLSX === 'undefined') {
-        showToast('ไม่พบไลบรารีอ่านไฟล์ Excel กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+        showToast('ไม่พบไลบรารีสำหรับไฟล์ Excel โปรดเชื่อมต่ออินเทอร์เน็ต หรือใช้ไฟล์ .csv แทนครับ');
         e.target.value = '';
         return;
       }
 
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           const data = new Uint8Array(ev.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
@@ -1462,7 +1627,7 @@
             const ptsStr = pickField(row, ['คะแนนเริ่มต้น', 'คะแนน', 'points']);
             const points = ptsStr !== '' && !Number.isNaN(Number(ptsStr)) ? Number(ptsStr) : 0;
 
-            const existingIdx = state.staff.findIndex((s) => s.code.toLowerCase() === code.toLowerCase());
+            const existingIdx = state.staff.findIndex((s) => String(s.code).toLowerCase() === code.toLowerCase());
             if (existingIdx !== -1) {
               state.staff[existingIdx] = {
                 ...state.staff[existingIdx],
@@ -1498,6 +1663,7 @@
           saveState();
           renderAll();
           showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} คน, อัปเดต ${updated} คน`);
+          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
         } catch (err) {
           showToast('อ่านไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบรูปแบบคอลัมน์');
         } finally {
@@ -1572,7 +1738,7 @@
       }
     }
 
-    function handleSaveStaff(e) {
+    async function handleSaveStaff(e) {
       e.preventDefault();
       const editingId = document.getElementById('staffEditingId').value;
       const code = document.getElementById('staffCode').value.trim();
@@ -1585,7 +1751,7 @@
       const points = Number(document.getElementById('staffPoints').value) || 0;
       const color = document.getElementById('staffColor').value || '#0284C7';
 
-      const duplicate = state.staff.find((s) => s.code.toLowerCase() === code.toLowerCase() && s.id !== editingId);
+      const duplicate = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase() && s.id !== editingId);
       if (duplicate) {
         showToast('รหัสบุคลากรนี้ถูกใช้งานแล้ว');
         return;
@@ -1619,9 +1785,10 @@
       closeStaffModal();
       syncAuthView();
       renderAll();
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
-    function deleteStaffMember(staffId) {
+    async function deleteStaffMember(staffId) {
       if (staffId === state.currentUserId) {
         showToast('ไม่สามารถลบบัญชีที่กำลังล็อกอินอยู่ได้');
         return;
@@ -1632,6 +1799,7 @@
       saveState();
       showToast('ลบบัญชีบุคลากรเรียบร้อยแล้ว');
       renderAll();
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
     function openScoreModal(staffId) {
@@ -1661,7 +1829,7 @@
       if (!reasonInput.value.trim()) reasonInput.value = 'ลบคะแนนสะสมเป็น 0 โดยผู้ดูแลระบบ';
     }
 
-    function handleUpdateScoreSubmit(e) {
+    async function handleUpdateScoreSubmit(e) {
       e.preventDefault();
       const staffId = document.getElementById('scoreTargetStaffId').value;
       const person = state.staff.find((s) => s.id === staffId);
@@ -1672,24 +1840,26 @@
       const reason = document.getElementById('scoreReasonInput').value.trim();
 
       person.points = newPoints;
-      state.logs.unshift({
+      const logEntry = {
         id: 'log-' + Date.now(),
-        timestamp: 'ปรับโดย Admin',
+        timestamp: new Date().toISOString().slice(0, 10) + ' (ปรับโดย Admin)',
         staffId: person.id,
         staffName: person.name,
         type: 'ADMIN_ADJUST',
         detail: `${reason} (${oldPoints} → ${newPoints} คะแนน)`,
         pointsDelta: newPoints - oldPoints
-      });
+      };
+      state.logs.unshift(logEntry);
 
       saveState();
       closeScoreModal();
       showToast(`อัปเดตคะแนนของ ${person.name} เป็น ${newPoints} คะแนน`);
       renderAll();
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff, logEntry });
     }
 
-    // Settings & Polygon Editor
     function fillSettingsForm() {
+      document.getElementById('setWebAppUrl').value = getWebAppUrl();
       document.getElementById('setSchoolName').value = state.settings.schoolName || '';
       document.getElementById('setGeofenceMode').value = state.settings.geofenceMode || 'polygon';
       document.getElementById('setLat').value = state.settings.schoolLat;
@@ -1850,7 +2020,7 @@
       reader.readAsDataURL(file);
     }
 
-    function handleSaveSettings(e) {
+    async function handleSaveSettings(e) {
       e.preventDefault();
       const geofenceMode = document.getElementById('setGeofenceMode').value;
       if (geofenceMode === 'polygon' && draftPolygon.length < 3) {
@@ -1858,6 +2028,7 @@
         return;
       }
 
+      state.settings.webAppUrl = document.getElementById('setWebAppUrl').value.trim();
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
@@ -1869,6 +2040,9 @@
       applySchoolBranding();
       renderAll();
       showToast('บันทึกการตั้งค่าระบบและเส้นรอบวงพื้นที่เรียบร้อยแล้ว');
+
+      await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings });
+      await syncFromGoogleSheet(false);
     }
 
     function exportLogsCSV() {
@@ -1899,7 +2073,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.staff || !parsed.settings) throw new Error('Invalid format');
@@ -1910,6 +2084,7 @@
           renderAll();
           if (getCurrentUser()?.role === 'admin') fillSettingsForm();
           showToast('กู้คืนข้อมูลเรียบร้อยแล้ว');
+          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
         } catch (err) {
           showToast('ไฟล์สำรองไม่ถูกต้อง');
         }
@@ -1918,18 +2093,19 @@
     }
 
     function resetSystemToDefault() {
-      if (!confirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
+      if (!confirm('ยืนยันการรีเซ็ตข้อมูลในเครื่องนี้กลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
       draftPolygon = structuredClone(DEFAULT_POLYGON);
       saveState();
       syncAuthView();
       renderAll();
       if (getCurrentUser()?.role === 'admin') fillSettingsForm();
-      showToast('รีเซ็ตระบบเรียบร้อยแล้ว');
+      showToast('รีเซ็ตระบบในเครื่องนี้เรียบร้อยแล้ว');
     }
 
     applySchoolBranding();
     syncAuthView();
+    syncFromGoogleSheet(false);
     if (getCurrentUser()) {
       requestDeviceGps();
       renderAll();
