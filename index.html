@@ -16,6 +16,7 @@
       --bg-soft-amber: #FFF8EB;
       --bg-soft-emerald: #ECFDF5;
       --bg-soft-rose: #FFF1F2;
+      --bg-soft-violet: #F5F3FF;
 
       --text-main: #1E293B;
       --text-muted: #64748B;
@@ -30,6 +31,7 @@
 
       --success: #059669;
       --danger: #E11D48;
+      --violet: #6D28D9;
       --border: #DCE7F0;
       --border-strong: #C5D6E6;
 
@@ -144,6 +146,21 @@
     .role-tag.admin { background: #DBEAFE; color: #0369A1; }
     .role-tag.staff { background: var(--bg-soft-emerald); color: var(--success); }
 
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .status-pill.pending { background: var(--bg-soft-amber); color: #92400E; border: 1px solid #FDE68A; }
+    .status-pill.approved { background: var(--bg-soft-emerald); color: var(--success); border: 1px solid #A7F3D0; }
+    .status-pill.rejected { background: var(--bg-soft-rose); color: var(--danger); border: 1px solid #FECDD3; }
+    .status-pill.exempt { background: var(--bg-soft-violet); color: var(--violet); border: 1px solid #DDD6FE; }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -164,6 +181,8 @@
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
     .btn-amber { background: var(--accent-bright); color: #FFFFFF; }
     .btn-amber:hover:not(:disabled) { background: var(--accent); transform: translateY(-1px); }
+    .btn-success-soft { background: var(--bg-soft-emerald); color: var(--success); border-color: #A7F3D0; }
+    .btn-success-soft:hover:not(:disabled) { background: #D1FAE5; }
     .btn-danger-soft { background: var(--bg-soft-rose); color: var(--danger); border-color: #FECDD3; }
     .btn-danger-soft:hover:not(:disabled) { background: #FFE4E6; }
     .btn-outline { background: #FFFFFF; color: var(--text-main); border-color: var(--border-strong); }
@@ -188,6 +207,19 @@
     }
     .nav-tab:hover { border-color: var(--primary); color: var(--primary); background: var(--bg-soft); }
     .nav-tab.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22); }
+
+    .tab-counter {
+      background: rgba(2, 132, 199, 0.14);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+    }
+    .nav-tab.active .tab-counter {
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
 
     .login-wrapper {
       max-width: 440px;
@@ -248,6 +280,7 @@
     }
     .status-banner.ok { background: var(--bg-soft-emerald); border-color: #A7F3D0; color: #065F46; }
     .status-banner.warn { background: var(--bg-soft-rose); border-color: #FECDD3; color: #9F1239; }
+    .status-banner.leave { background: var(--bg-soft-violet); border-color: #DDD6FE; color: #4C1D95; }
 
     .cute-checkin-result {
       margin-top: 14px;
@@ -283,6 +316,14 @@
     .checkin-btn.out { background: var(--bg-soft); color: var(--text-main); border: 1.5px solid var(--border-strong); }
     .checkin-btn:hover:not(:disabled) { transform: translateY(-2px); }
     .checkin-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .leave-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      border: 1px solid var(--border-strong);
+    }
 
     .tier-list { display: flex; flex-direction: column; gap: 8px; }
     .tier-item {
@@ -375,6 +416,7 @@
     .modal-title { font-size: 1.05rem; font-weight: 700; }
 
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .avatar-upload-row { display: flex; align-items: center; gap: 14px; background: var(--bg-soft); padding: 12px; border-radius: var(--radius-md); border: 1px dashed var(--border-strong); margin-bottom: 14px; }
 
     .toast {
@@ -404,7 +446,7 @@
     }
     @media (max-width: 640px) {
       .podium-grid { grid-template-columns: 1fr; }
-      .checkin-actions, .form-grid-2, .tier-editor-top { grid-template-columns: 1fr; }
+      .checkin-actions, .form-grid-2, .form-grid-3, .tier-editor-top { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -451,6 +493,9 @@
         <button type="button" class="nav-tab active" data-tab="checkin" onclick="switchTab('checkin')">📍 เช็กชื่อเข้า-ออก</button>
         <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับคะแนนสะสม</button>
         <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ของฉัน</button>
+        <button type="button" class="nav-tab hidden" id="navAdminLeave" data-tab="admin-leave" onclick="switchTab('admin-leave')">
+          📝 คำขอลา / ไปราชการ (Admin) <span id="pendingLeaveBadge" class="tab-counter">0</span>
+        </button>
         <button type="button" class="nav-tab hidden" id="navAdminStaff" data-tab="admin-staff" onclick="switchTab('admin-staff')">👥 จัดการบุคลากร (Admin)</button>
         <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ &amp; พื้นที่</button>
       </nav>
@@ -511,6 +556,37 @@
               <span style="font-size:1.4rem;">🧸</span>
               <span id="cuteCheckInText"></span>
             </div>
+
+            <div class="leave-box">
+              <div class="card-header" style="margin-bottom:10px;">
+                <h3 class="card-title" style="font-size:0.96rem;">📨 แจ้งลาป่วย / ลากิจ / ไปราชการ (ไม่ต้องลงเวลาในวันที่แจ้ง)</h3>
+              </div>
+              <form id="leaveRequestForm" onsubmit="handleSubmitLeaveRequest(event)">
+                <div class="form-grid-3">
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label" for="leaveTypeSelect">ประเภท</label>
+                    <select id="leaveTypeSelect" class="form-control">
+                      <option value="ลาป่วย">🤒 ลาป่วย</option>
+                      <option value="ลากิจ">📋 ลากิจ</option>
+                      <option value="ไปราชการ">🚗 ไปราชการ</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label" for="leaveStartDate">ตั้งแต่วันที่</label>
+                    <input type="date" id="leaveStartDate" class="form-control" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label" for="leaveEndDate">ถึงวันที่</label>
+                    <input type="date" id="leaveEndDate" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label class="form-label" for="leaveNoteInput">รายละเอียด / หมายเหตุส่งถึงแอดมิน</label>
+                  <input type="text" id="leaveNoteInput" class="form-control" placeholder="เช่น มีไข้/พบแพทย์ หรือ ไปอบรมที่ สพม." />
+                </div>
+                <button type="submit" class="btn btn-amber btn-sm">✉️ ส่งเรื่องแจ้งแอดมินทันที</button>
+              </form>
+            </div>
           </div>
 
           <div class="card">
@@ -518,6 +594,26 @@
               <h2 class="card-title">⏱️ เกณฑ์คะแนนความตรงต่อเวลา</h2>
             </div>
             <div id="tierListContainer" class="tier-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📌 รายการแจ้งลาป่วย / ลากิจ / ไปราชการ ของฉัน</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่แจ้ง</th>
+                  <th>ประเภท</th>
+                  <th>ช่วงวันที่</th>
+                  <th>รายละเอียด</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="myLeaveRequestsBody"></tbody>
+            </table>
           </div>
         </div>
 
@@ -649,6 +745,44 @@
               </div>
               <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-admin-leave" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📝 จัดการคำขอลาป่วย / ลากิจ / ไปราชการ</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                ครูที่ส่งเรื่องแล้วจะได้รับการยกเว้นไม่ต้องลงเวลาในวันที่แจ้งทันที แอดมินสามารถกดอนุมัติ/รับทราบ หรือยกเลิก/ปฏิเสธได้ตามต้องการ
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="leaveFilterSelect" class="form-control" style="width:auto;" onchange="renderAdminLeaveTable()">
+                <option value="ALL">ทุกสถานะ</option>
+                <option value="PENDING">รอรับทราบ / รออนุมัติ</option>
+                <option value="APPROVED">อนุมัติ / รับทราบแล้ว</option>
+                <option value="REJECTED">ยกเลิก / ไม่อนุมัติ</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 ซิงก์คำขอล่าสุด</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วัน-เวลาที่ส่ง</th>
+                  <th>บุคลากร</th>
+                  <th>ประเภท</th>
+                  <th>ช่วงวันที่</th>
+                  <th>รายละเอียด</th>
+                  <th>สถานะ &amp; การยกเว้นลงเวลา</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeaveBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -794,7 +928,7 @@
               <h2 class="card-title">💾 สำรองและกู้คืนข้อมูลทั้งหมด</h2>
             </div>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
-              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
+              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา คำขอลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
             </p>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <button type="button" class="btn btn-outline" onclick="backupAllDataJSON()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
@@ -954,7 +1088,7 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwj7MuMKQKa2lIGDppW_ET5ah5fZnzog_u9HEShDl4oTUWLNvO5pMnacjoEwrgwH6wQpg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V3';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V4';
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1031,6 +1165,7 @@
           photoUrl: ''
         }
       ],
+      leaveRequests: [],
       logs: []
     };
 
@@ -1084,6 +1219,7 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
+          leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
           settings: {
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
@@ -1139,6 +1275,9 @@
           }
           if (Array.isArray(json.data.logs)) {
             state.logs = json.data.logs;
+          }
+          if (Array.isArray(json.data.leaveRequests)) {
+            state.leaveRequests = json.data.leaveRequests;
           }
           if (json.data.settings) {
             let parsedTiers = state.settings.tiers;
@@ -1200,6 +1339,9 @@
           if (Array.isArray(json.data.logs)) {
             state.logs = json.data.logs;
           }
+          if (Array.isArray(json.data.leaveRequests)) {
+            state.leaveRequests = json.data.leaveRequests;
+          }
           saveState();
           renderAll();
           updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
@@ -1242,6 +1384,25 @@
 
     function getCurrentUser() {
       return state.staff.find((s) => s.id === state.currentUserId) || null;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getActiveLeaveForUserOnDate(userId, dateISO) {
+      if (!userId || !dateISO) return null;
+      return (state.leaveRequests || []).find((req) => {
+        if (req.staffId !== userId) return false;
+        if (req.status === 'REJECTED') return false;
+        const start = req.startDate || '';
+        const end = req.endDate || start;
+        return dateISO >= start && dateISO <= end;
+      }) || null;
     }
 
     function renderAvatar(person, sizeClass = '') {
@@ -1425,8 +1586,13 @@
       appView.classList.remove('hidden');
 
       const isAdmin = user.role === 'admin';
+      document.getElementById('navAdminLeave').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminStaff').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
+
+      const pendingCount = (state.leaveRequests || []).filter((r) => r.status === 'PENDING').length;
+      const badgeEl = document.getElementById('pendingLeaveBadge');
+      if (badgeEl) badgeEl.textContent = String(pendingCount);
 
       headerUserArea.innerHTML = `
         <div class="user-chip">
@@ -1442,7 +1608,7 @@
 
     function switchTab(tabName) {
       const user = getCurrentUser();
-      if ((tabName === 'admin-staff' || tabName === 'admin-settings') && (!user || user.role !== 'admin')) {
+      if ((tabName === 'admin-staff' || tabName === 'admin-settings' || tabName === 'admin-leave') && (!user || user.role !== 'admin')) {
         showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น');
         return;
       }
@@ -1451,7 +1617,7 @@
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
 
-      ['checkin', 'leaderboard', 'profile', 'admin-staff', 'admin-settings'].forEach((t) => {
+      ['checkin', 'leaderboard', 'profile', 'admin-leave', 'admin-staff', 'admin-settings'].forEach((t) => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -1465,9 +1631,109 @@
       }
     }
 
+    async function handleSubmitLeaveRequest(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const leaveType = document.getElementById('leaveTypeSelect').value;
+      const startDate = document.getElementById('leaveStartDate').value;
+      const endDate = document.getElementById('leaveEndDate').value;
+      const note = document.getElementById('leaveNoteInput').value.trim();
+
+      if (!startDate || !endDate) {
+        showToast('กรุณาเลือกวันที่เริ่มและสิ้นสุด');
+        return;
+      }
+      if (endDate < startDate) {
+        showToast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น');
+        return;
+      }
+
+      const now = new Date();
+      const createdAt = `${getTodayISO()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const reqItem = {
+        id: 'lv-' + Date.now(),
+        createdAt,
+        staffId: user.id,
+        staffName: user.name,
+        department: user.department || '-',
+        leaveType,
+        startDate,
+        endDate,
+        note,
+        status: 'PENDING',
+        adminActionNote: ''
+      };
+
+      state.leaveRequests.unshift(reqItem);
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        timestamp: createdAt,
+        staffId: user.id,
+        staffName: user.name,
+        type: 'LEAVE_REQUEST',
+        detail: `${leaveType} (${startDate} ถึง ${endDate})${note ? ' • ' + note : ''} — ยกเว้นไม่ต้องลงเวลา`,
+        pointsDelta: 0
+      });
+
+      document.getElementById('leaveNoteInput').value = '';
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast(`ส่งเรื่อง${leaveType}ถึงแอดมินเรียบร้อยแล้วครับ ระบบยกเว้นการลงเวลาในวันที่แจ้งให้แล้ว 🌸`);
+
+      await pushToGoogleSheet({
+        action: 'SAVE_LEAVE_REQUEST',
+        leaveRequest: reqItem,
+        leaveRequests: state.leaveRequests,
+        logEntry: state.logs[0]
+      });
+    }
+
+    async function updateLeaveStatus(leaveId, newStatus) {
+      const user = getCurrentUser();
+      if (!user || user.role !== 'admin') return;
+      const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
+      if (!item) return;
+
+      item.status = newStatus;
+      item.updatedAt = getTodayISO();
+      const statusText = newStatus === 'APPROVED' ? 'อนุมัติ / รับทราบแล้ว' : 'ยกเลิก / ไม่อนุมัติ';
+
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (Admin)`,
+        staffId: item.staffId,
+        staffName: item.staffName,
+        type: 'LEAVE_STATUS',
+        detail: `${item.leaveType} (${item.startDate} ถึง ${item.endDate}) -> ${statusText}`,
+        pointsDelta: 0
+      });
+
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast(`อัปเดตสถานะคำขอของ ${item.staffName} เป็น "${statusText}" แล้ว`);
+
+      await pushToGoogleSheet({
+        action: 'UPDATE_LEAVE_STATUS',
+        leaveRequest: item,
+        leaveRequests: state.leaveRequests,
+        logEntry: state.logs[0]
+      });
+    }
+
     async function performCheckIn() {
       const user = getCurrentUser();
       if (!user) return;
+      const todayStr = getTodayISO();
+      const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
+      if (activeLeave) {
+        showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาเข้าครับ 🌸`);
+        return;
+      }
+
       const loc = getLocationStatus();
       if (!loc.allowed) {
         showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
@@ -1475,7 +1741,6 @@
       }
 
       const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
       const mins = now.getHours() * 60 + now.getMinutes();
       const tier = getTierForMinutes(mins);
       const pts = Number(tier.points) || 0;
@@ -1528,6 +1793,13 @@
     async function performCheckOut() {
       const user = getCurrentUser();
       if (!user) return;
+      const todayStr = getTodayISO();
+      const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
+      if (activeLeave) {
+        showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาออกครับ 🌸`);
+        return;
+      }
+
       const loc = getLocationStatus();
       if (!loc.allowed) {
         showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
@@ -1535,7 +1807,6 @@
       }
 
       const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
       const timestamp = `${todayStr} ${timeStr}`;
       const detail = `บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
@@ -1583,6 +1854,8 @@
       const user = getCurrentUser();
       if (!user) return;
 
+      const todayStr = getTodayISO();
+      const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
       const now = new Date();
       const sortedStaff = [...state.staff].sort((a, b) => (b.points || 0) - (a.points || 0));
       const myRank = sortedStaff.findIndex((s) => s.id === user.id) + 1;
@@ -1595,7 +1868,10 @@
 
       const statusEl = document.getElementById('myTodayStatus');
       const timeSubEl = document.getElementById('myTodayTime');
-      if (user.lastCheckInTime) {
+      if (activeLeave) {
+        statusEl.textContent = activeLeave.leaveType;
+        timeSubEl.textContent = `ยกเว้นไม่ต้องลงเวลา (${activeLeave.startDate} - ${activeLeave.endDate})`;
+      } else if (user.lastCheckInDate === todayStr && user.lastCheckInTime) {
         statusEl.textContent = user.lastCheckOutTime ? 'เช็กออกแล้ว' : 'เช็กเข้าแล้ว';
         timeSubEl.textContent = `เข้า ${user.lastCheckInTime}${user.lastCheckOutTime ? ' • ออก ' + user.lastCheckOutTime : ''}`;
       } else {
@@ -1605,29 +1881,37 @@
 
       document.getElementById('distanceStat').textContent = loc.distance !== null ? `${loc.distance} ม.` : 'รอ GPS';
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
-      document.getElementById('previewPointsStat').textContent = formatPointsText(activeTier.points);
-      document.getElementById('previewTierText').textContent = activeTier.label;
+      document.getElementById('previewPointsStat').textContent = activeLeave ? 'ยกเว้น' : formatPointsText(activeTier.points);
+      document.getElementById('previewTierText').textContent = activeLeave ? `แจ้ง${activeLeave.leaveType}วันนี้` : activeTier.label;
 
       const banner = document.getElementById('locationBanner');
       const bannerTitle = document.getElementById('locationBannerTitle');
       const bannerDesc = document.getElementById('locationBannerDesc');
 
-      if (loc.allowed) {
-        banner.className = 'status-banner ok';
-        bannerTitle.textContent = `✅ อยู่ในพื้นที่โรงเรียน (${loc.label})`;
-        bannerDesc.textContent = `ขอบเขต: ${loc.modeText} • ระยะห่างจากจุดกลาง ${loc.distance ?? '-'} เมตร พร้อมเช็กชื่อ`;
+      if (activeLeave) {
+        banner.className = 'status-banner leave';
+        bannerTitle.textContent = `🌸 วันนี้คุณมีรายการ "${activeLeave.leaveType}" — ยกเว้นไม่ต้องลงเวลา`;
+        bannerDesc.textContent = `ช่วงวันที่ ${activeLeave.startDate} ถึง ${activeLeave.endDate}${activeLeave.note ? ' • ' + activeLeave.note : ''} (ระบบไม่หักคะแนนสายและไม่นับว่าขาด)`;
+        document.getElementById('btnCheckIn').disabled = true;
+        document.getElementById('btnCheckOut').disabled = true;
+        document.getElementById('checkInSubLabel').textContent = `ยกเว้นลงเวลา (${activeLeave.leaveType})`;
       } else {
-        banner.className = 'status-banner warn';
-        bannerTitle.textContent = `⛔ ยังไม่อยู่ในพื้นที่เช็กชื่อ (${loc.label})`;
-        bannerDesc.textContent =
-          loc.distance !== null
-            ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด`
-            : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
+        if (loc.allowed) {
+          banner.className = 'status-banner ok';
+          bannerTitle.textContent = `✅ อยู่ในพื้นที่โรงเรียน (${loc.label})`;
+          bannerDesc.textContent = `ขอบเขต: ${loc.modeText} • ระยะห่างจากจุดกลาง ${loc.distance ?? '-'} เมตร พร้อมเช็กชื่อ`;
+        } else {
+          banner.className = 'status-banner warn';
+          bannerTitle.textContent = `⛔ ยังไม่อยู่ในพื้นที่เช็กชื่อ (${loc.label})`;
+          bannerDesc.textContent =
+            loc.distance !== null
+              ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด`
+              : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
+        }
+        document.getElementById('btnCheckIn').disabled = !loc.allowed;
+        document.getElementById('btnCheckOut').disabled = !loc.allowed;
+        document.getElementById('checkInSubLabel').textContent = `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
       }
-
-      document.getElementById('btnCheckIn').disabled = !loc.allowed;
-      document.getElementById('btnCheckOut').disabled = !loc.allowed;
-      document.getElementById('checkInSubLabel').textContent = `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
 
       document.getElementById('tierListContainer').innerHTML = (state.settings.tiers || [])
         .map((rawTier, idx) => {
@@ -1646,6 +1930,8 @@
         })
         .join('');
 
+      renderMyLeaveRequestsTable(user.id);
+
       const logsBody = document.getElementById('recentLogsBody');
       if (!state.logs.length) {
         logsBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่มีประวัติการลงเวลา</td></tr>`;
@@ -1655,7 +1941,16 @@
           .map((log) => {
             const ptsColor = log.pointsDelta > 0 ? 'var(--success)' : log.pointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
             const ptsText = formatPointsText(log.pointsDelta);
-            const typeLabel = log.type === 'CHECK_IN' ? 'เช็กเข้า' : log.type === 'CHECK_OUT' ? 'เช็กออก' : 'แอดมินปรับคะแนน';
+            const typeLabel =
+              log.type === 'CHECK_IN'
+                ? 'เช็กเข้า'
+                : log.type === 'CHECK_OUT'
+                  ? 'เช็กออก'
+                  : log.type === 'LEAVE_REQUEST'
+                    ? 'แจ้งลา/ไปราชการ'
+                    : log.type === 'LEAVE_STATUS'
+                      ? 'สถานะคำขอลา'
+                      : 'แอดมินปรับคะแนน';
             return `
               <tr>
                 <td>${escapeHtml(log.timestamp)}</td>
@@ -1672,8 +1967,73 @@
       renderLeaderboard();
       fillMyProfileForm(user);
       if (user.role === 'admin') {
+        renderAdminLeaveTable();
         renderAdminStaffTable();
       }
+    }
+
+    function renderStatusPill(status) {
+      if (status === 'APPROVED') return `<span class="status-pill approved">✅ อนุมัติ / รับทราบแล้ว • ไม่ต้องลงเวลา</span>`;
+      if (status === 'REJECTED') return `<span class="status-pill rejected">❌ ยกเลิก / ไม่อนุมัติ</span>`;
+      return `<span class="status-pill exempt">🌸 ส่งเรื่องแล้ว • ยกเว้นไม่ต้องลงเวลา</span>`;
+    }
+
+    function renderMyLeaveRequestsTable(userId) {
+      const tbody = document.getElementById('myLeaveRequestsBody');
+      if (!tbody) return;
+      const mine = (state.leaveRequests || []).filter((r) => r.staffId === userId);
+      if (!mine.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">ยังไม่มีรายการแจ้งลาป่วย / ลากิจ / ไปราชการ</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = mine
+        .map((r) => `
+          <tr>
+            <td>${escapeHtml(r.createdAt || '-')}</td>
+            <td><strong>${escapeHtml(r.leaveType)}</strong></td>
+            <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
+            <td>${escapeHtml(r.note || '-')}</td>
+            <td>${renderStatusPill(r.status)}</td>
+          </tr>
+        `)
+        .join('');
+    }
+
+    function renderAdminLeaveTable() {
+      const tbody = document.getElementById('adminLeaveBody');
+      if (!tbody) return;
+      const filterVal = document.getElementById('leaveFilterSelect')?.value || 'ALL';
+      const list = (state.leaveRequests || []).filter((r) => {
+        if (filterVal === 'ALL') return true;
+        return (r.status || 'PENDING') === filterVal;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่มีคำขอลาป่วย / ลากิจ / ไปราชการ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((r) => `
+          <tr>
+            <td>${escapeHtml(r.createdAt || '-')}</td>
+            <td>
+              <div><strong>${escapeHtml(r.staffName)}</strong></div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.department || '-')}</div>
+            </td>
+            <td><strong>${escapeHtml(r.leaveType)}</strong></td>
+            <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
+            <td>${escapeHtml(r.note || '-')}</td>
+            <td>${renderStatusPill(r.status)}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success-soft btn-sm" onclick="updateLeaveStatus('${r.id}', 'APPROVED')">✓ อนุมัติ/รับทราบ</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="updateLeaveStatus('${r.id}', 'REJECTED')">✕ ยกเลิกใบลา</button>
+              </div>
+            </td>
+          </tr>
+        `)
+        .join('');
     }
 
     function renderLeaderboard() {
@@ -2480,6 +2840,7 @@
           state = {
             ...structuredClone(DEFAULT_STATE),
             ...parsed,
+            leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
             settings: {
               ...structuredClone(DEFAULT_STATE.settings),
               ...parsed.settings,
@@ -2515,6 +2876,14 @@
       if (getCurrentUser()?.role === 'admin') fillSettingsForm();
       showToast('รีเซ็ตระบบในเครื่องนี้เรียบร้อยแล้ว');
     }
+
+    (function initLeaveDefaultDates() {
+      const today = getTodayISO();
+      const s = document.getElementById('leaveStartDate');
+      const e = document.getElementById('leaveEndDate');
+      if (s && !s.value) s.value = today;
+      if (e && !e.value) e.value = today;
+    })();
 
     applySchoolBranding();
     syncAuthView();
