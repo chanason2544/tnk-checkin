@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-page: #F3F8FC;
@@ -74,56 +75,6 @@
       height: 100%;
       object-fit: cover;
       transform: scale(1.16);
-    }
-
-    .demo-bar {
-      background: var(--bg-soft-amber);
-      border: 1px solid #FDE68A;
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .demo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: #92400E;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-    }
-
-    .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.85rem; }
-
-    .demo-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #FFFFFF;
-      border: 1px solid #FDE68A;
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-    }
-
-    .demo-group select,
-    .demo-group input[type="time"] {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: 0.85rem;
-      color: var(--text-main);
-      font-weight: 500;
-      outline: none;
-      cursor: pointer;
     }
 
     .top-header {
@@ -222,8 +173,8 @@
     .nav-tab.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22); }
 
     .login-wrapper {
-      max-width: 460px;
-      margin: 28px auto;
+      max-width: 440px;
+      margin: 32px auto;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -248,10 +199,6 @@
       transition: border-color 0.15s;
     }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
-
-    .quick-demo-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border-strong); text-align: left; }
-    .quick-demo-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
-    .quick-demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .card {
       background: var(--bg-surface);
@@ -333,12 +280,7 @@
       border-radius: var(--radius-sm);
       background: #FFFFFF;
     }
-    .vertex-chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .vertex-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .vertex-chip {
       display: inline-flex;
       align-items: center;
@@ -411,35 +353,12 @@
     }
     @media (max-width: 640px) {
       .podium-grid { grid-template-columns: 1fr; }
-      .checkin-actions, .form-grid-2, .quick-demo-grid { grid-template-columns: 1fr; }
+      .checkin-actions, .form-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div id="demoBar" class="demo-bar">
-      <div class="demo-badge">🧪 โหมดจำลองทดสอบ (Demo Mode)</div>
-      <div class="demo-controls">
-        <label class="demo-group">
-          <span>📍 พิกัด:</span>
-          <select id="simLocationSelect" onchange="onSimLocationChange()">
-            <option value="inside">ในพื้นที่โรงเรียน (จำลองด้านใน)</option>
-            <option value="outside">นอกพื้นที่โรงเรียน (จำลองด้านนอก)</option>
-            <option value="gps">ใช้พิกัด GPS จริงจากเครื่อง</option>
-          </select>
-        </label>
-        <label class="demo-group">
-          <span>🕒 เวลา:</span>
-          <select id="simTimeMode" onchange="onSimTimeModeChange()">
-            <option value="real">เวลาจริงปัจจุบัน</option>
-            <option value="custom">จำลองเวลา</option>
-          </select>
-          <input type="time" id="simTimeInput" value="06:50" onchange="renderAll()" class="hidden" />
-        </label>
-        <span id="liveClockBadge" style="font-weight:700; color:var(--primary);">00:00:00</span>
-      </div>
-    </div>
-
     <header class="top-header">
       <div class="brand-box">
         <div class="school-crest-wrap sm">
@@ -458,12 +377,12 @@
         <img id="loginLogoImg" src="logo.png" alt="ตราโรงเรียนท่านครญาณวโรภาสอุทิศ" class="school-crest-img" onerror="handleLogoError(this)" />
       </div>
       <h1 id="loginSchoolName" class="login-school-name">โรงเรียนท่านครญาณวโรภาสอุทิศ</h1>
-      <p class="login-sub">กรุณาเข้าสู่ระบบด้วยบัญชีบุคลากรเพื่อเช็กชื่อและดูคะแนนสะสม</p>
+      <p class="login-sub">กรุณาเข้าสู่ระบบด้วยบัญชีบุคลากร</p>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label class="form-label" for="loginUsername">รหัสบุคลากร หรือ ชื่อผู้ใช้</label>
-          <input type="text" id="loginUsername" class="form-control" placeholder="เช่น admin หรือ T002" required />
+          <input type="text" id="loginUsername" class="form-control" placeholder="เช่น admin" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="loginPassword">รหัสผ่าน</label>
@@ -471,14 +390,6 @@
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">เข้าสู่ระบบ</button>
       </form>
-
-      <div class="quick-demo-box">
-        <div class="quick-demo-title">⚡ ทดลองล็อกอินด่วน:</div>
-        <div class="quick-demo-grid">
-          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin', '1234')">🛡️ ผู้ดูแลระบบ (admin)</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('T002', '1234')">👩‍🏫 ครูสมศรี (T002)</button>
-        </div>
-      </div>
     </section>
 
     <main id="appView" class="hidden">
@@ -517,14 +428,14 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">ลงเวลาปฏิบัติราชการ</h2>
-              <span id="activeAccountBadge" class="pts-pill">บัญชี: -</span>
+              <h2 class="card-title">ลงเวลาปฏิบัติราชการ (<span id="liveClockText">00:00:00</span>)</h2>
+              <button type="button" class="btn btn-outline btn-sm" onclick="requestDeviceGps()">📡 รีเฟรช GPS</button>
             </div>
 
-            <div id="locationBanner" class="status-banner ok">
+            <div id="locationBanner" class="status-banner warn">
               <div>
-                <div id="locationBannerTitle" style="font-weight:700;">กำลังตรวจสอบตำแหน่ง...</div>
-                <div id="locationBannerDesc" style="font-size:0.84rem;">กรุณารอสักครู่</div>
+                <div id="locationBannerTitle" style="font-weight:700;">กำลังตรวจสอบตำแหน่ง GPS...</div>
+                <div id="locationBannerDesc" style="font-size:0.84rem;">กรุณาอนุญาตการเข้าถึงตำแหน่งบนอุปกรณ์</div>
               </div>
             </div>
 
@@ -624,9 +535,16 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสม</h2>
-              <p style="font-size:0.82rem; color:var(--text-muted);">เพิ่ม แก้ไข ลบบัญชีครู อัปโหลดรูปภาพประจำตัว และแก้ไข/ลบคะแนนสะสมได้โดยตรง</p>
+              <p style="font-size:0.82rem; color:var(--text-muted);">เพิ่มบุคลากรรายบุคคล นำเข้าผ่าน Excel/CSV อัปโหลดรูปภาพ และแก้ไข/ลบคะแนนสะสมได้โดยตรง</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="openStaffModal(null)">+ เพิ่มบุคลากรใหม่</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📄 โหลดไฟล์ต้นแบบ (.csv)</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                📊 นำเข้าจาก Excel / CSV
+                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportStaffExcel(event)" />
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openStaffModal(null)">+ เพิ่มบุคลากรใหม่</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -672,7 +590,7 @@
               <div class="form-group">
                 <label class="form-label">รูปแบบการกำหนดขอบเขตพื้นที่โรงเรียน</label>
                 <select id="setGeofenceMode" class="form-control" onchange="toggleGeofenceInputs()">
-                  <option value="polygon">ตีเส้นรอบวงพื้นที่โรงเรียน (Polygon หลายจุดมุม — แนะนำ)</option>
+                  <option value="polygon">ตีเส้นรอบวงพื้นที่โรงเรียน (Polygon หลายจุดมุม)</option>
                   <option value="circle">จุดกึ่งกลาง + รัศมีวงกลม (เมตร)</option>
                 </select>
               </div>
@@ -722,14 +640,6 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                <label class="form-label">แสดงแถบจำลองทดสอบ (Demo Bar)</label>
-                <select id="setShowDemoBar" class="form-control">
-                  <option value="true">เปิดใช้งาน (แนะนำช่วงทดสอบ)</option>
-                  <option value="false">ซ่อน (สำหรับเปิดใช้จริง)</option>
-                </select>
-              </div>
-
               <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าระบบและพื้นที่</button>
             </form>
           </div>
@@ -747,7 +657,7 @@
                 ⬆️ กู้คืนข้อมูลจากไฟล์ (.json)
                 <input type="file" accept=".json,application/json" class="hidden" onchange="restoreAllDataJSON(event)" />
               </label>
-              <button type="button" class="btn btn-danger-soft" onclick="resetSystemToDefault()">🔄 รีเซ็ตระบบกลับเป็นค่าเริ่มต้น</button>
+              <button type="button" class="btn btn-danger-soft" onclick="resetSystemToDefault()">🔄 รีเซ็ตระบบกลับเป็นค่าเริ่มต้น (เหลือเฉพาะ admin)</button>
             </div>
           </div>
         </div>
@@ -755,6 +665,7 @@
     </main>
   </div>
 
+  <!-- Modal เพิ่ม / แก้ไขบุคลากร + อัปโหลดรูปภาพ -->
   <div id="staffModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -766,7 +677,7 @@
         <input type="hidden" id="staffEditingId" />
 
         <div class="avatar-upload-row">
-          <div id="staffModalAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ครู</div>
+          <div id="staffModalAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
           <div style="flex:1;">
             <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร</div>
             <input type="file" id="staffPhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleStaffPhotoChange(event)" />
@@ -780,7 +691,7 @@
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">รหัสบุคลากร / Username</label>
-            <input type="text" id="staffCode" class="form-control" placeholder="เช่น T004" required />
+            <input type="text" id="staffCode" class="form-control" placeholder="เช่น T001" required />
           </div>
           <div class="form-group">
             <label class="form-label">รหัสผ่าน</label>
@@ -790,7 +701,7 @@
 
         <div class="form-group">
           <label class="form-label">ชื่อ-นามสกุล</label>
-          <input type="text" id="staffName" class="form-control" placeholder="เช่น นายสมชาย ใจดี" required />
+          <input type="text" id="staffName" class="form-control" placeholder="กรอกชื่อ-นามสกุล" required />
         </div>
 
         <div class="form-grid-2">
@@ -837,6 +748,7 @@
     </div>
   </div>
 
+  <!-- Modal แก้ไข / ลบคะแนน (Admin) -->
   <div id="scoreModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -889,7 +801,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_V3';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_PROD_V1';
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -915,7 +827,6 @@
         schoolLat: 8.43045,
         schoolLng: 99.96315,
         allowedRadius: 150,
-        showDemoBar: true,
         tiers: [
           { label: 'เช้าตรู่พิเศษ (05:30 - 06:45 น.)', startMin: 330, endMin: 405, points: 10 },
           { label: 'ตรงเวลาดีเยี่ยม (06:46 - 07:15 น.)', startMin: 406, endMin: 435, points: 5 },
@@ -929,65 +840,18 @@
           id: 'u-admin',
           code: 'admin',
           password: '1234',
-          name: 'ผู้ดูแลระบบโรงเรียน',
-          position: 'ผู้ดูแลระบบสารสนเทศ',
+          name: 'ผู้ดูแลระบบ',
+          position: 'ผู้ดูแลระบบ',
           department: 'บริหารทั่วไป',
-          phone: '081-000-0001',
+          phone: '',
           role: 'admin',
-          points: 25,
-          earlyCount: 3,
+          points: 0,
+          earlyCount: 0,
           color: '#0284C7',
-          photoUrl: ''
-        },
-        {
-          id: 'u-t002',
-          code: 'T002',
-          password: '1234',
-          name: 'ครูสมศรี มีสุข',
-          position: 'ครูชำนาญการพิเศษ',
-          department: 'ภาษาไทย',
-          phone: '089-123-4567',
-          role: 'staff',
-          points: 45,
-          earlyCount: 6,
-          color: '#059669',
-          photoUrl: ''
-        },
-        {
-          id: 'u-t003',
-          code: 'T003',
-          password: '1234',
-          name: 'ครูวิชัย รักเรียน',
-          position: 'ครูชำนาญการ',
-          department: 'วิทยาศาสตร์และเทคโนโลยี',
-          phone: '086-987-6543',
-          role: 'staff',
-          points: 35,
-          earlyCount: 5,
-          color: '#D97706',
           photoUrl: ''
         }
       ],
-      logs: [
-        {
-          id: 'log-1',
-          timestamp: 'วันนี้ 06:42 น.',
-          staffId: 'u-t002',
-          staffName: 'ครูสมศรี มีสุข',
-          type: 'CHECK_IN',
-          detail: 'เช้าตรู่พิเศษ • ในพื้นที่รอบวงโรงเรียน',
-          pointsDelta: 10
-        },
-        {
-          id: 'log-2',
-          timestamp: 'วันนี้ 06:58 น.',
-          staffId: 'u-t003',
-          staffName: 'ครูวิชัย รักเรียน',
-          type: 'CHECK_IN',
-          detail: 'ตรงเวลาดีเยี่ยม • ในพื้นที่รอบวงโรงเรียน',
-          pointsDelta: 5
-        }
-      ]
+      logs: []
     };
 
     let state = loadState();
@@ -1025,7 +889,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function handleLogoError(img) {
@@ -1048,8 +912,6 @@
           img.src = logo;
         }
       });
-
-      document.getElementById('demoBar').classList.toggle('hidden', !state.settings.showDemoBar);
     }
 
     function getCurrentUser() {
@@ -1111,36 +973,20 @@
     }
 
     function getLocationStatus() {
-      const mode = document.getElementById('simLocationSelect').value;
       const geofenceMode = state.settings.geofenceMode || 'polygon';
       const poly = state.settings.polygon || DEFAULT_POLYGON;
       const centroid = getPolygonCentroid(poly);
       const centerLat = geofenceMode === 'polygon' ? centroid.lat : state.settings.schoolLat;
       const centerLng = geofenceMode === 'polygon' ? centroid.lng : state.settings.schoolLng;
       const radius = Number(state.settings.allowedRadius) || 150;
+      const modeText = geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`;
 
-      if (mode === 'inside') {
-        return {
-          distance: 35,
-          allowed: true,
-          label: geofenceMode === 'polygon' ? 'จำลองพิกัดในเส้นรอบวงโรงเรียน' : 'จำลองพิกัดในรัศมีโรงเรียน',
-          modeText: geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`
-        };
-      }
-      if (mode === 'outside') {
-        return {
-          distance: 850,
-          allowed: false,
-          label: geofenceMode === 'polygon' ? 'จำลองพิกัดนอกเส้นรอบวงโรงเรียน' : 'จำลองพิกัดนอกรัศมีโรงเรียน',
-          modeText: geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`
-        };
-      }
       if (!realGpsCoords) {
         return {
           distance: null,
           allowed: false,
-          label: 'กำลังรอสัญญาณ GPS จากเครื่อง...',
-          modeText: geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`
+          label: 'รอสัญญาณ GPS จากอุปกรณ์',
+          modeText
         };
       }
 
@@ -1153,20 +999,9 @@
       return {
         distance: dist,
         allowed,
-        label: 'พิกัด GPS จริงจากเครื่อง',
-        modeText: geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`
+        label: 'พิกัด GPS จริง',
+        modeText
       };
-    }
-
-    function getEffectiveNow() {
-      const mode = document.getElementById('simTimeMode').value;
-      const now = new Date();
-      if (mode === 'custom') {
-        const timeVal = document.getElementById('simTimeInput').value || '06:50';
-        const [hh, mm] = timeVal.split(':').map(Number);
-        now.setHours(hh || 0, mm || 0, 0, 0);
-      }
-      return now;
     }
 
     function getTierForMinutes(minutes) {
@@ -1179,22 +1014,9 @@
       );
     }
 
-    function onSimLocationChange() {
-      if (document.getElementById('simLocationSelect').value === 'gps') {
-        requestDeviceGps();
-      }
-      renderAll();
-    }
-
-    function onSimTimeModeChange() {
-      const mode = document.getElementById('simTimeMode').value;
-      document.getElementById('simTimeInput').classList.toggle('hidden', mode !== 'custom');
-      renderAll();
-    }
-
     function requestDeviceGps() {
       if (!navigator.geolocation) {
-        showToast('เบราว์เซอร์นี้ไม่รองรับ GPS');
+        showToast('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ GPS');
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -1203,10 +1025,10 @@
           renderAll();
         },
         () => {
-          showToast('ไม่สามารถดึงพิกัด GPS ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง');
+          showToast('ไม่สามารถดึงพิกัด GPS ได้ กรุณาอนุญาตการเข้าถึงตำแหน่งและใช้ลิงก์ https://');
           renderAll();
         },
-        { enableHighAccuracy: true, timeout: 8000 }
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
@@ -1223,22 +1045,9 @@
       saveState();
       showToast(`ยินดีต้อนรับ ${found.name}`);
       syncAuthView();
+      requestDeviceGps();
       renderAll();
       if (found.role === 'admin') fillSettingsForm();
-    }
-
-    function quickLogin(code, pass) {
-      document.getElementById('loginUsername').value = code;
-      document.getElementById('loginPassword').value = pass;
-      const found = state.staff.find((s) => s.code === code && s.password === pass);
-      if (found) {
-        state.currentUserId = found.id;
-        saveState();
-        showToast(`เข้าสู่ระบบในฐานะ ${found.name}`);
-        syncAuthView();
-        renderAll();
-        if (found.role === 'admin') fillSettingsForm();
-      }
     }
 
     function logout() {
@@ -1307,11 +1116,11 @@
       if (!user) return;
       const loc = getLocationStatus();
       if (!loc.allowed) {
-        showToast('อยู่นอกพื้นที่โรงเรียนที่กำหนด ไม่สามารถเช็กอินได้');
+        showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
         return;
       }
 
-      const now = getEffectiveNow();
+      const now = new Date();
       const mins = now.getHours() * 60 + now.getMinutes();
       const tier = getTierForMinutes(mins);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
@@ -1326,7 +1135,7 @@
         staffId: user.id,
         staffName: user.name,
         type: 'CHECK_IN',
-        detail: `${tier.label} • ${loc.label}`,
+        detail: `${tier.label} • ห่าง ${loc.distance} ม.`,
         pointsDelta: tier.points
       });
 
@@ -1340,11 +1149,11 @@
       if (!user) return;
       const loc = getLocationStatus();
       if (!loc.allowed) {
-        showToast('อยู่นอกพื้นที่โรงเรียนที่กำหนด ไม่สามารถเช็กออกได้');
+        showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
         return;
       }
 
-      const now = getEffectiveNow();
+      const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
       user.lastCheckOutTime = timeStr;
 
@@ -1354,7 +1163,7 @@
         staffId: user.id,
         staffName: user.name,
         type: 'CHECK_OUT',
-        detail: `บันทึกเวลาออก • ${loc.label}`,
+        detail: `บันทึกเวลาออก • ห่าง ${loc.distance} ม.`,
         pointsDelta: 0
       });
 
@@ -1364,11 +1173,12 @@
     }
 
     function updateClockOnly() {
-      const now = getEffectiveNow();
+      const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
-      document.getElementById('liveClockBadge').textContent = `${hh}:${mm}:${ss}`;
+      const el = document.getElementById('liveClockText');
+      if (el) el.textContent = `${hh}:${mm}:${ss}`;
     }
 
     function renderAll() {
@@ -1378,7 +1188,7 @@
       const user = getCurrentUser();
       if (!user) return;
 
-      const now = getEffectiveNow();
+      const now = new Date();
       const sortedStaff = [...state.staff].sort((a, b) => (b.points || 0) - (a.points || 0));
       const myRank = sortedStaff.findIndex((s) => s.id === user.id) + 1;
       const loc = getLocationStatus();
@@ -1402,7 +1212,6 @@
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
       document.getElementById('previewPointsStat').textContent = `+${activeTier.points}`;
       document.getElementById('previewTierText').textContent = activeTier.label;
-      document.getElementById('activeAccountBadge').textContent = `บัญชี: ${user.name}`;
 
       const banner = document.getElementById('locationBanner');
       const bannerTitle = document.getElementById('locationBannerTitle');
@@ -1414,8 +1223,11 @@
         bannerDesc.textContent = `ขอบเขต: ${loc.modeText} • ระยะห่างจากจุดกลาง ${loc.distance ?? '-'} เมตร พร้อมเช็กชื่อ`;
       } else {
         banner.className = 'status-banner warn';
-        bannerTitle.textContent = `⛔ อยู่นอกพื้นที่โรงเรียน (${loc.label})`;
-        bannerDesc.textContent = `ขอบเขต: ${loc.modeText} • ปุ่มเช็กชื่อถูกปิดเมื่ออยู่นอกเขตพื้นที่ที่กำหนด`;
+        bannerTitle.textContent = `⛔ ยังไม่อยู่ในพื้นที่เช็กชื่อ (${loc.label})`;
+        bannerDesc.textContent =
+          loc.distance !== null
+            ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด`
+            : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
       }
 
       document.getElementById('btnCheckIn').disabled = !loc.allowed;
@@ -1434,23 +1246,28 @@
         })
         .join('');
 
-      document.getElementById('recentLogsBody').innerHTML = state.logs
-        .slice(0, 12)
-        .map((log) => {
-          const ptsColor = log.pointsDelta > 0 ? 'var(--success)' : log.pointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
-          const ptsText = log.pointsDelta > 0 ? `+${log.pointsDelta}` : `${log.pointsDelta}`;
-          const typeLabel = log.type === 'CHECK_IN' ? 'เช็กเข้า' : log.type === 'CHECK_OUT' ? 'เช็กออก' : 'แอดมินปรับคะแนน';
-          return `
-            <tr>
-              <td>${escapeHtml(log.timestamp)}</td>
-              <td><strong>${escapeHtml(log.staffName)}</strong></td>
-              <td>${typeLabel}</td>
-              <td>${escapeHtml(log.detail)}</td>
-              <td style="font-weight:700; color:${ptsColor};">${ptsText}</td>
-            </tr>
-          `;
-        })
-        .join('');
+      const logsBody = document.getElementById('recentLogsBody');
+      if (!state.logs.length) {
+        logsBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่มีประวัติการลงเวลา</td></tr>`;
+      } else {
+        logsBody.innerHTML = state.logs
+          .slice(0, 15)
+          .map((log) => {
+            const ptsColor = log.pointsDelta > 0 ? 'var(--success)' : log.pointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
+            const ptsText = log.pointsDelta > 0 ? `+${log.pointsDelta}` : `${log.pointsDelta}`;
+            const typeLabel = log.type === 'CHECK_IN' ? 'เช็กเข้า' : log.type === 'CHECK_OUT' ? 'เช็กออก' : 'แอดมินปรับคะแนน';
+            return `
+              <tr>
+                <td>${escapeHtml(log.timestamp)}</td>
+                <td><strong>${escapeHtml(log.staffName)}</strong></td>
+                <td>${typeLabel}</td>
+                <td>${escapeHtml(log.detail)}</td>
+                <td style="font-weight:700; color:${ptsColor};">${ptsText}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
 
       renderLeaderboard();
       renderProfile(user);
@@ -1548,6 +1365,7 @@
       showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
     }
 
+    // Admin Staff, Excel Import & Score
     function renderAdminStaffTable() {
       document.getElementById('adminStaffBody').innerHTML = state.staff
         .map((person) => `
@@ -1578,6 +1396,115 @@
           </tr>
         `)
         .join('');
+    }
+
+    function downloadStaffTemplateCSV() {
+      const rows = [
+        ['รหัสบุคลากร', 'รหัสผ่าน', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'กลุ่มสาระ', 'เบอร์โทร', 'สิทธิ์', 'คะแนนเริ่มต้น'],
+        ['T001', '1234', 'ตัวอย่าง ชื่อ-นามสกุล', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'staff', '0']
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'staff-import-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function pickField(row, keys) {
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+          return String(row[k]).trim();
+        }
+      }
+      return '';
+    }
+
+    function handleImportStaffExcel(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('ไม่พบไลบรารีอ่านไฟล์ Excel กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (!rows.length) {
+            showToast('ไม่พบข้อมูลในไฟล์ Excel');
+            return;
+          }
+
+          let added = 0;
+          let updated = 0;
+          const palette = ['#0284C7', '#059669', '#D97706', '#7C3AED', '#DB2777', '#0D9488'];
+
+          rows.forEach((row, idx) => {
+            const code = pickField(row, ['รหัสบุคลากร', 'รหัส', 'code', 'username']);
+            const name = pickField(row, ['ชื่อ-นามสกุล', 'ชื่อ', 'name', 'fullname']);
+            if (!code || !name) return;
+
+            const password = pickField(row, ['รหัสผ่าน', 'password']) || '1234';
+            const position = pickField(row, ['ตำแหน่ง', 'ตำแหน่ง/วิทยฐานะ', 'position']) || 'บุคลากร';
+            const department = pickField(row, ['กลุ่มสาระ', 'กลุ่มสาระ / ฝ่ายงาน', 'ฝ่ายงาน', 'department']) || 'ทั่วไป';
+            const phone = pickField(row, ['เบอร์โทร', 'เบอร์โทรศัพท์', 'phone']);
+            const rawRole = pickField(row, ['สิทธิ์', 'role']).toLowerCase();
+            const role = rawRole === 'admin' ? 'admin' : 'staff';
+            const ptsStr = pickField(row, ['คะแนนเริ่มต้น', 'คะแนน', 'points']);
+            const points = ptsStr !== '' && !Number.isNaN(Number(ptsStr)) ? Number(ptsStr) : 0;
+
+            const existingIdx = state.staff.findIndex((s) => s.code.toLowerCase() === code.toLowerCase());
+            if (existingIdx !== -1) {
+              state.staff[existingIdx] = {
+                ...state.staff[existingIdx],
+                code,
+                password,
+                name,
+                position,
+                department,
+                phone,
+                role,
+                points
+              };
+              updated++;
+            } else {
+              state.staff.push({
+                id: 'u-' + Date.now() + '-' + idx,
+                code,
+                password,
+                name,
+                position,
+                department,
+                phone,
+                role,
+                points,
+                earlyCount: 0,
+                color: palette[(state.staff.length + idx) % palette.length],
+                photoUrl: ''
+              });
+              added++;
+            }
+          });
+
+          saveState();
+          renderAll();
+          showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} คน, อัปเดต ${updated} คน`);
+        } catch (err) {
+          showToast('อ่านไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบรูปแบบคอลัมน์');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function openStaffModal(staffId) {
@@ -1634,7 +1561,7 @@
     }
 
     function refreshStaffModalAvatarPreview() {
-      const name = document.getElementById('staffName').value || 'ครู';
+      const name = document.getElementById('staffName').value || 'ค';
       const color = document.getElementById('staffColor').value || '#0284C7';
       const box = document.getElementById('staffModalAvatarPreview');
       box.style.background = color;
@@ -1761,13 +1688,13 @@
       renderAll();
     }
 
+    // Settings & Polygon Editor
     function fillSettingsForm() {
       document.getElementById('setSchoolName').value = state.settings.schoolName || '';
       document.getElementById('setGeofenceMode').value = state.settings.geofenceMode || 'polygon';
       document.getElementById('setLat').value = state.settings.schoolLat;
       document.getElementById('setLng').value = state.settings.schoolLng;
       document.getElementById('setRadius').value = state.settings.allowedRadius;
-      document.getElementById('setShowDemoBar').value = state.settings.showDemoBar ? 'true' : 'false';
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
       toggleGeofenceInputs();
       renderPolygonEditor();
@@ -1931,14 +1858,12 @@
         return;
       }
 
-      const showDemoBarVal = document.getElementById('setShowDemoBar').value === 'true';
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
       state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat;
       state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng;
       state.settings.allowedRadius = parseInt(document.getElementById('setRadius').value, 10) || 150;
-      state.settings.showDemoBar = showDemoBarVal;
 
       saveState();
       applySchoolBranding();
@@ -1993,7 +1918,7 @@
     }
 
     function resetSystemToDefault() {
-      if (!confirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+      if (!confirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
       draftPolygon = structuredClone(DEFAULT_POLYGON);
       saveState();
@@ -2005,8 +1930,11 @@
 
     applySchoolBranding();
     syncAuthView();
-    renderAll();
-    if (getCurrentUser()?.role === 'admin') fillSettingsForm();
+    if (getCurrentUser()) {
+      requestDeviceGps();
+      renderAll();
+      if (getCurrentUser().role === 'admin') fillSettingsForm();
+    }
     setInterval(() => {
       updateClockOnly();
     }, 1000);
