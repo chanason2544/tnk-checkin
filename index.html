@@ -142,9 +142,12 @@
     .avatar-circle.lg { width: 84px; height: 84px; font-size: 1.65rem; }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
-    .role-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); text-transform: uppercase; }
+    .role-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); white-space: nowrap; }
     .role-tag.admin { background: #DBEAFE; color: #0369A1; }
     .role-tag.staff { background: var(--bg-soft-emerald); color: var(--success); }
+    .role-tag.dept_head { background: #E0F2FE; color: #0284C7; }
+    .role-tag.deputy_director { background: #FEF3C7; color: #92400E; }
+    .role-tag.director { background: #EDE9FE; color: #5B21B6; }
 
     .status-pill {
       display: inline-flex;
@@ -493,8 +496,8 @@
         <button type="button" class="nav-tab active" data-tab="checkin" onclick="switchTab('checkin')">📍 เช็กชื่อเข้า-ออก</button>
         <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับคะแนนสะสม</button>
         <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ของฉัน</button>
-        <button type="button" class="nav-tab hidden" id="navAdminLeave" data-tab="admin-leave" onclick="switchTab('admin-leave')">
-          📝 คำขอลา / ไปราชการ (Admin) <span id="pendingLeaveBadge" class="tab-counter">0</span>
+        <button type="button" class="nav-tab hidden" id="navLeaveApproval" data-tab="leave-approval" onclick="switchTab('leave-approval')">
+          📝 พิจารณาคำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
         </button>
         <button type="button" class="nav-tab hidden" id="navAdminStaff" data-tab="admin-staff" onclick="switchTab('admin-staff')">👥 จัดการบุคลากร (Admin)</button>
         <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ &amp; พื้นที่</button>
@@ -559,7 +562,7 @@
 
             <div class="leave-box">
               <div class="card-header" style="margin-bottom:10px;">
-                <h3 class="card-title" style="font-size:0.96rem;">📨 แจ้งลาป่วย / ลากิจ / ไปราชการ (ไม่ต้องลงเวลาในวันที่แจ้ง)</h3>
+                <h3 class="card-title" style="font-size:0.96rem;">📨 แจ้งลาป่วย / ลากิจ / ไปราชการ (ส่งถึงรอง ผอ. และ ผอ.)</h3>
               </div>
               <form id="leaveRequestForm" onsubmit="handleSubmitLeaveRequest(event)">
                 <div class="form-grid-3">
@@ -581,10 +584,10 @@
                   </div>
                 </div>
                 <div class="form-group" style="margin-bottom:10px;">
-                  <label class="form-label" for="leaveNoteInput">รายละเอียด / หมายเหตุส่งถึงแอดมิน</label>
-                  <input type="text" id="leaveNoteInput" class="form-control" placeholder="เช่น มีไข้/พบแพทย์ หรือ ไปอบรมที่ สพม." />
+                  <label class="form-label" for="leaveNoteInput">รายละเอียด / หมายเหตุ</label>
+                  <input type="text" id="leaveNoteInput" class="form-control" placeholder="เช่น มีไข้/พบแพทย์ หรือ ไปราชการตามคำสั่ง..." />
                 </div>
-                <button type="submit" class="btn btn-amber btn-sm">✉️ ส่งเรื่องแจ้งแอดมินทันที</button>
+                <button type="submit" class="btn btn-amber btn-sm">✉️ ส่งเรื่องแจ้งลา / ไปราชการ</button>
               </form>
             </div>
           </div>
@@ -599,7 +602,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📌 รายการแจ้งลาป่วย / ลากิจ / ไปราชการ ของฉัน</h2>
+            <h2 class="card-title">📌 สถานะคำขอลาป่วย / ลากิจ / ไปราชการ ของฉัน</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -609,7 +612,7 @@
                   <th>ประเภท</th>
                   <th>ช่วงวันที่</th>
                   <th>รายละเอียด</th>
-                  <th>สถานะ</th>
+                  <th>ขั้นตอน / สถานะ</th>
                 </tr>
               </thead>
               <tbody id="myLeaveRequestsBody"></tbody>
@@ -749,21 +752,22 @@
         </div>
       </section>
 
-      <section id="tab-admin-leave" class="hidden">
+      <section id="tab-leave-approval" class="hidden">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">📝 จัดการคำขอลาป่วย / ลากิจ / ไปราชการ</h2>
+              <h2 class="card-title">📝 รายการคำขอลาป่วย / ลากิจ / ไปราชการ และสถานะการอนุมัติ</h2>
               <p style="font-size:0.82rem; color:var(--text-muted);">
-                ครูที่ส่งเรื่องแล้วจะได้รับการยกเว้นไม่ต้องลงเวลาในวันที่แจ้งทันที แอดมินสามารถกดอนุมัติ/รับทราบ หรือยกเลิก/ปฏิเสธได้ตามต้องการ
+                ลำดับการอนุมัติ: <strong>รอง ผอ. กดอนุมัติ → ผอ. กดอนุมัติ</strong> จึงถือว่าอนุมัติแล้ว (ผู้แอดมินสามารถอนุมัติหรือลบคำขอได้โดยตรง)
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="leaveFilterSelect" class="form-control" style="width:auto;" onchange="renderAdminLeaveTable()">
+              <select id="leaveFilterSelect" class="form-control" style="width:auto;" onchange="renderLeaveApprovalTable()">
                 <option value="ALL">ทุกสถานะ</option>
-                <option value="PENDING">รอรับทราบ / รออนุมัติ</option>
-                <option value="APPROVED">อนุมัติ / รับทราบแล้ว</option>
-                <option value="REJECTED">ยกเลิก / ไม่อนุมัติ</option>
+                <option value="WAIT_DEPUTY">รอรอง ผอ. อนุมัติ</option>
+                <option value="WAIT_DIRECTOR">รอ ผอ. อนุมัติ</option>
+                <option value="APPROVED">อนุมัติแล้ว</option>
+                <option value="REJECTED">ปฏิเสธ / ยกเลิก</option>
               </select>
               <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 ซิงก์คำขอล่าสุด</button>
             </div>
@@ -777,11 +781,11 @@
                   <th>ประเภท</th>
                   <th>ช่วงวันที่</th>
                   <th>รายละเอียด</th>
-                  <th>สถานะ &amp; การยกเว้นลงเวลา</th>
-                  <th>จัดการ</th>
+                  <th>สถานะการอนุมัติ</th>
+                  <th>การดำเนินการ</th>
                 </tr>
               </thead>
-              <tbody id="adminLeaveBody"></tbody>
+              <tbody id="leaveApprovalBody"></tbody>
             </table>
           </div>
         </div>
@@ -808,7 +812,7 @@
               <thead>
                 <tr>
                   <th>บุคลากร</th>
-                  <th>รหัส / สิทธิ์</th>
+                  <th>รหัส / บทบาท</th>
                   <th>ตำแหน่ง &amp; กลุ่มสาระ</th>
                   <th>ติดต่อ</th>
                   <th>คะแนนสะสม</th>
@@ -1000,9 +1004,12 @@
             <input type="text" id="staffPhone" class="form-control" placeholder="08x-xxx-xxxx" />
           </div>
           <div class="form-group">
-            <label class="form-label">สิทธิ์การใช้งาน</label>
+            <label class="form-label">บทบาท / สิทธิ์การใช้งาน</label>
             <select id="staffRole" class="form-control">
               <option value="staff">บุคลากร / ครู (staff)</option>
+              <option value="dept_head">หัวหน้ากลุ่มสาระ (dept_head)</option>
+              <option value="deputy_director">รองผู้อำนวยการ (deputy_director)</option>
+              <option value="director">ผู้อำนวยการ (director)</option>
               <option value="admin">ผู้ดูแลระบบ (admin)</option>
             </select>
           </div>
@@ -1088,7 +1095,15 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwj7MuMKQKa2lIGDppW_ET5ah5fZnzog_u9HEShDl4oTUWLNvO5pMnacjoEwrgwH6wQpg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V4';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V5';
+
+    const ROLE_LABELS = {
+      admin: 'ผู้ดูแลระบบ (Admin)',
+      director: 'ผู้อำนวยการ',
+      deputy_director: 'รองผู้อำนวยการ',
+      dept_head: 'หัวหน้ากลุ่มสาระ',
+      staff: 'บุคลากร / ครู'
+    };
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1201,6 +1216,11 @@
       };
     }
 
+    function normalizeLeaveStatus(status) {
+      if (status === 'PENDING') return 'WAIT_DEPUTY';
+      return status || 'WAIT_DEPUTY';
+    }
+
     let state = loadState();
     let realGpsCoords = null;
     let tempModalPhotoUrl = '';
@@ -1219,7 +1239,9 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
+          leaveRequests: Array.isArray(parsed.leaveRequests)
+            ? parsed.leaveRequests.map((r) => ({ ...r, status: normalizeLeaveStatus(r.status) }))
+            : [],
           settings: {
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
@@ -1277,7 +1299,10 @@
             state.logs = json.data.logs;
           }
           if (Array.isArray(json.data.leaveRequests)) {
-            state.leaveRequests = json.data.leaveRequests;
+            state.leaveRequests = json.data.leaveRequests.map((r) => ({
+              ...r,
+              status: normalizeLeaveStatus(r.status)
+            }));
           }
           if (json.data.settings) {
             let parsedTiers = state.settings.tiers;
@@ -1340,7 +1365,10 @@
             state.logs = json.data.logs;
           }
           if (Array.isArray(json.data.leaveRequests)) {
-            state.leaveRequests = json.data.leaveRequests;
+            state.leaveRequests = json.data.leaveRequests.map((r) => ({
+              ...r,
+              status: normalizeLeaveStatus(r.status)
+            }));
           }
           saveState();
           renderAll();
@@ -1384,6 +1412,15 @@
 
     function getCurrentUser() {
       return state.staff.find((s) => s.id === state.currentUserId) || null;
+    }
+
+    function canViewLeaveApprovalTab(user) {
+      if (!user) return false;
+      return ['admin', 'deputy_director', 'director'].includes(user.role);
+    }
+
+    function getRoleLabel(role) {
+      return ROLE_LABELS[role] || 'บุคลากร / ครู';
     }
 
     function getTodayISO() {
@@ -1586,20 +1623,27 @@
       appView.classList.remove('hidden');
 
       const isAdmin = user.role === 'admin';
-      document.getElementById('navAdminLeave').classList.toggle('hidden', !isAdmin);
+      const showLeaveTab = canViewLeaveApprovalTab(user);
+      document.getElementById('navLeaveApproval').classList.toggle('hidden', !showLeaveTab);
       document.getElementById('navAdminStaff').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
 
-      const pendingCount = (state.leaveRequests || []).filter((r) => r.status === 'PENDING').length;
-      const badgeEl = document.getElementById('pendingLeaveBadge');
-      if (badgeEl) badgeEl.textContent = String(pendingCount);
+      const actionCount = (state.leaveRequests || []).filter((r) => {
+        const st = normalizeLeaveStatus(r.status);
+        if (user.role === 'deputy_director') return st === 'WAIT_DEPUTY';
+        if (user.role === 'director') return st === 'WAIT_DIRECTOR';
+        if (user.role === 'admin') return st === 'WAIT_DEPUTY' || st === 'WAIT_DIRECTOR';
+        return false;
+      }).length;
+      const badgeEl = document.getElementById('actionLeaveBadge');
+      if (badgeEl) badgeEl.textContent = String(actionCount);
 
       headerUserArea.innerHTML = `
         <div class="user-chip">
           ${renderAvatar(user)}
           <div>
             <div style="font-size:0.86rem; font-weight:600; line-height:1.15;">${escapeHtml(user.name)}</div>
-            <span class="role-tag ${isAdmin ? 'admin' : 'staff'}">${isAdmin ? 'Admin' : 'บุคลากร'}</span>
+            <span class="role-tag ${escapeHtml(user.role || 'staff')}">${escapeHtml(getRoleLabel(user.role))}</span>
           </div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" onclick="logout()">ออกจากระบบ</button>
@@ -1608,8 +1652,12 @@
 
     function switchTab(tabName) {
       const user = getCurrentUser();
-      if ((tabName === 'admin-staff' || tabName === 'admin-settings' || tabName === 'admin-leave') && (!user || user.role !== 'admin')) {
+      if ((tabName === 'admin-staff' || tabName === 'admin-settings') && (!user || user.role !== 'admin')) {
         showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น');
+        return;
+      }
+      if (tabName === 'leave-approval' && !canViewLeaveApprovalTab(user)) {
+        showToast('เฉพาะผู้ดูแลระบบ รองผู้อำนวยการ และผู้อำนวยการ');
         return;
       }
 
@@ -1617,7 +1665,7 @@
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
 
-      ['checkin', 'leaderboard', 'profile', 'admin-leave', 'admin-staff', 'admin-settings'].forEach((t) => {
+      ['checkin', 'leaderboard', 'profile', 'leave-approval', 'admin-staff', 'admin-settings'].forEach((t) => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -1662,8 +1710,9 @@
         startDate,
         endDate,
         note,
-        status: 'PENDING',
-        adminActionNote: ''
+        status: 'WAIT_DEPUTY',
+        deputyApprovedBy: '',
+        directorApprovedBy: ''
       };
 
       state.leaveRequests.unshift(reqItem);
@@ -1673,7 +1722,7 @@
         staffId: user.id,
         staffName: user.name,
         type: 'LEAVE_REQUEST',
-        detail: `${leaveType} (${startDate} ถึง ${endDate})${note ? ' • ' + note : ''} — ยกเว้นไม่ต้องลงเวลา`,
+        detail: `${leaveType} (${startDate} ถึง ${endDate})${note ? ' • ' + note : ''} — ส่งถึงรอง ผอ. และ ผอ.`,
         pointsDelta: 0
       });
 
@@ -1681,7 +1730,7 @@
       saveState();
       syncAuthView();
       renderAll();
-      showToast(`ส่งเรื่อง${leaveType}ถึงแอดมินเรียบร้อยแล้วครับ ระบบยกเว้นการลงเวลาในวันที่แจ้งให้แล้ว 🌸`);
+      showToast(`ส่งคำขอ${leaveType}ถึงรอง ผอ. และ ผอ. แล้วครับ ระบบยกเว้นการลงเวลาในวันที่แจ้งให้แล้ว 🌸`);
 
       await pushToGoogleSheet({
         action: 'SAVE_LEAVE_REQUEST',
@@ -1691,31 +1740,127 @@
       });
     }
 
-    async function updateLeaveStatus(leaveId, newStatus) {
+    async function advanceLeaveApproval(leaveId) {
       const user = getCurrentUser();
-      if (!user || user.role !== 'admin') return;
+      if (!user || !canViewLeaveApprovalTab(user)) return;
       const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
       if (!item) return;
 
-      item.status = newStatus;
-      item.updatedAt = getTodayISO();
-      const statusText = newStatus === 'APPROVED' ? 'อนุมัติ / รับทราบแล้ว' : 'ยกเลิก / ไม่อนุมัติ';
+      const curStatus = normalizeLeaveStatus(item.status);
+      let nextStatus = curStatus;
+      let actionDesc = '';
 
+      if (user.role === 'deputy_director') {
+        if (curStatus === 'WAIT_DEPUTY') {
+          nextStatus = 'WAIT_DIRECTOR';
+          item.deputyApprovedBy = user.name;
+          actionDesc = `รอง ผอ. (${user.name}) กดอนุมัติแล้ว — ส่งต่อรอ ผอ. อนุมัติ`;
+        } else {
+          showToast('รายการนี้ผ่านการพิจารณาจากรอง ผอ. แล้ว');
+          return;
+        }
+      } else if (user.role === 'director') {
+        if (curStatus === 'WAIT_DIRECTOR') {
+          nextStatus = 'APPROVED';
+          item.directorApprovedBy = user.name;
+          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์`;
+        } else if (curStatus === 'WAIT_DEPUTY') {
+          nextStatus = 'APPROVED';
+          item.directorApprovedBy = user.name;
+          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์`;
+        } else {
+          showToast('รายการนี้ดำเนินการแล้ว');
+          return;
+        }
+      } else if (user.role === 'admin') {
+        if (curStatus === 'WAIT_DEPUTY') {
+          nextStatus = 'WAIT_DIRECTOR';
+          item.deputyApprovedBy = `${user.name} (Admin)`;
+          actionDesc = `Admin อนุมัติขั้นตอนรอง ผอ. — รอ ผอ. อนุมัติ`;
+        } else if (curStatus === 'WAIT_DIRECTOR') {
+          nextStatus = 'APPROVED';
+          item.directorApprovedBy = `${user.name} (Admin)`;
+          actionDesc = `Admin อนุมัติขั้นตอน ผอ. — อนุมัติแล้ว`;
+        } else {
+          nextStatus = 'APPROVED';
+          item.directorApprovedBy = `${user.name} (Admin)`;
+          actionDesc = `Admin กดอนุมัติโดยตรง — อนุมัติแล้ว`;
+        }
+      }
+
+      item.status = nextStatus;
       state.logs.unshift({
         id: 'log-' + Date.now(),
-        timestamp: `${getTodayISO()} (Admin)`,
+        timestamp: `${getTodayISO()} (${user.name})`,
         staffId: item.staffId,
         staffName: item.staffName,
         type: 'LEAVE_STATUS',
-        detail: `${item.leaveType} (${item.startDate} ถึง ${item.endDate}) -> ${statusText}`,
+        detail: `${item.leaveType} (${item.startDate} ถึง ${item.endDate}) • ${actionDesc}`,
         pointsDelta: 0
       });
 
       saveState();
       syncAuthView();
       renderAll();
-      showToast(`อัปเดตสถานะคำขอของ ${item.staffName} เป็น "${statusText}" แล้ว`);
+      showToast(actionDesc);
 
+      await pushToGoogleSheet({
+        action: 'UPDATE_LEAVE_STATUS',
+        leaveRequest: item,
+        leaveRequests: state.leaveRequests,
+        logEntry: state.logs[0]
+      });
+    }
+
+    async function rejectOrDeleteLeave(leaveId, mode) {
+      const user = getCurrentUser();
+      if (!user || !canViewLeaveApprovalTab(user)) return;
+      const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
+      if (!item) return;
+
+      if (mode === 'DELETE') {
+        if (user.role !== 'admin') {
+          showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่ลบคำขอได้');
+          return;
+        }
+        if (!confirm(`ยืนยันการลบคำขอ${item.leaveType}ของ "${item.staffName}" ใช่หรือไม่?`)) return;
+        state.leaveRequests = state.leaveRequests.filter((r) => r.id !== leaveId);
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          timestamp: `${getTodayISO()} (Admin)`,
+          staffId: item.staffId,
+          staffName: item.staffName,
+          type: 'LEAVE_STATUS',
+          detail: `Admin ลบคำขอ${item.leaveType} (${item.startDate} ถึง ${item.endDate})`,
+          pointsDelta: 0
+        });
+        saveState();
+        syncAuthView();
+        renderAll();
+        showToast('ลบคำขอเรียบร้อยแล้ว');
+        await pushToGoogleSheet({
+          action: 'DELETE_LEAVE_REQUEST',
+          leaveId,
+          leaveRequests: state.leaveRequests,
+          logEntry: state.logs[0]
+        });
+        return;
+      }
+
+      item.status = 'REJECTED';
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user.name})`,
+        staffId: item.staffId,
+        staffName: item.staffName,
+        type: 'LEAVE_STATUS',
+        detail: `${item.leaveType} (${item.startDate} ถึง ${item.endDate}) • ไม่อนุมัติ/ยกเลิก โดย ${user.name}`,
+        pointsDelta: 0
+      });
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast(`บันทึกสถานะไม่อนุมัติ/ยกเลิก คำขอของ ${item.staffName} แล้ว`);
       await pushToGoogleSheet({
         action: 'UPDATE_LEAVE_STATUS',
         leaveRequest: item,
@@ -1966,16 +2111,28 @@
 
       renderLeaderboard();
       fillMyProfileForm(user);
+      if (canViewLeaveApprovalTab(user)) {
+        renderLeaveApprovalTable();
+      }
       if (user.role === 'admin') {
-        renderAdminLeaveTable();
         renderAdminStaffTable();
       }
     }
 
-    function renderStatusPill(status) {
-      if (status === 'APPROVED') return `<span class="status-pill approved">✅ อนุมัติ / รับทราบแล้ว • ไม่ต้องลงเวลา</span>`;
-      if (status === 'REJECTED') return `<span class="status-pill rejected">❌ ยกเลิก / ไม่อนุมัติ</span>`;
-      return `<span class="status-pill exempt">🌸 ส่งเรื่องแล้ว • ยกเว้นไม่ต้องลงเวลา</span>`;
+    function renderLeaveStatusPill(req) {
+      const st = normalizeLeaveStatus(req.status);
+      if (st === 'APPROVED') {
+        const byInfo = req.directorApprovedBy ? ` (ผอ.: ${req.directorApprovedBy})` : '';
+        return `<span class="status-pill approved">✅ อนุมัติแล้ว${escapeHtml(byInfo)}</span>`;
+      }
+      if (st === 'REJECTED') {
+        return `<span class="status-pill rejected">❌ ไม่อนุมัติ / ยกเลิก</span>`;
+      }
+      if (st === 'WAIT_DIRECTOR') {
+        const depInfo = req.deputyApprovedBy ? ` (${req.deputyApprovedBy})` : '';
+        return `<span class="status-pill pending">⏳ รอง ผอ. อนุมัติแล้ว${escapeHtml(depInfo)} → รอ ผอ.</span>`;
+      }
+      return `<span class="status-pill exempt">⏳ ส่งแล้ว • รอรอง ผอ. → ผอ.</span>`;
     }
 
     function renderMyLeaveRequestsTable(userId) {
@@ -1993,19 +2150,22 @@
             <td><strong>${escapeHtml(r.leaveType)}</strong></td>
             <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
             <td>${escapeHtml(r.note || '-')}</td>
-            <td>${renderStatusPill(r.status)}</td>
+            <td>${renderLeaveStatusPill(r)}</td>
           </tr>
         `)
         .join('');
     }
 
-    function renderAdminLeaveTable() {
-      const tbody = document.getElementById('adminLeaveBody');
-      if (!tbody) return;
+    function renderLeaveApprovalTable() {
+      const tbody = document.getElementById('leaveApprovalBody');
+      const user = getCurrentUser();
+      if (!tbody || !user) return;
+
       const filterVal = document.getElementById('leaveFilterSelect')?.value || 'ALL';
       const list = (state.leaveRequests || []).filter((r) => {
+        const st = normalizeLeaveStatus(r.status);
         if (filterVal === 'ALL') return true;
-        return (r.status || 'PENDING') === filterVal;
+        return st === filterVal;
       });
 
       if (!list.length) {
@@ -2014,25 +2174,52 @@
       }
 
       tbody.innerHTML = list
-        .map((r) => `
-          <tr>
-            <td>${escapeHtml(r.createdAt || '-')}</td>
-            <td>
-              <div><strong>${escapeHtml(r.staffName)}</strong></div>
-              <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.department || '-')}</div>
-            </td>
-            <td><strong>${escapeHtml(r.leaveType)}</strong></td>
-            <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
-            <td>${escapeHtml(r.note || '-')}</td>
-            <td>${renderStatusPill(r.status)}</td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="updateLeaveStatus('${r.id}', 'APPROVED')">✓ อนุมัติ/รับทราบ</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="updateLeaveStatus('${r.id}', 'REJECTED')">✕ ยกเลิกใบลา</button>
-              </div>
-            </td>
-          </tr>
-        `)
+        .map((r) => {
+          const st = normalizeLeaveStatus(r.status);
+          let actionButtons = '';
+
+          if (user.role === 'deputy_director') {
+            if (st === 'WAIT_DEPUTY') {
+              actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ รอง ผอ. อนุมัติ</button>`;
+            }
+            if (st !== 'REJECTED') {
+              actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">✕ ไม่อนุมัติ</button>`;
+            }
+          } else if (user.role === 'director') {
+            if (st === 'WAIT_DIRECTOR' || st === 'WAIT_DEPUTY') {
+              actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ ผอ. อนุมัติ</button>`;
+            }
+            if (st !== 'REJECTED') {
+              actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">✕ ไม่อนุมัติ</button>`;
+            }
+          } else if (user.role === 'admin') {
+            if (st === 'WAIT_DEPUTY') {
+              actionButtons += `<button type="button" class="btn btn-outline btn-sm" onclick="advanceLeaveApproval('${r.id}')">→ ส่งต่อ ผอ.</button>`;
+            }
+            if (st !== 'APPROVED') {
+              actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ อนุมัติ</button>`;
+            }
+            if (st !== 'REJECTED') {
+              actionButtons += `<button type="button" class="btn btn-amber btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">ไม่อนุมัติ</button>`;
+            }
+            actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'DELETE')">🗑️ ลบคำขอ</button>`;
+          }
+
+          return `
+            <tr>
+              <td>${escapeHtml(r.createdAt || '-')}</td>
+              <td>
+                <div><strong>${escapeHtml(r.staffName)}</strong></div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.department || '-')}</div>
+              </td>
+              <td><strong>${escapeHtml(r.leaveType)}</strong></td>
+              <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
+              <td>${escapeHtml(r.note || '-')}</td>
+              <td>${renderLeaveStatusPill(r)}</td>
+              <td><div style="display:flex; gap:6px; flex-wrap:wrap;">${actionButtons || '-'}</div></td>
+            </tr>
+          `;
+        })
         .join('');
     }
 
@@ -2102,13 +2289,12 @@
       if (document.activeElement && document.getElementById('myProfileForm')?.contains(document.activeElement)) {
         return;
       }
-      const isAdmin = user.role === 'admin';
       const badge = document.getElementById('profileRoleBadge');
-      badge.className = `role-tag ${isAdmin ? 'admin' : 'staff'}`;
-      badge.textContent = isAdmin ? 'Admin' : 'บุคลากร';
+      badge.className = `role-tag ${escapeHtml(user.role || 'staff')}`;
+      badge.textContent = getRoleLabel(user.role);
 
       document.getElementById('myProfileCode').value = user.code || '';
-      document.getElementById('myProfileRoleText').value = isAdmin ? 'ผู้ดูแลระบบ (admin)' : 'บุคลากร / ครู (staff)';
+      document.getElementById('myProfileRoleText').value = getRoleLabel(user.role);
       document.getElementById('myProfileName').value = user.name || '';
       document.getElementById('myProfilePosition').value = user.position || '';
       document.getElementById('myProfileDepartment').value = user.department || '';
@@ -2198,7 +2384,7 @@
             </td>
             <td>
               <div><strong>${escapeHtml(person.code)}</strong></div>
-              <span class="role-tag ${person.role === 'admin' ? 'admin' : 'staff'}">${person.role}</span>
+              <span class="role-tag ${escapeHtml(person.role || 'staff')}">${escapeHtml(getRoleLabel(person.role))}</span>
             </td>
             <td>
               <div>${escapeHtml(person.position || '-')}</div>
@@ -2220,8 +2406,11 @@
 
     function downloadStaffTemplateCSV() {
       const rows = [
-        ['รหัสบุคลากร', 'รหัสผ่าน', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'กลุ่มสาระ', 'เบอร์โทร', 'สิทธิ์', 'คะแนนเริ่มต้น'],
-        ['T001', '1234', 'ตัวอย่าง ชื่อ-นามสกุล', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'staff', '0']
+        ['รหัสบุคลากร', 'รหัสผ่าน', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'กลุ่มสาระ', 'เบอร์โทร', 'บทบาท', 'คะแนนเริ่มต้น'],
+        ['T001', '1234', 'ตัวอย่าง ชื่อ-นามสกุล', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'staff', '0'],
+        ['H001', '1234', 'ตัวอย่าง หัวหน้ากลุ่มสาระ', 'ครูชำนาญการพิเศษ', 'คณิตศาสตร์', '081-234-5679', 'dept_head', '0'],
+        ['D001', '1234', 'ตัวอย่าง รองผู้อำนวยการ', 'รองผู้อำนวยการสถานศึกษา', 'บริหารวิชาการ', '081-234-5680', 'deputy_director', '0'],
+        ['P001', '1234', 'ตัวอย่าง ผู้อำนวยการ', 'ผู้อำนวยการสถานศึกษา', 'ผู้บริหาร', '081-234-5681', 'director', '0']
       ];
       const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2240,6 +2429,15 @@
         }
       }
       return '';
+    }
+
+    function parseRoleFromImport(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (['admin', 'ผู้ดูแลระบบ'].includes(val)) return 'admin';
+      if (['director', 'ผู้อำนวยการ', 'ผอ.', 'ผอ'].includes(val)) return 'director';
+      if (['deputy_director', 'รองผู้อำนวยการ', 'รอง ผอ.', 'รอง ผอ'].includes(val)) return 'deputy_director';
+      if (['dept_head', 'หัวหน้ากลุ่มสาระ', 'หัวหน้าสาระ'].includes(val)) return 'dept_head';
+      return 'staff';
     }
 
     function handleImportStaffExcel(e) {
@@ -2277,8 +2475,8 @@
             const position = pickField(row, ['ตำแหน่ง', 'ตำแหน่ง/วิทยฐานะ', 'position']) || 'บุคลากร';
             const department = pickField(row, ['กลุ่มสาระ', 'กลุ่มสาระ / ฝ่ายงาน', 'ฝ่ายงาน', 'department']) || 'ทั่วไป';
             const phone = pickField(row, ['เบอร์โทร', 'เบอร์โทรศัพท์', 'phone']);
-            const rawRole = pickField(row, ['สิทธิ์', 'role']).toLowerCase();
-            const role = rawRole === 'admin' ? 'admin' : 'staff';
+            const rawRole = pickField(row, ['บทบาท', 'สิทธิ์', 'role']);
+            const role = parseRoleFromImport(rawRole);
             const ptsStr = pickField(row, ['คะแนนเริ่มต้น', 'คะแนน', 'points']);
             const points = ptsStr !== '' && !Number.isNaN(Number(ptsStr)) ? Number(ptsStr) : 0;
 
@@ -2840,7 +3038,9 @@
           state = {
             ...structuredClone(DEFAULT_STATE),
             ...parsed,
-            leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
+            leaveRequests: Array.isArray(parsed.leaveRequests)
+              ? parsed.leaveRequests.map((r) => ({ ...r, status: normalizeLeaveStatus(r.status) }))
+              : [],
             settings: {
               ...structuredClone(DEFAULT_STATE.settings),
               ...parsed.settings,
