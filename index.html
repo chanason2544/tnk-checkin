@@ -164,7 +164,6 @@
     .status-pill.approved { background: var(--bg-soft-emerald); color: var(--success); border: 1px solid #A7F3D0; }
     .status-pill.rejected { background: var(--bg-soft-rose); color: var(--danger); border: 1px solid #FECDD3; }
     .status-pill.exempt { background: var(--bg-soft-violet); color: var(--violet); border: 1px solid #DDD6FE; }
-    .status-pill.holiday { background: var(--bg-soft-sky); color: #0369A1; border: 1px solid #BAE6FD; }
 
     .btn {
       display: inline-flex;
@@ -801,7 +800,7 @@
                 คะแนนสะสมปัจจุบัน: <strong id="myProfilePointsSummary" style="color:var(--primary);">0</strong> คะแนน (จัดการโดยผู้ดูแลระบบและระบบเช็กชื่อ)
               </div>
 
-              <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลส่วนตัว</button>
+              <button type="submit" id="btnSaveMyProfile" class="btn btn-primary">💾 บันทึกข้อมูลส่วนตัว</button>
             </form>
           </div>
 
@@ -1126,7 +1125,7 @@
 
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
           <button type="button" class="btn btn-outline" onclick="closeStaffModal()">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+          <button type="submit" id="btnSaveStaffModal" class="btn btn-primary">บันทึกข้อมูล</button>
         </div>
       </form>
     </div>
@@ -1192,8 +1191,8 @@
       document.head.appendChild(script);
     }
 
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz8DHMmFDclHuFjerQmVaXvjVmvu4sHY61B02Lnm9PFPUniDBTLYX9fOPgtVJBQ4qYNUQ/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V10';
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzVvPq3uw4n42qgJuzN-IgQxqXRe4JiAaYvWaEHe2HShLUq0ySu5i4U7X3GHTNKkLpEZg/exec';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V11';
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
@@ -1437,7 +1436,7 @@
     }
 
     function getWebAppUrl() {
-      return (state.settings.webAppUrl || DEFAULT_GOOGLE_SHEET_URL || '').trim();
+      return DEFAULT_GOOGLE_SHEET_URL.trim();
     }
 
     function updateSyncBadge(statusText, isOnline) {
@@ -1486,7 +1485,7 @@
         state.settings = {
           ...state.settings,
           ...cloudData.settings,
-          webAppUrl: cloudData.settings.webAppUrl || getWebAppUrl(),
+          webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
           logoDataUrl: 'logo.png',
           holidays: normalizeHolidays(cloudData.settings.holidays),
           schoolLat: Number(cloudData.settings.schoolLat) || state.settings.schoolLat,
@@ -1530,7 +1529,7 @@
 
     async function pushToGoogleSheet(payload) {
       const url = getWebAppUrl();
-      if (!url) return;
+      if (!url) return null;
       try {
         updateSyncBadge('⏳ กำลังส่งขึ้น Google Sheets...', true);
         const res = await fetch(url, {
@@ -1545,11 +1544,13 @@
           syncAuthView();
           renderAll();
           updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
+          return json;
         }
       } catch (err) {
         updateSyncBadge('⚠️ ส่งข้อมูลไม่สำเร็จ', false);
         showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ');
       }
+      return null;
     }
 
     function showToast(msg) {
@@ -2768,41 +2769,68 @@
         return;
       }
 
-      const photoToUpload = tempMyProfilePhotoUrl;
-      const isClearingPhoto = !photoToUpload && Boolean(user.photoUrl);
+      const btn = document.getElementById('btnSaveMyProfile');
+      if (btn) btn.disabled = true;
 
-      user.name = newName;
-      user.position = document.getElementById('myProfilePosition').value.trim();
-      user.department = document.getElementById('myProfileDepartment').value.trim();
-      user.phone = document.getElementById('myProfilePhone').value.trim();
-      user.color = document.getElementById('myProfileColor').value || '#0284C7';
-      user.photoUrl = photoToUpload;
+      try {
+        const selectedPhoto = tempMyProfilePhotoUrl;
+        const isNewBase64Photo = Boolean(selectedPhoto && selectedPhoto.startsWith('data:image/'));
+        const isClearingPhoto = !selectedPhoto && Boolean(user.photoUrl);
 
-      saveState();
-      syncAuthView();
-      renderAll();
+        user.name = newName;
+        user.position = document.getElementById('myProfilePosition').value.trim();
+        user.department = document.getElementById('myProfileDepartment').value.trim();
+        user.phone = document.getElementById('myProfilePhone').value.trim();
+        user.color = document.getElementById('myProfileColor').value || '#0284C7';
+        if (!isNewBase64Photo) {
+          user.photoUrl = selectedPhoto || '';
+        }
 
-      if (photoToUpload && photoToUpload.startsWith('data:image/')) {
-        showToast('กำลังอัปโหลดรูปเข้า Google Drive และบันทึกข้อมูล...');
-        await pushToGoogleSheet({
-          action: 'UPLOAD_STAFF_PHOTO',
-          staffId: user.id,
-          staffCode: user.code,
-          photoDataUrl: photoToUpload,
-          clearPhoto: false
-        });
-      } else if (isClearingPhoto) {
-        await pushToGoogleSheet({
-          action: 'UPLOAD_STAFF_PHOTO',
-          staffId: user.id,
-          staffCode: user.code,
-          photoDataUrl: '',
-          clearPhoto: true
-        });
+        saveState();
+        syncAuthView();
+        renderAll();
+
+        if (isNewBase64Photo) {
+          showToast('กำลังอัปโหลดรูปเข้า Google Drive...');
+          const resJson = await pushToGoogleSheet({
+            action: 'UPLOAD_STAFF_PHOTO',
+            staffId: user.id,
+            staffCode: user.code,
+            photoDataUrl: selectedPhoto,
+            clearPhoto: false
+          });
+          const updatedPerson = resJson?.data?.staff?.find((s) => s.id === user.id || String(s.code).toLowerCase() === String(user.code).toLowerCase());
+          if (updatedPerson && updatedPerson.photoUrl) {
+            user.photoUrl = updatedPerson.photoUrl;
+            tempMyProfilePhotoUrl = updatedPerson.photoUrl;
+          }
+        } else if (isClearingPhoto) {
+          await pushToGoogleSheet({
+            action: 'UPLOAD_STAFF_PHOTO',
+            staffId: user.id,
+            staffCode: user.code,
+            photoDataUrl: '',
+            clearPhoto: true
+          });
+          user.photoUrl = '';
+          tempMyProfilePhotoUrl = '';
+        }
+
+        const staffSnapshot = state.staff.map((s) => ({
+          ...s,
+          photoUrl: s.id === user.id && String(user.photoUrl || '').startsWith('http') ? user.photoUrl : s.photoUrl
+        }));
+        await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: staffSnapshot });
+
+        const latestSelf = findStaffByIdOrCode(user.id, user.code);
+        if (latestSelf) {
+          tempMyProfilePhotoUrl = latestSelf.photoUrl || '';
+          refreshMyProfilePreview();
+        }
+        showToast('บันทึกข้อมูลส่วนตัวและซิงก์รูปผ่าน Google Drive เรียบร้อยแล้ว 💖');
+      } finally {
+        if (btn) btn.disabled = false;
       }
-
-      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
-      showToast('บันทึกข้อมูลส่วนตัวและซิงก์รูปผ่าน Google Drive เรียบร้อยแล้ว 💖');
     }
 
     async function handleChangePassword(e) {
@@ -3056,49 +3084,79 @@
         return;
       }
 
-      let targetStaffId = editingId;
+      const btn = document.getElementById('btnSaveStaffModal');
+      if (btn) btn.disabled = true;
 
-      if (editingId) {
-        const idx = state.staff.findIndex((s) => s.id === editingId);
-        if (idx !== -1) {
-          state.staff[idx] = { ...state.staff[idx], code, password, name, position, department, phone, role, points, color, photoUrl: tempModalPhotoUrl };
+      try {
+        const selectedPhoto = tempModalPhotoUrl;
+        const isNewBase64Photo = Boolean(selectedPhoto && selectedPhoto.startsWith('data:image/'));
+        let targetStaffId = editingId;
+
+        if (editingId) {
+          const idx = state.staff.findIndex((s) => s.id === editingId);
+          if (idx !== -1) {
+            state.staff[idx] = {
+              ...state.staff[idx],
+              code,
+              password,
+              name,
+              position,
+              department,
+              phone,
+              role,
+              points,
+              color,
+              photoUrl: isNewBase64Photo ? state.staff[idx].photoUrl : (selectedPhoto || '')
+            };
+          }
+          showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
+        } else {
+          targetStaffId = 'u-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+          state.staff.push({
+            id: targetStaffId,
+            code,
+            password,
+            name,
+            position,
+            department,
+            phone,
+            role,
+            points,
+            earlyCount: 0,
+            color,
+            photoUrl: isNewBase64Photo ? '' : (selectedPhoto || '')
+          });
+          showToast('เพิ่มบุคลากรใหม่เรียบร้อยแล้ว');
         }
-        showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
-      } else {
-        targetStaffId = 'u-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-        state.staff.push({
-          id: targetStaffId,
-          code,
-          password,
-          name,
-          position,
-          department,
-          phone,
-          role,
-          points,
-          earlyCount: 0,
-          color,
-          photoUrl: tempModalPhotoUrl
-        });
-        showToast('เพิ่มบุคลากรใหม่เรียบร้อยแล้ว');
-      }
 
-      ensureUniqueStaffIds();
-      saveState();
-      closeStaffModal();
-      syncAuthView();
-      renderAll();
+        ensureUniqueStaffIds();
+        saveState();
+        closeStaffModal();
+        syncAuthView();
+        renderAll();
 
-      if (tempModalPhotoUrl && tempModalPhotoUrl.startsWith('data:image/')) {
-        await pushToGoogleSheet({
-          action: 'UPLOAD_STAFF_PHOTO',
-          staffId: targetStaffId,
-          staffCode: code,
-          photoDataUrl: tempModalPhotoUrl,
-          clearPhoto: false
-        });
+        await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+
+        if (isNewBase64Photo) {
+          showToast('กำลังอัปโหลดรูปเข้า Google Drive...');
+          const resJson = await pushToGoogleSheet({
+            action: 'UPLOAD_STAFF_PHOTO',
+            staffId: targetStaffId,
+            staffCode: code,
+            photoDataUrl: selectedPhoto,
+            clearPhoto: false
+          });
+          const savedPerson = resJson?.data?.staff?.find((s) => s.id === targetStaffId || String(s.code).toLowerCase() === code.toLowerCase());
+          const localPerson = findStaffByIdOrCode(targetStaffId, code);
+          if (savedPerson?.photoUrl && localPerson) {
+            localPerson.photoUrl = savedPerson.photoUrl;
+            saveState();
+            renderAll();
+          }
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
-      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
     async function deleteStaffMember(staffId) {
@@ -3446,7 +3504,7 @@
         return;
       }
 
-      state.settings.webAppUrl = document.getElementById('setWebAppUrl').value.trim();
+      state.settings.webAppUrl = DEFAULT_GOOGLE_SHEET_URL;
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.logoDataUrl = 'logo.png';
       state.settings.holidays = normalizeHolidays(state.settings.holidays);
@@ -3508,6 +3566,7 @@
             settings: {
               ...structuredClone(DEFAULT_STATE.settings),
               ...parsed.settings,
+              webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
               logoDataUrl: 'logo.png',
               holidays: normalizeHolidays(parsed.settings.holidays),
               tiers: Array.isArray(parsed.settings.tiers) && parsed.settings.tiers.length > 0
