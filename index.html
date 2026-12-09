@@ -145,10 +145,28 @@
 
     .role-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); white-space: nowrap; }
     .role-tag.admin { background: #DBEAFE; color: #0369A1; }
-    .role-tag.staff { background: var(--bg-soft-emerald); color: var(--success); }
-    .role-tag.dept_head { background: #E0F2FE; color: #0284C7; }
-    .role-tag.deputy_director { background: #FEF3C7; color: #92400E; }
     .role-tag.director { background: #EDE9FE; color: #5B21B6; }
+    .role-tag.deputy_director { background: #FEF3C7; color: #92400E; }
+    .role-tag.head_hr,
+    .role-tag.head_student,
+    .role-tag.head_general,
+    .role-tag.head_finance,
+    .role-tag.head_sci,
+    .role-tag.head_math,
+    .role-tag.head_thai,
+    .role-tag.head_foreign,
+    .role-tag.head_art,
+    .role-tag.head_social,
+    .role-tag.head_career,
+    .role-tag.head_pe { background: #E0F2FE; color: #0369A1; }
+    .role-tag.gov_teacher,
+    .role-tag.contract_teacher,
+    .role-tag.gov_employee,
+    .role-tag.employee,
+    .role-tag.quota_employee,
+    .role-tag.admin_officer,
+    .role-tag.finance_officer,
+    .role-tag.supply_officer { background: var(--bg-soft-emerald); color: var(--success); }
 
     .status-pill {
       display: inline-flex;
@@ -714,7 +732,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 อัปเดตอันดับล่าสุด</button>
               <select id="deptFilter" class="form-control" style="width:auto;" onchange="renderLeaderboard()">
-                <option value="ALL">ทุกกลุ่มสาระ / ฝ่ายงาน</option>
+                <option value="ALL">ทุกกลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</option>
               </select>
               <input type="text" id="searchStaffInput" class="form-control" style="width:200px;" placeholder="ค้นหาชื่อหรือรหัส..." oninput="renderLeaderboard()" />
             </div>
@@ -726,7 +744,7 @@
                 <tr>
                   <th>อันดับ</th>
                   <th>บุคลากร</th>
-                  <th>กลุ่มสาระ / ฝ่ายงาน</th>
+                  <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
                   <th>มาเช้าสะสม (ครั้ง)</th>
                   <th>สัดส่วนคะแนน</th>
                   <th>คะแนนรวม</th>
@@ -743,7 +761,7 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">✏️ แก้ไขข้อมูลส่วนตัวของฉัน</h2>
-              <span id="profileRoleBadge" class="role-tag staff">บุคลากร</span>
+              <span id="profileRoleBadge" class="role-tag gov_teacher">ข้าราชการครู</span>
             </div>
             <form id="myProfileForm" onsubmit="handleUpdateMyProfile(event)">
               <div class="avatar-upload-row">
@@ -780,7 +798,7 @@
                   <input type="text" id="myProfilePosition" class="form-control" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label">กลุ่มสาระ / ฝ่ายงาน</label>
+                  <label class="form-label">กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</label>
                   <input type="text" id="myProfileDepartment" class="form-control" />
                 </div>
               </div>
@@ -823,7 +841,7 @@
             <div>
               <h2 class="card-title">📝 รายการคำขอลาป่วย / ลากิจ / ไปราชการ และสถานะการอนุมัติ</h2>
               <p style="font-size:0.82rem; color:var(--text-muted);">
-                ลำดับการอนุมัติ: <strong>รอง ผอ. กดอนุมัติ → ผอ. กดอนุมัติ</strong> จึงถือว่าอนุมัติแล้ว และ ผอ. สามารถเลือกส่งต่อให้หัวหน้ากลุ่มสาระทราบได้ (กดส่งหรือไม่ส่งก็ได้)
+                ลำดับการอนุมัติ: <strong>รอง ผอ. กดอนุมัติ → ผอ. กดอนุมัติ</strong> จึงถือว่าอนุมัติแล้ว และ ผอ. สามารถเลือกส่งต่อให้หัวหน้ากลุ่มบริหารหรือหัวหน้ากลุ่มสาระทราบได้ (กดส่งหรือไม่ส่งก็ได้)
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -846,7 +864,7 @@
                   <th>ประเภท</th>
                   <th>ช่วงวันที่</th>
                   <th>รายละเอียด</th>
-                  <th>สถานะการอนุมัติ &amp; การแจ้งหัวหน้ากลุ่มสาระ</th>
+                  <th>สถานะการอนุมัติ &amp; การแจ้งหัวหน้ากลุ่มงาน/สาระ</th>
                   <th>การดำเนินการ</th>
                 </tr>
               </thead>
@@ -878,7 +896,7 @@
                 <tr>
                   <th>บุคลากร</th>
                   <th>รหัส / บทบาท</th>
-                  <th>ตำแหน่ง &amp; กลุ่มสาระ</th>
+                  <th>ตำแหน่ง &amp; กลุ่มบริหาร/สาระ</th>
                   <th>ติดต่อ</th>
                   <th>คะแนนสะสม</th>
                   <th>จัดการ</th>
@@ -1090,8 +1108,8 @@
             <input type="text" id="staffPosition" class="form-control" placeholder="เช่น ครูชำนาญการ" required />
           </div>
           <div class="form-group">
-            <label class="form-label">กลุ่มสาระ / ฝ่ายงาน</label>
-            <input type="text" id="staffDept" class="form-control" placeholder="เช่น คณิตศาสตร์" required />
+            <label class="form-label">กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</label>
+            <input type="text" id="staffDept" class="form-control" placeholder="เช่น คณิตศาสตร์ หรือ กลุ่มบริหารทั่วไป" required />
           </div>
         </div>
 
@@ -1103,11 +1121,29 @@
           <div class="form-group">
             <label class="form-label">บทบาท / สิทธิ์การใช้งาน</label>
             <select id="staffRole" class="form-control">
-              <option value="staff">บุคลากร / ครู (staff)</option>
-              <option value="dept_head">หัวหน้ากลุ่มสาระ (dept_head)</option>
-              <option value="deputy_director">รองผู้อำนวยการ (deputy_director)</option>
-              <option value="director">ผู้อำนวยการ (director)</option>
-              <option value="admin">ผู้ดูแลระบบ (admin)</option>
+              <option value="director">ผู้อำนวยการ</option>
+              <option value="deputy_director">รองผู้อำนวยการ</option>
+              <option value="head_hr">หัวหน้ากลุ่มบริหารบุคคล</option>
+              <option value="head_student">หัวหน้ากลุ่มบริหารกิจการนักเรียน</option>
+              <option value="head_general">หัวหน้ากลุ่มบริหารทั่วไป</option>
+              <option value="head_finance">หัวหน้ากลุ่มบริหารการเงิน</option>
+              <option value="head_sci">หัวหน้ากลุ่มสาระวิทยาศาสตร์และเทคโนโลยี</option>
+              <option value="head_math">หัวหน้ากลุ่มสาระคณิตศาสตร์</option>
+              <option value="head_thai">หัวหน้ากลุ่มสาระภาษาไทย</option>
+              <option value="head_foreign">หัวหน้ากลุ่มสาระภาษาต่างประเทศ</option>
+              <option value="head_art">หัวหน้ากลุ่มสาระศิลปะ</option>
+              <option value="head_social">หัวหน้ากลุ่มสาระสังคมศึกษา ศาสนาและวัฒนธรรม</option>
+              <option value="head_career">หัวหน้ากลุ่มสาระการงานอาชีพ</option>
+              <option value="head_pe">หัวหน้ากลุ่มสาระสุขศึกษาและพลศึกษา</option>
+              <option value="gov_teacher">ข้าราชการครู</option>
+              <option value="contract_teacher">ลูกจ้างครูอัตราจ้าง</option>
+              <option value="gov_employee">พนักงานราชการ</option>
+              <option value="employee">ลูกจ้าง</option>
+              <option value="quota_employee">โควตาจ้าง</option>
+              <option value="admin_officer">เจ้าหน้าที่ ธุรการ</option>
+              <option value="finance_officer">เจ้าหน้าที่การเงิน</option>
+              <option value="supply_officer">เจ้าหน้าที่พัสดุ</option>
+              <option value="admin">ผู้ดูแลระบบ (Admin)</option>
             </select>
           </div>
         </div>
@@ -1191,16 +1227,49 @@
       document.head.appendChild(script);
     }
 
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzVvPq3uw4n42qgJuzN-IgQxqXRe4JiAaYvWaEHe2HShLUq0ySu5i4U7X3GHTNKkLpEZg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V11';
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwknCA3qFM_E5ceJsS5q2s8qLYzTcJxN8YOrD_uB6jLfVQoKEDQq3lpuzOXjKYNEUeoDg/exec';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V12';
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
       director: 'ผู้อำนวยการ',
       deputy_director: 'รองผู้อำนวยการ',
-      dept_head: 'หัวหน้ากลุ่มสาระ',
-      staff: 'บุคลากร / ครู'
+      head_hr: 'หัวหน้ากลุ่มบริหารบุคคล',
+      head_student: 'หัวหน้ากลุ่มบริหารกิจการนักเรียน',
+      head_general: 'หัวหน้ากลุ่มบริหารทั่วไป',
+      head_finance: 'หัวหน้ากลุ่มบริหารการเงิน',
+      head_sci: 'หัวหน้ากลุ่มสาระวิทยาศาสตร์และเทคโนโลยี',
+      head_math: 'หัวหน้ากลุ่มสาระคณิตศาสตร์',
+      head_thai: 'หัวหน้ากลุ่มสาระภาษาไทย',
+      head_foreign: 'หัวหน้ากลุ่มสาระภาษาต่างประเทศ',
+      head_art: 'หัวหน้ากลุ่มสาระศิลปะ',
+      head_social: 'หัวหน้ากลุ่มสาระสังคมศึกษา ศาสนาและวัฒนธรรม',
+      head_career: 'หัวหน้ากลุ่มสาระการงานอาชีพ',
+      head_pe: 'หัวหน้ากลุ่มสาระสุขศึกษาและพลศึกษา',
+      gov_teacher: 'ข้าราชการครู',
+      contract_teacher: 'ลูกจ้างครูอัตราจ้าง',
+      gov_employee: 'พนักงานราชการ',
+      employee: 'ลูกจ้าง',
+      quota_employee: 'โควตาจ้าง',
+      admin_officer: 'เจ้าหน้าที่ ธุรการ',
+      finance_officer: 'เจ้าหน้าที่การเงิน',
+      supply_officer: 'เจ้าหน้าที่พัสดุ'
     };
+
+    const HEAD_ROLES = [
+      'head_hr',
+      'head_student',
+      'head_general',
+      'head_finance',
+      'head_sci',
+      'head_math',
+      'head_thai',
+      'head_foreign',
+      'head_art',
+      'head_social',
+      'head_career',
+      'head_pe'
+    ];
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1606,13 +1675,17 @@
       return state.staff.find((s) => s.id === state.currentUserId) || null;
     }
 
+    function isHeadRole(role) {
+      return HEAD_ROLES.includes(role);
+    }
+
     function canViewLeaveApprovalTab(user) {
       if (!user) return false;
-      return ['admin', 'deputy_director', 'director', 'dept_head'].includes(user.role);
+      return ['admin', 'deputy_director', 'director'].includes(user.role) || isHeadRole(user.role);
     }
 
     function getRoleLabel(role) {
-      return ROLE_LABELS[role] || 'บุคลากร / ครู';
+      return ROLE_LABELS[role] || 'ข้าราชการครู';
     }
 
     function getTodayISO() {
@@ -1794,7 +1867,7 @@
         if (user.role === 'deputy_director') return st === 'WAIT_DEPUTY';
         if (user.role === 'director') return st === 'WAIT_DIRECTOR';
         if (user.role === 'admin') return st === 'WAIT_DEPUTY' || st === 'WAIT_DIRECTOR';
-        if (user.role === 'dept_head') {
+        if (isHeadRole(user.role)) {
           return st === 'APPROVED' && r.forwardedToDeptHead && !r.deptHeadAcknowledged;
         }
         return false;
@@ -1831,7 +1904,7 @@
           ${renderAvatar(user)}
           <div>
             <div style="font-size:0.86rem; font-weight:600; line-height:1.15;">${escapeHtml(user.name)}</div>
-            <span class="role-tag ${escapeHtml(user.role || 'staff')}">${escapeHtml(getRoleLabel(user.role))}</span>
+            <span class="role-tag ${escapeHtml(user.role || 'gov_teacher')}">${escapeHtml(getRoleLabel(user.role))}</span>
           </div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" onclick="logout()">ออกจากระบบ</button>
@@ -1845,7 +1918,7 @@
         return;
       }
       if (tabName === 'leave-approval' && !canViewLeaveApprovalTab(user)) {
-        showToast('เฉพาะผู้ดูแลระบบ ผู้บริหาร และหัวหน้ากลุ่มสาระ');
+        showToast('เฉพาะผู้ดูแลระบบ ผู้บริหาร และหัวหน้ากลุ่มบริหาร/กลุ่มสาระ');
         return;
       }
 
@@ -2035,7 +2108,7 @@
         if (curStatus === 'WAIT_DIRECTOR' || curStatus === 'WAIT_DEPUTY') {
           nextStatus = 'APPROVED';
           item.directorApprovedBy = user.name;
-          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์ (สามารถส่งต่อหัวหน้ากลุ่มสาระได้หากต้องการ)`;
+          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์ (สามารถส่งต่อหัวหน้ากลุ่มงาน/สาระได้หากต้องการ)`;
         } else {
           showToast('รายการนี้ดำเนินการแล้ว');
           return;
@@ -2093,7 +2166,7 @@
       item.forwardedDeptName = targetDept;
       item.deptHeadAcknowledged = false;
 
-      const desc = `${user.name} ส่งแจ้งลูกหมวดลา (${item.staffName}) ให้หัวหน้ากลุ่มสาระ "${targetDept}" รับทราบ`;
+      const desc = `${user.name} ส่งแจ้งการลา (${item.staffName}) ให้หัวหน้ากลุ่มบริหาร/กลุ่มสาระ "${targetDept}" รับทราบ`;
       state.logs.unshift({
         id: 'log-' + Date.now(),
         timestamp: `${getTodayISO()} (${user.name})`,
@@ -2107,7 +2180,7 @@
       saveState();
       syncAuthView();
       renderAll();
-      showToast(`ส่งรายการให้หัวหน้ากลุ่มสาระ "${targetDept}" รับทราบแล้วครับ`);
+      showToast(`ส่งรายการให้หัวหน้ากลุ่มบริหาร/กลุ่มสาระ "${targetDept}" รับทราบแล้วครับ`);
 
       await pushToGoogleSheet({
         action: 'UPDATE_LEAVE_STATUS',
@@ -2119,7 +2192,7 @@
 
     async function acknowledgeDeptHeadLeave(leaveId) {
       const user = getCurrentUser();
-      if (!user || user.role !== 'dept_head') return;
+      if (!user || !isHeadRole(user.role)) return;
       const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
       if (!item) return;
 
@@ -2132,14 +2205,14 @@
         staffId: item.staffId,
         staffName: item.staffName,
         type: 'LEAVE_STATUS',
-        detail: `หัวหน้ากลุ่มสาระ (${user.name}) รับทราบการลาของ ${item.staffName} (${item.leaveType} ${item.startDate} ถึง ${item.endDate})`,
+        detail: `${getRoleLabel(user.role)} (${user.name}) รับทราบการลาของ ${item.staffName} (${item.leaveType} ${item.startDate} ถึง ${item.endDate})`,
         pointsDelta: 0
       });
 
       saveState();
       syncAuthView();
       renderAll();
-      showToast('รับทราบรายการของลูกหมวดเรียบร้อยแล้วครับ');
+      showToast('รับทราบรายการเรียบร้อยแล้วครับ');
 
       await pushToGoogleSheet({
         action: 'UPDATE_LEAVE_STATUS',
@@ -2498,8 +2571,8 @@
       }
 
       if (req.forwardedToDeptHead) {
-        const ackTag = req.deptHeadAcknowledged ? ' • หัวหน้ากลุ่มสาระรับทราบแล้ว' : ' • รอหัวหน้ากลุ่มสาระรับทราบ';
-        baseBadge += `<div style="margin-top:4px;"><span class="status-pill pending">📌 ส่งต่อกลุ่มสาระ: ${escapeHtml(req.forwardedDeptName || req.department || '-')}${escapeHtml(ackTag)}</span></div>`;
+        const ackTag = req.deptHeadAcknowledged ? ' • หัวหน้ากลุ่มงาน/สาระรับทราบแล้ว' : ' • รอหัวหน้ากลุ่มงาน/สาระรับทราบ';
+        baseBadge += `<div style="margin-top:4px;"><span class="status-pill pending">📌 ส่งต่อ: ${escapeHtml(req.forwardedDeptName || req.department || '-')}${escapeHtml(ackTag)}</span></div>`;
       }
       return baseBadge;
     }
@@ -2527,7 +2600,7 @@
 
     function getDeptHeadDepartments() {
       const fromHeads = (state.staff || [])
-        .filter((s) => s.role === 'dept_head' && s.department)
+        .filter((s) => isHeadRole(s.role) && s.department)
         .map((s) => s.department);
       const fromAll = (state.staff || [])
         .map((s) => s.department)
@@ -2547,7 +2620,7 @@
         return st === filterVal;
       });
 
-      if (user.role === 'dept_head') {
+      if (isHeadRole(user.role)) {
         list = list.filter((r) => {
           if (!r.forwardedToDeptHead) return false;
           if (!user.department) return true;
@@ -2557,8 +2630,8 @@
       }
 
       if (!list.length) {
-        const emptyMsg = user.role === 'dept_head'
-          ? 'ยังไม่มีรายการลาของสมาชิกในกลุ่มสาระที่ถูกส่งต่อมาให้รับทราบ'
+        const emptyMsg = isHeadRole(user.role)
+          ? 'ยังไม่มีรายการลาของสมาชิกที่ถูกส่งต่อมาให้หัวหน้ากลุ่มบริหาร/กลุ่มสาระรับทราบ'
           : 'ไม่มีคำขอลาป่วย / ลากิจ / ไปราชการ';
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">${emptyMsg}</td></tr>`;
         return;
@@ -2590,14 +2663,14 @@
               actionButtons += `
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:4px;">
                   <select id="forwardDeptSelect-${r.id}" class="form-control" style="width:auto; padding:5px 8px; font-size:0.78rem;">${optsHtml}</select>
-                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มสาระ</button>
+                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มงาน/สาระ</button>
                 </div>
               `;
             }
             if (st !== 'REJECTED') {
               actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">✕ ไม่อนุมัติ</button>`;
             }
-          } else if (user.role === 'dept_head') {
+          } else if (isHeadRole(user.role)) {
             if (!r.deptHeadAcknowledged) {
               actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="acknowledgeDeptHeadLeave('${r.id}')">✓ รับทราบแล้ว</button>`;
             } else {
@@ -2618,7 +2691,7 @@
               actionButtons += `
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:4px;">
                   <select id="forwardDeptSelect-${r.id}" class="form-control" style="width:auto; padding:5px 8px; font-size:0.78rem;">${optsHtml}</select>
-                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มสาระ</button>
+                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มงาน/สาระ</button>
                 </div>
               `;
             }
@@ -2651,7 +2724,7 @@
       const currentDept = deptSelect.value;
       const depts = [...new Set(state.staff.map((s) => s.department).filter(Boolean))];
       deptSelect.innerHTML =
-        `<option value="ALL">ทุกกลุ่มสาระ / ฝ่ายงาน</option>` +
+        `<option value="ALL">ทุกกลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</option>` +
         depts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
       if (depts.includes(currentDept)) deptSelect.value = currentDept;
 
@@ -2713,7 +2786,7 @@
         return;
       }
       const badge = document.getElementById('profileRoleBadge');
-      badge.className = `role-tag ${escapeHtml(user.role || 'staff')}`;
+      badge.className = `role-tag ${escapeHtml(user.role || 'gov_teacher')}`;
       badge.textContent = getRoleLabel(user.role);
 
       document.getElementById('myProfileCode').value = user.code || '';
@@ -2857,7 +2930,7 @@
             </td>
             <td>
               <div><strong>${escapeHtml(person.code)}</strong></div>
-              <span class="role-tag ${escapeHtml(person.role || 'staff')}">${escapeHtml(getRoleLabel(person.role))}</span>
+              <span class="role-tag ${escapeHtml(person.role || 'gov_teacher')}">${escapeHtml(getRoleLabel(person.role))}</span>
             </td>
             <td>
               <div>${escapeHtml(person.position || '-')}</div>
@@ -2879,11 +2952,15 @@
 
     function downloadStaffTemplateCSV() {
       const rows = [
-        ['รหัสบุคลากร', 'รหัสผ่าน', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'กลุ่มสาระ', 'เบอร์โทร', 'บทบาท', 'คะแนนเริ่มต้น'],
-        ['T001', '1234', 'ตัวอย่าง ชื่อ-นามสกุล', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'staff', '0'],
-        ['H001', '1234', 'ตัวอย่าง หัวหน้ากลุ่มสาระ', 'ครูชำนาญการพิเศษ', 'คณิตศาสตร์', '081-234-5679', 'dept_head', '0'],
+        ['รหัสบุคลากร', 'รหัสผ่าน', 'ชื่อ-นามสกุล', 'ตำแหน่ง', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เบอร์โทร', 'บทบาท', 'คะแนนเริ่มต้น'],
+        ['P001', '1234', 'ตัวอย่าง ผู้อำนวยการ', 'ผู้อำนวยการสถานศึกษา', 'ผู้บริหาร', '081-234-5681', 'director', '0'],
         ['D001', '1234', 'ตัวอย่าง รองผู้อำนวยการ', 'รองผู้อำนวยการสถานศึกษา', 'บริหารวิชาการ', '081-234-5680', 'deputy_director', '0'],
-        ['P001', '1234', 'ตัวอย่าง ผู้อำนวยการ', 'ผู้อำนวยการสถานศึกษา', 'ผู้บริหาร', '081-234-5681', 'director', '0']
+        ['T001', '1234', 'ตัวอย่าง ข้าราชการครู', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'gov_teacher', '0'],
+        ['C001', '1234', 'ตัวอย่าง ลูกจ้างครูอัตราจ้าง', 'ครูอัตราจ้าง', 'วิทยาศาสตร์และเทคโนโลยี', '081-234-5679', 'contract_teacher', '0'],
+        ['E001', '1234', 'ตัวอย่าง ลูกจ้าง', 'ลูกจ้าง', 'กลุ่มบริหารทั่วไป', '081-234-5682', 'employee', '0'],
+        ['Q001', '1234', 'ตัวอย่าง โควตาจ้าง', 'โควตาจ้าง', 'กลุ่มบริหารทั่วไป', '081-234-5683', 'quota_employee', '0'],
+        ['F001', '1234', 'ตัวอย่าง เจ้าหน้าที่การเงิน', 'เจ้าหน้าที่การเงิน', 'กลุ่มบริหารการเงิน', '081-234-5684', 'finance_officer', '0'],
+        ['S001', '1234', 'ตัวอย่าง เจ้าหน้าที่พัสดุ', 'เจ้าหน้าที่พัสดุ', 'กลุ่มบริหารทั่วไป', '081-234-5685', 'supply_officer', '0']
       ];
       const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2906,11 +2983,33 @@
 
     function parseRoleFromImport(raw) {
       const val = String(raw || '').trim().toLowerCase();
-      if (['admin', 'ผู้ดูแลระบบ'].includes(val)) return 'admin';
-      if (['director', 'ผู้อำนวยการ', 'ผอ.', 'ผอ'].includes(val)) return 'director';
-      if (['deputy_director', 'รองผู้อำนวยการ', 'รอง ผอ.', 'รอง ผอ'].includes(val)) return 'deputy_director';
-      if (['dept_head', 'หัวหน้ากลุ่มสาระ', 'หัวหน้าสาระ'].includes(val)) return 'dept_head';
-      return 'staff';
+      if (Object.prototype.hasOwnProperty.call(ROLE_LABELS, val)) return val;
+      const matchedEntry = Object.entries(ROLE_LABELS).find(([, label]) => label.toLowerCase() === val);
+      if (matchedEntry) return matchedEntry[0];
+      if (val.includes('ผู้ดูแลระบบ') || val === 'admin') return 'admin';
+      if (val.includes('ผู้อำนวยการ') && !val.includes('รอง')) return 'director';
+      if (val.includes('รองผู้อำนวยการ') || val.includes('รอง ผอ')) return 'deputy_director';
+      if (val.includes('บริหารบุคคล')) return 'head_hr';
+      if (val.includes('กิจการนักเรียน')) return 'head_student';
+      if (val.includes('บริหารทั่วไป')) return 'head_general';
+      if (val.includes('บริหารการเงิน')) return 'head_finance';
+      if (val.includes('วิทยาศาสตร์')) return 'head_sci';
+      if (val.includes('คณิตศาสตร์')) return 'head_math';
+      if (val.includes('ภาษาไทย')) return 'head_thai';
+      if (val.includes('ภาษาต่างประเทศ')) return 'head_foreign';
+      if (val.includes('ศิลปะ')) return 'head_art';
+      if (val.includes('สังคมศึกษา')) return 'head_social';
+      if (val.includes('การงานอาชีพ')) return 'head_career';
+      if (val.includes('สุขศึกษา')) return 'head_pe';
+      if (val.includes('ข้าราชการครู')) return 'gov_teacher';
+      if (val.includes('ลูกจ้างครู')) return 'contract_teacher';
+      if (val.includes('พนักงานราชการ')) return 'gov_employee';
+      if (val.includes('โควตาจ้าง')) return 'quota_employee';
+      if (val.includes('ลูกจ้าง')) return 'employee';
+      if (val.includes('ธุรการ')) return 'admin_officer';
+      if (val.includes('การเงิน')) return 'finance_officer';
+      if (val.includes('พัสดุ')) return 'supply_officer';
+      return 'gov_teacher';
     }
 
     function handleImportStaffExcel(e) {
@@ -2946,7 +3045,7 @@
 
             const password = pickField(row, ['รหัสผ่าน', 'password']) || '1234';
             const position = pickField(row, ['ตำแหน่ง', 'ตำแหน่ง/วิทยฐานะ', 'position']) || 'บุคลากร';
-            const department = pickField(row, ['กลุ่มสาระ', 'กลุ่มสาระ / ฝ่ายงาน', 'ฝ่ายงาน', 'department']) || 'ทั่วไป';
+            const department = pickField(row, ['กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'กลุ่มสาระ', 'กลุ่มงาน', 'ฝ่ายงาน', 'department']) || 'ทั่วไป';
             const phone = pickField(row, ['เบอร์โทร', 'เบอร์โทรศัพท์', 'phone']);
             const rawRole = pickField(row, ['บทบาท', 'สิทธิ์', 'role']);
             const role = parseRoleFromImport(rawRole);
@@ -3016,13 +3115,14 @@
         document.getElementById('staffPosition').value = person.position || '';
         document.getElementById('staffDept').value = person.department || '';
         document.getElementById('staffPhone').value = person.phone || '';
-        document.getElementById('staffRole').value = person.role || 'staff';
+        document.getElementById('staffRole').value = ROLE_LABELS[person.role] ? person.role : 'gov_teacher';
         document.getElementById('staffPoints').value = person.points || 0;
         document.getElementById('staffColor').value = person.color || '#0284C7';
         tempModalPhotoUrl = person.photoUrl || '';
       } else {
         document.getElementById('staffForm').reset();
         document.getElementById('staffPassword').value = '1234';
+        document.getElementById('staffRole').value = 'gov_teacher';
         document.getElementById('staffPoints').value = '0';
         document.getElementById('staffColor').value = '#0284C7';
         tempModalPhotoUrl = '';
