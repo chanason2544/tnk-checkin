@@ -412,11 +412,47 @@
     .score-bar-track { width: 110px; height: 8px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
     .score-bar-fill { height: 100%; background: linear-gradient(90deg, #0284C7, #F59E0B); border-radius: var(--radius-full); }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-backdrop.show { display: flex; }
     .modal-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow-lg); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .modal-title { font-size: 1.05rem; font-weight: 700; }
+
+    .checkin-popup-box {
+      max-width: 480px;
+      text-align: center;
+      padding: 28px 24px;
+      border: 2px solid #FCD34D;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
+      animation: popupPopIn 0.22s ease-out;
+    }
+    @keyframes popupPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .checkin-popup-icon { font-size: 3rem; line-height: 1.1; margin-bottom: 10px; }
+    .checkin-popup-tier { font-size: 0.9rem; font-weight: 600; color: var(--primary); margin-bottom: 8px; }
+    .checkin-popup-pts {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #92400E;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 6px 18px;
+      border-radius: var(--radius-full);
+      margin-bottom: 14px;
+    }
+    .checkin-popup-msg {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #78350F;
+      background: #FFFBEB;
+      border: 1.5px dashed #F59E0B;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
 
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -497,7 +533,7 @@
         <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับคะแนนสะสม</button>
         <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ของฉัน</button>
         <button type="button" class="nav-tab hidden" id="navLeaveApproval" data-tab="leave-approval" onclick="switchTab('leave-approval')">
-          📝 พิจารณาคำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
+          📝 คำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
         </button>
         <button type="button" class="nav-tab hidden" id="navAdminStaff" data-tab="admin-staff" onclick="switchTab('admin-staff')">👥 จัดการบุคลากร (Admin)</button>
         <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ &amp; พื้นที่</button>
@@ -758,7 +794,7 @@
             <div>
               <h2 class="card-title">📝 รายการคำขอลาป่วย / ลากิจ / ไปราชการ และสถานะการอนุมัติ</h2>
               <p style="font-size:0.82rem; color:var(--text-muted);">
-                ลำดับการอนุมัติ: <strong>รอง ผอ. กดอนุมัติ → ผอ. กดอนุมัติ</strong> จึงถือว่าอนุมัติแล้ว (ผู้แอดมินสามารถอนุมัติหรือลบคำขอได้โดยตรง)
+                ลำดับการอนุมัติ: <strong>รอง ผอ. กดอนุมัติ → ผอ. กดอนุมัติ</strong> จึงถือว่าอนุมัติแล้ว และ ผอ. สามารถเลือกส่งต่อให้หัวหน้ากลุ่มสาระทราบได้ (กดส่งหรือไม่ส่งก็ได้)
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -781,7 +817,7 @@
                   <th>ประเภท</th>
                   <th>ช่วงวันที่</th>
                   <th>รายละเอียด</th>
-                  <th>สถานะการอนุมัติ</th>
+                  <th>สถานะการอนุมัติ &amp; การแจ้งหัวหน้ากลุ่มสาระ</th>
                   <th>การดำเนินการ</th>
                 </tr>
               </thead>
@@ -837,7 +873,7 @@
                 <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
                 <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
                 <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">
-                  ลิงก์ปัจจุบันถูกฝังไว้ในระบบแล้ว สามารถแก้หรืออัปเดตได้ที่นี่เช่นกัน
+                  ลิงก์ปัจจุบันถูกอัปเดตเป็นเวอร์ชันล่าสุดแล้ว สามารถแก้หรืออัปเดตได้ที่นี่เช่นกัน
                 </div>
               </div>
 
@@ -946,6 +982,17 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- ป๊อปอัปแจ้งผลเช็กอินตรงกลางหน้าจอ -->
+  <div id="checkinResultModal" class="modal-backdrop">
+    <div class="modal-box checkin-popup-box">
+      <div id="checkinPopupIcon" class="checkin-popup-icon">🌟</div>
+      <div id="checkinPopupTier" class="checkin-popup-tier">ช่วงเวลา</div>
+      <div id="checkinPopupPts" class="checkin-popup-pts">+0 คะแนน</div>
+      <div id="checkinPopupMsg" class="checkin-popup-msg">ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ</div>
+      <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" onclick="closeCheckinResultModal()">ตกลง / ปิด</button>
+    </div>
   </div>
 
   <!-- Modal เพิ่ม / แก้ไขบุคลากร -->
@@ -1094,8 +1141,8 @@
       document.head.appendChild(script);
     }
 
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwj7MuMKQKa2lIGDppW_ET5ah5fZnzog_u9HEShDl4oTUWLNvO5pMnacjoEwrgwH6wQpg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V5';
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxdHE7jenGCAVcj2XkhWCDWJke9CabcSlIV3UwxralWKVlKpFTJrIPui3eLPR4g26hFrQ/exec';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V7';
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
@@ -1221,7 +1268,32 @@
       return status || 'WAIT_DEPUTY';
     }
 
+    function ensureUniqueStaffIds() {
+      const seen = new Set();
+      state.staff = (state.staff || []).map((person, index) => {
+        let id = person.id ? String(person.id).trim() : `u-${Date.now()}-${index}`;
+        if (!id || seen.has(id)) {
+          id = `${id || 'u'}-${index + 1}`;
+        }
+        seen.add(id);
+        return { ...person, id };
+      });
+    }
+
+    function findStaffByIdOrCode(staffId, code = '') {
+      if (staffId) {
+        const byId = state.staff.find((s) => String(s.id) === String(staffId));
+        if (byId) return byId;
+      }
+      if (code) {
+        const byCode = state.staff.find((s) => String(s.code).toLowerCase() === String(code).toLowerCase());
+        if (byCode) return byCode;
+      }
+      return null;
+    }
+
     let state = loadState();
+    ensureUniqueStaffIds();
     let realGpsCoords = null;
     let tempModalPhotoUrl = '';
     let tempMyProfilePhotoUrl = '';
@@ -1245,7 +1317,7 @@
           settings: {
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
-            webAppUrl: (parsed.settings && parsed.settings.webAppUrl) || DEFAULT_GOOGLE_SHEET_URL,
+            webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
             logoDataUrl: 'logo.png',
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
@@ -1273,73 +1345,82 @@
       badge.classList.toggle('offline', !isOnline);
     }
 
+    function applyCloudPayload(cloudData) {
+      if (!cloudData || typeof cloudData !== 'object') return;
+      const localPhotos = {};
+      state.staff.forEach((s) => {
+        if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
+      });
+
+      if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
+        state.staff = cloudData.staff.map((s) => ({
+          ...s,
+          photoUrl: localPhotos[s.id] || ''
+        }));
+        ensureUniqueStaffIds();
+      }
+      if (Array.isArray(cloudData.logs)) {
+        state.logs = cloudData.logs;
+      }
+      if (Array.isArray(cloudData.leaveRequests)) {
+        state.leaveRequests = cloudData.leaveRequests.map((r) => ({
+          ...r,
+          status: normalizeLeaveStatus(r.status)
+        }));
+      }
+      if (cloudData.settings) {
+        let parsedTiers = state.settings.tiers;
+        if (Array.isArray(cloudData.settings.tiers) && cloudData.settings.tiers.length > 0) {
+          parsedTiers = cloudData.settings.tiers.map((t, i) => normalizeTier(t, i));
+        } else if (typeof cloudData.settings.tiers === 'string') {
+          try {
+            const arr = JSON.parse(cloudData.settings.tiers);
+            if (Array.isArray(arr) && arr.length > 0) parsedTiers = arr.map((t, i) => normalizeTier(t, i));
+          } catch (e) {}
+        }
+
+        state.settings = {
+          ...state.settings,
+          ...cloudData.settings,
+          webAppUrl: cloudData.settings.webAppUrl || getWebAppUrl(),
+          logoDataUrl: 'logo.png',
+          schoolLat: Number(cloudData.settings.schoolLat) || state.settings.schoolLat,
+          schoolLng: Number(cloudData.settings.schoolLng) || state.settings.schoolLng,
+          allowedRadius: Number(cloudData.settings.allowedRadius) || state.settings.allowedRadius,
+          polygon: Array.isArray(cloudData.settings.polygon) && cloudData.settings.polygon.length >= 3
+            ? cloudData.settings.polygon
+            : state.settings.polygon,
+          tiers: parsedTiers
+        };
+        draftPolygon = structuredClone(state.settings.polygon);
+        draftTiers = structuredClone(state.settings.tiers);
+      }
+    }
+
     async function syncFromGoogleSheet(notify = false) {
       const url = getWebAppUrl();
       if (!url) {
         updateSyncBadge('☁️ ยังไม่ใส่ลิงก์ Google Sheets', false);
-        return;
+        return false;
       }
       try {
         updateSyncBadge('⏳ กำลังซิงก์ข้อมูล...', true);
-        const res = await fetch(url);
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
         const json = await res.json();
         if (json && json.ok && json.data) {
-          const localPhotos = {};
-          state.staff.forEach((s) => {
-            if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
-          });
-
-          if (Array.isArray(json.data.staff) && json.data.staff.length > 0) {
-            state.staff = json.data.staff.map((s) => ({
-              ...s,
-              photoUrl: localPhotos[s.id] || ''
-            }));
-          }
-          if (Array.isArray(json.data.logs)) {
-            state.logs = json.data.logs;
-          }
-          if (Array.isArray(json.data.leaveRequests)) {
-            state.leaveRequests = json.data.leaveRequests.map((r) => ({
-              ...r,
-              status: normalizeLeaveStatus(r.status)
-            }));
-          }
-          if (json.data.settings) {
-            let parsedTiers = state.settings.tiers;
-            if (Array.isArray(json.data.settings.tiers) && json.data.settings.tiers.length > 0) {
-              parsedTiers = json.data.settings.tiers.map((t, i) => normalizeTier(t, i));
-            } else if (typeof json.data.settings.tiers === 'string') {
-              try {
-                const arr = JSON.parse(json.data.settings.tiers);
-                if (Array.isArray(arr) && arr.length > 0) parsedTiers = arr.map((t, i) => normalizeTier(t, i));
-              } catch (e) {}
-            }
-
-            state.settings = {
-              ...state.settings,
-              ...json.data.settings,
-              logoDataUrl: 'logo.png',
-              schoolLat: Number(json.data.settings.schoolLat) || state.settings.schoolLat,
-              schoolLng: Number(json.data.settings.schoolLng) || state.settings.schoolLng,
-              allowedRadius: Number(json.data.settings.allowedRadius) || state.settings.allowedRadius,
-              polygon: Array.isArray(json.data.settings.polygon) && json.data.settings.polygon.length >= 3
-                ? json.data.settings.polygon
-                : state.settings.polygon,
-              tiers: parsedTiers
-            };
-            draftPolygon = structuredClone(state.settings.polygon);
-            draftTiers = structuredClone(state.settings.tiers);
-          }
+          applyCloudPayload(json.data);
           saveState();
           syncAuthView();
           renderAll();
           updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
           if (notify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อย ✨');
+          return true;
         }
       } catch (err) {
-        updateSyncBadge('⚠️ ซิงก์ไม่สำเร็จ (ใช้ข้อมูลในเครื่อง)', false);
+        updateSyncBadge('⚠️ ซิงก์ไม่สำเร็จ (ใช้ข้อมูลสำรองในเครื่อง)', false);
         if (notify) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบลิงก์ /exec');
       }
+      return false;
     }
 
     async function pushToGoogleSheet(payload) {
@@ -1354,23 +1435,9 @@
         });
         const json = await res.json();
         if (json && json.ok && json.data) {
-          const localPhotos = {};
-          state.staff.forEach((s) => {
-            if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
-          });
-          if (Array.isArray(json.data.staff) && json.data.staff.length > 0) {
-            state.staff = json.data.staff.map((s) => ({ ...s, photoUrl: localPhotos[s.id] || '' }));
-          }
-          if (Array.isArray(json.data.logs)) {
-            state.logs = json.data.logs;
-          }
-          if (Array.isArray(json.data.leaveRequests)) {
-            state.leaveRequests = json.data.leaveRequests.map((r) => ({
-              ...r,
-              status: normalizeLeaveStatus(r.status)
-            }));
-          }
+          applyCloudPayload(json.data);
           saveState();
+          syncAuthView();
           renderAll();
           updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
         }
@@ -1386,6 +1453,25 @@
       el.classList.add('show');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function openCheckinResultModal(tier, pts, cuteMsg) {
+      const modal = document.getElementById('checkinResultModal');
+      const iconEl = document.getElementById('checkinPopupIcon');
+      const tierEl = document.getElementById('checkinPopupTier');
+      const ptsEl = document.getElementById('checkinPopupPts');
+      const msgEl = document.getElementById('checkinPopupMsg');
+
+      if (iconEl) iconEl.textContent = pts > 0 ? '🎉' : pts < 0 ? '🧸' : '🌸';
+      if (tierEl) tierEl.textContent = tier.label || 'บันทึกเวลาเข้าโรงเรียน';
+      if (ptsEl) ptsEl.textContent = `${formatPointsText(pts)} คะแนน`;
+      if (msgEl) msgEl.textContent = cuteMsg;
+      if (modal) modal.classList.add('show');
+    }
+
+    function closeCheckinResultModal() {
+      const modal = document.getElementById('checkinResultModal');
+      if (modal) modal.classList.remove('show');
     }
 
     function handleLogoError(img) {
@@ -1416,7 +1502,7 @@
 
     function canViewLeaveApprovalTab(user) {
       if (!user) return false;
-      return ['admin', 'deputy_director', 'director'].includes(user.role);
+      return ['admin', 'deputy_director', 'director', 'dept_head'].includes(user.role);
     }
 
     function getRoleLabel(role) {
@@ -1606,6 +1692,26 @@
       showToast('ออกจากระบบเรียบร้อยแล้ว');
     }
 
+    function updateActionLeaveBadge(user) {
+      const badgeEl = document.getElementById('actionLeaveBadge');
+      if (!badgeEl) return;
+      if (!user) {
+        badgeEl.textContent = '0';
+        return;
+      }
+      const actionCount = (state.leaveRequests || []).filter((r) => {
+        const st = normalizeLeaveStatus(r.status);
+        if (user.role === 'deputy_director') return st === 'WAIT_DEPUTY';
+        if (user.role === 'director') return st === 'WAIT_DIRECTOR';
+        if (user.role === 'admin') return st === 'WAIT_DEPUTY' || st === 'WAIT_DIRECTOR';
+        if (user.role === 'dept_head') {
+          return st === 'APPROVED' && r.forwardedToDeptHead && !r.deptHeadAcknowledged;
+        }
+        return false;
+      }).length;
+      badgeEl.textContent = String(actionCount);
+    }
+
     function syncAuthView() {
       const user = getCurrentUser();
       const loginView = document.getElementById('loginView');
@@ -1628,15 +1734,7 @@
       document.getElementById('navAdminStaff').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
 
-      const actionCount = (state.leaveRequests || []).filter((r) => {
-        const st = normalizeLeaveStatus(r.status);
-        if (user.role === 'deputy_director') return st === 'WAIT_DEPUTY';
-        if (user.role === 'director') return st === 'WAIT_DIRECTOR';
-        if (user.role === 'admin') return st === 'WAIT_DEPUTY' || st === 'WAIT_DIRECTOR';
-        return false;
-      }).length;
-      const badgeEl = document.getElementById('actionLeaveBadge');
-      if (badgeEl) badgeEl.textContent = String(actionCount);
+      updateActionLeaveBadge(user);
 
       headerUserArea.innerHTML = `
         <div class="user-chip">
@@ -1657,7 +1755,7 @@
         return;
       }
       if (tabName === 'leave-approval' && !canViewLeaveApprovalTab(user)) {
-        showToast('เฉพาะผู้ดูแลระบบ รองผู้อำนวยการ และผู้อำนวยการ');
+        showToast('เฉพาะผู้ดูแลระบบ ผู้บริหาร และหัวหน้ากลุ่มสาระ');
         return;
       }
 
@@ -1712,7 +1810,10 @@
         note,
         status: 'WAIT_DEPUTY',
         deputyApprovedBy: '',
-        directorApprovedBy: ''
+        directorApprovedBy: '',
+        forwardedToDeptHead: false,
+        forwardedDeptName: '',
+        deptHeadAcknowledged: false
       };
 
       state.leaveRequests.unshift(reqItem);
@@ -1760,14 +1861,10 @@
           return;
         }
       } else if (user.role === 'director') {
-        if (curStatus === 'WAIT_DIRECTOR') {
+        if (curStatus === 'WAIT_DIRECTOR' || curStatus === 'WAIT_DEPUTY') {
           nextStatus = 'APPROVED';
           item.directorApprovedBy = user.name;
-          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์`;
-        } else if (curStatus === 'WAIT_DEPUTY') {
-          nextStatus = 'APPROVED';
-          item.directorApprovedBy = user.name;
-          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์`;
+          actionDesc = `ผอ. (${user.name}) กดอนุมัติแล้ว — อนุมัติสมบูรณ์ (สามารถส่งต่อหัวหน้ากลุ่มสาระได้หากต้องการ)`;
         } else {
           showToast('รายการนี้ดำเนินการแล้ว');
           return;
@@ -1803,6 +1900,75 @@
       syncAuthView();
       renderAll();
       showToast(actionDesc);
+
+      await pushToGoogleSheet({
+        action: 'UPDATE_LEAVE_STATUS',
+        leaveRequest: item,
+        leaveRequests: state.leaveRequests,
+        logEntry: state.logs[0]
+      });
+    }
+
+    async function forwardLeaveToDeptHead(leaveId) {
+      const user = getCurrentUser();
+      if (!user || !['director', 'admin'].includes(user.role)) return;
+      const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
+      if (!item) return;
+
+      const selectEl = document.getElementById(`forwardDeptSelect-${leaveId}`);
+      const targetDept = (selectEl && selectEl.value) ? selectEl.value : (item.department || 'ทั่วไป');
+
+      item.forwardedToDeptHead = true;
+      item.forwardedDeptName = targetDept;
+      item.deptHeadAcknowledged = false;
+
+      const desc = `${user.name} ส่งแจ้งลูกหมวดลา (${item.staffName}) ให้หัวหน้ากลุ่มสาระ "${targetDept}" รับทราบ`;
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user.name})`,
+        staffId: item.staffId,
+        staffName: item.staffName,
+        type: 'LEAVE_STATUS',
+        detail: `${item.leaveType} (${item.startDate} ถึง ${item.endDate}) • ${desc}`,
+        pointsDelta: 0
+      });
+
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast(`ส่งรายการให้หัวหน้ากลุ่มสาระ "${targetDept}" รับทราบแล้วครับ`);
+
+      await pushToGoogleSheet({
+        action: 'UPDATE_LEAVE_STATUS',
+        leaveRequest: item,
+        leaveRequests: state.leaveRequests,
+        logEntry: state.logs[0]
+      });
+    }
+
+    async function acknowledgeDeptHeadLeave(leaveId) {
+      const user = getCurrentUser();
+      if (!user || user.role !== 'dept_head') return;
+      const item = (state.leaveRequests || []).find((r) => r.id === leaveId);
+      if (!item) return;
+
+      item.deptHeadAcknowledged = true;
+      item.deptHeadAckBy = user.name;
+
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user.name})`,
+        staffId: item.staffId,
+        staffName: item.staffName,
+        type: 'LEAVE_STATUS',
+        detail: `หัวหน้ากลุ่มสาระ (${user.name}) รับทราบการลาของ ${item.staffName} (${item.leaveType} ${item.startDate} ถึง ${item.endDate})`,
+        pointsDelta: 0
+      });
+
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast('รับทราบรายการของลูกหมวดเรียบร้อยแล้วครับ');
 
       await pushToGoogleSheet({
         action: 'UPDATE_LEAVE_STATUS',
@@ -1919,8 +2085,9 @@
         feedbackBox.classList.remove('hidden');
       }
 
+      openCheckinResultModal(tier, pts, cuteMsg);
+
       saveState();
-      showToast(cuteMsg);
       renderAll();
 
       await pushToGoogleSheet({
@@ -2121,18 +2288,24 @@
 
     function renderLeaveStatusPill(req) {
       const st = normalizeLeaveStatus(req.status);
+      let baseBadge = '';
       if (st === 'APPROVED') {
         const byInfo = req.directorApprovedBy ? ` (ผอ.: ${req.directorApprovedBy})` : '';
-        return `<span class="status-pill approved">✅ อนุมัติแล้ว${escapeHtml(byInfo)}</span>`;
-      }
-      if (st === 'REJECTED') {
-        return `<span class="status-pill rejected">❌ ไม่อนุมัติ / ยกเลิก</span>`;
-      }
-      if (st === 'WAIT_DIRECTOR') {
+        baseBadge = `<span class="status-pill approved">✅ อนุมัติแล้ว${escapeHtml(byInfo)}</span>`;
+      } else if (st === 'REJECTED') {
+        baseBadge = `<span class="status-pill rejected">❌ ไม่อนุมัติ / ยกเลิก</span>`;
+      } else if (st === 'WAIT_DIRECTOR') {
         const depInfo = req.deputyApprovedBy ? ` (${req.deputyApprovedBy})` : '';
-        return `<span class="status-pill pending">⏳ รอง ผอ. อนุมัติแล้ว${escapeHtml(depInfo)} → รอ ผอ.</span>`;
+        baseBadge = `<span class="status-pill pending">⏳ รอง ผอ. อนุมัติแล้ว${escapeHtml(depInfo)} → รอ ผอ.</span>`;
+      } else {
+        baseBadge = `<span class="status-pill exempt">⏳ ส่งแล้ว • รอรอง ผอ. → ผอ.</span>`;
       }
-      return `<span class="status-pill exempt">⏳ ส่งแล้ว • รอรอง ผอ. → ผอ.</span>`;
+
+      if (req.forwardedToDeptHead) {
+        const ackTag = req.deptHeadAcknowledged ? ' • หัวหน้ากลุ่มสาระรับทราบแล้ว' : ' • รอหัวหน้ากลุ่มสาระรับทราบ';
+        baseBadge += `<div style="margin-top:4px;"><span class="status-pill pending">📌 ส่งต่อกลุ่มสาระ: ${escapeHtml(req.forwardedDeptName || req.department || '-')}${escapeHtml(ackTag)}</span></div>`;
+      }
+      return baseBadge;
     }
 
     function renderMyLeaveRequestsTable(userId) {
@@ -2156,22 +2329,46 @@
         .join('');
     }
 
+    function getDeptHeadDepartments() {
+      const fromHeads = (state.staff || [])
+        .filter((s) => s.role === 'dept_head' && s.department)
+        .map((s) => s.department);
+      const fromAll = (state.staff || [])
+        .map((s) => s.department)
+        .filter(Boolean);
+      return [...new Set([...fromHeads, ...fromAll])];
+    }
+
     function renderLeaveApprovalTable() {
       const tbody = document.getElementById('leaveApprovalBody');
       const user = getCurrentUser();
       if (!tbody || !user) return;
 
       const filterVal = document.getElementById('leaveFilterSelect')?.value || 'ALL';
-      const list = (state.leaveRequests || []).filter((r) => {
+      let list = (state.leaveRequests || []).filter((r) => {
         const st = normalizeLeaveStatus(r.status);
         if (filterVal === 'ALL') return true;
         return st === filterVal;
       });
 
+      if (user.role === 'dept_head') {
+        list = list.filter((r) => {
+          if (!r.forwardedToDeptHead) return false;
+          if (!user.department) return true;
+          const target = r.forwardedDeptName || r.department || '';
+          return String(target).trim() === String(user.department).trim();
+        });
+      }
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่มีคำขอลาป่วย / ลากิจ / ไปราชการ</td></tr>`;
+        const emptyMsg = user.role === 'dept_head'
+          ? 'ยังไม่มีรายการลาของสมาชิกในกลุ่มสาระที่ถูกส่งต่อมาให้รับทราบ'
+          : 'ไม่มีคำขอลาป่วย / ลากิจ / ไปราชการ';
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">${emptyMsg}</td></tr>`;
         return;
       }
+
+      const deptOptions = getDeptHeadDepartments();
 
       tbody.innerHTML = list
         .map((r) => {
@@ -2189,8 +2386,26 @@
             if (st === 'WAIT_DIRECTOR' || st === 'WAIT_DEPUTY') {
               actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ ผอ. อนุมัติ</button>`;
             }
+            if (st === 'APPROVED') {
+              const selectedDept = r.forwardedDeptName || r.department || (deptOptions[0] || 'ทั่วไป');
+              const optsHtml = [...new Set([selectedDept, ...deptOptions])]
+                .map((d) => `<option value="${escapeHtml(d)}" ${d === selectedDept ? 'selected' : ''}>${escapeHtml(d)}</option>`)
+                .join('');
+              actionButtons += `
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:4px;">
+                  <select id="forwardDeptSelect-${r.id}" class="form-control" style="width:auto; padding:5px 8px; font-size:0.78rem;">${optsHtml}</select>
+                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มสาระ</button>
+                </div>
+              `;
+            }
             if (st !== 'REJECTED') {
               actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">✕ ไม่อนุมัติ</button>`;
+            }
+          } else if (user.role === 'dept_head') {
+            if (!r.deptHeadAcknowledged) {
+              actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="acknowledgeDeptHeadLeave('${r.id}')">✓ รับทราบแล้ว</button>`;
+            } else {
+              actionButtons += `<span class="status-pill approved">รับทราบแล้ว</span>`;
             }
           } else if (user.role === 'admin') {
             if (st === 'WAIT_DEPUTY') {
@@ -2199,8 +2414,20 @@
             if (st !== 'APPROVED') {
               actionButtons += `<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ อนุมัติ</button>`;
             }
+            if (st === 'APPROVED') {
+              const selectedDept = r.forwardedDeptName || r.department || (deptOptions[0] || 'ทั่วไป');
+              const optsHtml = [...new Set([selectedDept, ...deptOptions])]
+                .map((d) => `<option value="${escapeHtml(d)}" ${d === selectedDept ? 'selected' : ''}>${escapeHtml(d)}</option>`)
+                .join('');
+              actionButtons += `
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:4px;">
+                  <select id="forwardDeptSelect-${r.id}" class="form-control" style="width:auto; padding:5px 8px; font-size:0.78rem;">${optsHtml}</select>
+                  <button type="button" class="btn btn-amber btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📤 ส่งหัวหน้ากลุ่มสาระ</button>
+                </div>
+              `;
+            }
             if (st !== 'REJECTED') {
-              actionButtons += `<button type="button" class="btn btn-amber btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">ไม่อนุมัติ</button>`;
+              actionButtons += `<button type="button" class="btn btn-outline btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">ไม่อนุมัติ</button>`;
             }
             actionButtons += `<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'DELETE')">🗑️ ลบคำขอ</button>`;
           }
@@ -2513,6 +2740,7 @@
             }
           });
 
+          ensureUniqueStaffIds();
           saveState();
           renderAll();
           showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} คน, อัปเดต ${updated} คน`);
@@ -2534,7 +2762,7 @@
       document.getElementById('staffPhotoInput').value = '';
 
       if (isEdit) {
-        const person = state.staff.find((s) => s.id === staffId);
+        const person = findStaffByIdOrCode(staffId);
         if (!person) return;
         document.getElementById('staffCode').value = person.code;
         document.getElementById('staffPassword').value = person.password;
@@ -2618,7 +2846,7 @@
         showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
       } else {
         state.staff.push({
-          id: 'u-' + Date.now(),
+          id: 'u-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           code,
           password,
           name,
@@ -2634,6 +2862,7 @@
         showToast('เพิ่มบุคลากรใหม่เรียบร้อยแล้ว');
       }
 
+      ensureUniqueStaffIds();
       saveState();
       closeStaffModal();
       syncAuthView();
@@ -2646,9 +2875,9 @@
         showToast('ไม่สามารถลบบัญชีที่กำลังล็อกอินอยู่ได้');
         return;
       }
-      const target = state.staff.find((s) => s.id === staffId);
+      const target = findStaffByIdOrCode(staffId);
       if (!target || !confirm(`ยืนยันการลบบัญชีของ "${target.name}" ใช่หรือไม่?`)) return;
-      state.staff = state.staff.filter((s) => s.id !== staffId);
+      state.staff = state.staff.filter((s) => s.id !== target.id);
       saveState();
       showToast('ลบบัญชีบุคลากรเรียบร้อยแล้ว');
       renderAll();
@@ -2656,7 +2885,7 @@
     }
 
     function openScoreModal(staffId) {
-      const person = state.staff.find((s) => s.id === staffId);
+      const person = findStaffByIdOrCode(staffId);
       if (!person) return;
       document.getElementById('scoreTargetStaffId').value = person.id;
       document.getElementById('scoreTargetAvatar').outerHTML = `<div id="scoreTargetAvatar" style="display:inline-flex;">${renderAvatar(person, 'md')}</div>`;
@@ -2685,7 +2914,7 @@
     async function handleUpdateScoreSubmit(e) {
       e.preventDefault();
       const staffId = document.getElementById('scoreTargetStaffId').value;
-      const person = state.staff.find((s) => s.id === staffId);
+      const person = findStaffByIdOrCode(staffId);
       if (!person) return;
 
       const oldPoints = Number(person.points) || 0;
@@ -3050,6 +3279,7 @@
                 : structuredClone(DEFAULT_TIERS)
             }
           };
+          ensureUniqueStaffIds();
           draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
           draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
           saveState();
