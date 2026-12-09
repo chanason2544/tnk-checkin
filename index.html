@@ -216,6 +216,7 @@
       transition: border-color 0.15s;
     }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+    .form-control[readonly] { background: #F8FAFC; color: var(--text-muted); }
 
     .card {
       background: var(--bg-surface);
@@ -248,6 +249,20 @@
     .status-banner.ok { background: var(--bg-soft-emerald); border-color: #A7F3D0; color: #065F46; }
     .status-banner.warn { background: var(--bg-soft-rose); border-color: #FECDD3; color: #9F1239; }
 
+    .cute-checkin-result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #FFFDF7;
+      border: 1.5px dashed #FBBF24;
+      color: #78350F;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .checkin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
     .checkin-btn {
       padding: 16px;
@@ -274,6 +289,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       background: var(--bg-soft);
@@ -281,7 +297,24 @@
       font-size: 0.86rem;
     }
     .tier-item.active-tier { background: var(--bg-soft-amber); border-color: var(--accent-bright); font-weight: 600; }
-    .pts-pill { background: var(--accent-soft); color: #92400E; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.8rem; }
+    .pts-pill { background: var(--accent-soft); color: #92400E; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.8rem; white-space: nowrap; }
+    .pts-pill.zero { background: #E2E8F0; color: #475569; }
+    .pts-pill.neg { background: var(--bg-soft-rose); color: var(--danger); }
+
+    .tier-editor-card {
+      background: #F8FBFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .tier-editor-top {
+      display: grid;
+      grid-template-columns: 112px 112px 92px 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
 
     .polygon-canvas-box {
       background: #F0F9FF;
@@ -360,6 +393,7 @@
       transform: translateY(10px);
       transition: all 0.22s ease;
       pointer-events: none;
+      max-width: 440px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
@@ -370,7 +404,7 @@
     }
     @media (max-width: 640px) {
       .podium-grid { grid-template-columns: 1fr; }
-      .checkin-actions, .form-grid-2 { grid-template-columns: 1fr; }
+      .checkin-actions, .form-grid-2, .tier-editor-top { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -472,6 +506,11 @@
                 <span style="font-size:0.78rem; font-weight:400; color:var(--text-muted);">บันทึกเวลากลับ</span>
               </button>
             </div>
+
+            <div id="cuteCheckInFeedback" class="cute-checkin-result hidden">
+              <span style="font-size:1.4rem;">🧸</span>
+              <span id="cuteCheckInText"></span>
+            </div>
           </div>
 
           <div class="card">
@@ -538,9 +577,69 @@
       <section id="tab-profile" class="hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-header"><h2 class="card-title">ข้อมูลส่วนตัวของฉัน</h2></div>
-            <div id="myProfileContent"></div>
+            <div class="card-header">
+              <h2 class="card-title">✏️ แก้ไขข้อมูลส่วนตัวของฉัน</h2>
+              <span id="profileRoleBadge" class="role-tag staff">บุคลากร</span>
+            </div>
+            <form id="myProfileForm" onsubmit="handleUpdateMyProfile(event)">
+              <div class="avatar-upload-row">
+                <div id="myProfileAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
+                <div style="flex:1;">
+                  <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวของฉัน</div>
+                  <input type="file" id="myProfilePhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleMyProfilePhotoChange(event)" />
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="clearMyProfilePhoto()">ลบรูปภาพ</button>
+                    <span style="font-size:0.74rem; color:var(--text-muted);">รองรับ JPG, PNG, WEBP</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">รหัสบุคลากร (แก้ไขไม่ได้)</label>
+                  <input type="text" id="myProfileCode" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">บทบาท / สิทธิ์ (แก้ไขไม่ได้)</label>
+                  <input type="text" id="myProfileRoleText" class="form-control" readonly />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">ชื่อ-นามสกุล</label>
+                <input type="text" id="myProfileName" class="form-control" required oninput="refreshMyProfilePreview()" />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">ตำแหน่ง / วิทยฐานะ</label>
+                  <input type="text" id="myProfilePosition" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">กลุ่มสาระ / ฝ่ายงาน</label>
+                  <input type="text" id="myProfileDepartment" class="form-control" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">เบอร์โทรศัพท์</label>
+                  <input type="text" id="myProfilePhone" class="form-control" placeholder="08x-xxx-xxxx" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">สีพื้นหลังอวตาร</label>
+                  <input type="color" id="myProfileColor" class="form-control" style="height:40px; padding:4px;" value="#0284C7" onchange="refreshMyProfilePreview()" />
+                </div>
+              </div>
+
+              <div style="background:var(--bg-soft); padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:14px; font-size:0.84rem; color:var(--text-muted);">
+                คะแนนสะสมปัจจุบัน: <strong id="myProfilePointsSummary" style="color:var(--primary);">0</strong> คะแนน (จัดการโดยผู้ดูแลระบบและระบบเช็กชื่อ)
+              </div>
+
+              <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลส่วนตัว</button>
+            </form>
           </div>
+
           <div class="card">
             <div class="card-header"><h2 class="card-title">🔐 เปลี่ยนรหัสผ่านส่วนตัว</h2></div>
             <form onsubmit="handleChangePassword(event)">
@@ -614,7 +713,7 @@
                   <img id="setLogoPreview" src="logo.png" alt="โลโก้โรงเรียน" class="school-crest-img" onerror="handleLogoError(this)" />
                 </div>
                 <div style="flex:1;">
-                  <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;">โลโก้โรงเรียน</div>
+                  <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;">โลโก้โรงเรียน (ใช้ไฟล์ logo.png เป็นหลักทุกเครื่อง)</div>
                   <input type="file" id="setLogoFile" accept="image/*" style="font-size:0.8rem;" onchange="handleSchoolLogoUpload(event)" />
                 </div>
               </div>
@@ -672,6 +771,20 @@
                 </div>
               </div>
 
+              <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px; margin-bottom:16px;">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <h3 class="card-title">⏰ ตั้งค่าเกณฑ์เวลาและคะแนนแบบอิสระ</h3>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="sortDraftTiersByTime()">↕️ เรียงตามเวลา</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addDraftTierRow()">+ เพิ่มช่วงเวลา</button>
+                  </div>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                  กำหนดเวลาเริ่ม–สิ้นสุด (HH:MM) คะแนนได้ทั้งบวก ศูนย์ หรือติดลบ และข้อความแจ้งเตือนพร้อมอีโมจิเมื่อเช็กเข้าในช่วงนั้น
+                </p>
+                <div id="tierEditorContainer"></div>
+              </div>
+
               <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าระบบและพื้นที่</button>
             </form>
           </div>
@@ -681,7 +794,7 @@
               <h2 class="card-title">💾 สำรองและกู้คืนข้อมูลทั้งหมด</h2>
             </div>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
-              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
+              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
             </p>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <button type="button" class="btn btn-outline" onclick="backupAllDataJSON()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
@@ -733,7 +846,7 @@
 
         <div class="form-group">
           <label class="form-label">ชื่อ-นามสกุล</label>
-          <input type="text" id="staffName" class="form-control" placeholder="กรอกชื่อ-นามสกุล" required />
+          <input type="text" id="staffName" class="form-control" placeholder="กรอกชื่อ-นามสกุล" required oninput="refreshStaffModalAvatarPreview()" />
         </div>
 
         <div class="form-grid-2">
@@ -768,7 +881,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">สีพื้นหลังอวตาร</label>
-            <input type="color" id="staffColor" class="form-control" style="height:40px; padding:4px;" value="#0284C7" />
+            <input type="color" id="staffColor" class="form-control" style="height:40px; padding:4px;" value="#0284C7" onchange="refreshStaffModalAvatarPreview()" />
           </div>
         </div>
 
@@ -841,7 +954,7 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwj7MuMKQKa2lIGDppW_ET5ah5fZnzog_u9HEShDl4oTUWLNvO5pMnacjoEwrgwH6wQpg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V2';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V3';
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -858,6 +971,37 @@
       { lat: 8.42975, lng: 99.96265 }
     ];
 
+    const DEFAULT_TIERS = [
+      {
+        label: 'เช้าตรู่พิเศษ (05:30 - 06:45 น.)',
+        startMin: 330,
+        endMin: 405,
+        points: 10,
+        cuteMessage: '🌟 ยินดีต้อนรับยามเช้าครับ! เข้าช่วงเช้าตรู่พิเศษ รับไปเลย +10 คะแนน ✨💖'
+      },
+      {
+        label: 'ตรงเวลาดีเยี่ยม (06:46 - 07:15 น.)',
+        startMin: 406,
+        endMin: 435,
+        points: 5,
+        cuteMessage: '☀️ สดใสรับเช้าวันใหม่ครับ! เข้าช่วงตรงเวลาดีเยี่ยม รับเพิ่ม +5 คะแนน 🌷🎉'
+      },
+      {
+        label: 'มาทันเวลา (07:16 - 07:30 น.)',
+        startMin: 436,
+        endMin: 450,
+        points: 2,
+        cuteMessage: '🌼 เยี่ยมมากครับ! เข้าช่วงมาทันเวลา รับอีก +2 คะแนน 🍀😊'
+      },
+      {
+        label: 'หลัง 07:30 น. / สาย',
+        startMin: 451,
+        endMin: 1440,
+        points: 0,
+        cuteMessage: '🌈 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! เข้าช่วงหลัง 07:30 น. รับ +0 คะแนน วันนี้สู้ๆ นะครับ 💕'
+      }
+    ];
+
     const DEFAULT_STATE = {
       settings: {
         webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
@@ -868,12 +1012,7 @@
         schoolLat: 8.43045,
         schoolLng: 99.96315,
         allowedRadius: 150,
-        tiers: [
-          { label: 'เช้าตรู่พิเศษ (05:30 - 06:45 น.)', startMin: 330, endMin: 405, points: 10 },
-          { label: 'ตรงเวลาดีเยี่ยม (06:46 - 07:15 น.)', startMin: 406, endMin: 435, points: 5 },
-          { label: 'มาทันเวลา (07:16 - 07:30 น.)', startMin: 436, endMin: 450, points: 2 },
-          { label: 'หลัง 07:30 น. / สาย', startMin: 451, endMin: 1440, points: 0 }
-        ]
+        tiers: structuredClone(DEFAULT_TIERS)
       },
       currentUserId: null,
       staff: [
@@ -895,16 +1034,53 @@
       logs: []
     };
 
+    function minutesToHHMM(min) {
+      const clamped = Math.max(0, Math.min(1439, Number(min) || 0));
+      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const m = String(clamped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function hhmmToMinutes(hhmm, fallback = 0) {
+      if (!hhmm || typeof hhmm !== 'string') return fallback;
+      const parts = hhmm.trim().split(':');
+      if (parts.length < 2) return fallback;
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return fallback;
+      return Math.max(0, Math.min(1439, h * 60 + m));
+    }
+
+    function normalizeTier(t, idx = 0) {
+      const startMin = Number.isFinite(Number(t?.startMin)) ? Number(t.startMin) : hhmmToMinutes(t?.startTime, 0);
+      const endMin = Number.isFinite(Number(t?.endMin)) ? Number(t.endMin) : hhmmToMinutes(t?.endTime, 1439);
+      const points = Number.isFinite(Number(t?.points)) ? Number(t.points) : 0;
+      const label = (t?.label && String(t.label).trim()) || `ช่วงเวลาที่ ${idx + 1} (${minutesToHHMM(startMin)} - ${minutesToHHMM(endMin)} น.)`;
+      const cuteMessage = (t?.cuteMessage && String(t.cuteMessage).trim()) || '';
+      return {
+        label,
+        startMin,
+        endMin,
+        points,
+        cuteMessage
+      };
+    }
+
     let state = loadState();
     let realGpsCoords = null;
     let tempModalPhotoUrl = '';
+    let tempMyProfilePhotoUrl = '';
     let draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
+    let draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
+        const rawTiers = Array.isArray(parsed.settings?.tiers) && parsed.settings.tiers.length > 0
+          ? parsed.settings.tiers
+          : DEFAULT_TIERS;
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
@@ -912,9 +1088,11 @@
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
             webAppUrl: (parsed.settings && parsed.settings.webAppUrl) || DEFAULT_GOOGLE_SHEET_URL,
+            logoDataUrl: 'logo.png',
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
-              : structuredClone(DEFAULT_POLYGON)
+              : structuredClone(DEFAULT_POLYGON),
+            tiers: rawTiers.map((t, i) => normalizeTier(t, i))
           }
         };
       } catch (e) {
@@ -963,23 +1141,36 @@
             state.logs = json.data.logs;
           }
           if (json.data.settings) {
+            let parsedTiers = state.settings.tiers;
+            if (Array.isArray(json.data.settings.tiers) && json.data.settings.tiers.length > 0) {
+              parsedTiers = json.data.settings.tiers.map((t, i) => normalizeTier(t, i));
+            } else if (typeof json.data.settings.tiers === 'string') {
+              try {
+                const arr = JSON.parse(json.data.settings.tiers);
+                if (Array.isArray(arr) && arr.length > 0) parsedTiers = arr.map((t, i) => normalizeTier(t, i));
+              } catch (e) {}
+            }
+
             state.settings = {
               ...state.settings,
               ...json.data.settings,
+              logoDataUrl: 'logo.png',
               schoolLat: Number(json.data.settings.schoolLat) || state.settings.schoolLat,
               schoolLng: Number(json.data.settings.schoolLng) || state.settings.schoolLng,
               allowedRadius: Number(json.data.settings.allowedRadius) || state.settings.allowedRadius,
               polygon: Array.isArray(json.data.settings.polygon) && json.data.settings.polygon.length >= 3
                 ? json.data.settings.polygon
-                : state.settings.polygon
+                : state.settings.polygon,
+              tiers: parsedTiers
             };
             draftPolygon = structuredClone(state.settings.polygon);
+            draftTiers = structuredClone(state.settings.tiers);
           }
           saveState();
           syncAuthView();
           renderAll();
           updateSyncBadge('🟢 ซิงก์ Google Sheets แล้ว', true);
-          if (notify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+          if (notify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อย ✨');
         }
       } catch (err) {
         updateSyncBadge('⚠️ ซิงก์ไม่สำเร็จ (ใช้ข้อมูลในเครื่อง)', false);
@@ -1024,7 +1215,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
     }
 
     function handleLogoError(img) {
@@ -1035,7 +1226,7 @@
 
     function applySchoolBranding() {
       const name = state.settings.schoolName || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
-      const logo = state.settings.logoDataUrl || 'logo.png';
+      const logo = 'logo.png';
       document.title = `ระบบเช็กชื่อเข้า-ออกและสะสมคะแนน — ${name}`;
       document.getElementById('headerSchoolName').textContent = name;
       document.getElementById('loginSchoolName').textContent = name;
@@ -1068,6 +1259,12 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatPointsText(pts) {
+      const n = Number(pts) || 0;
+      if (n > 0) return `+${n}`;
+      return `${n}`;
     }
 
     function getPolygonCentroid(poly) {
@@ -1139,14 +1336,32 @@
       };
     }
 
+    function buildDefaultCuteMessage(tier, userName) {
+      const pts = Number(tier.points) || 0;
+      const namePart = userName ? `คุณ${userName}` : 'คนเก่ง';
+      if (pts >= 8) {
+        return `🌟 สุดยอดเลยครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับไปเลย ${formatPointsText(pts)} คะแนน ✨💖`;
+      }
+      if (pts > 0) {
+        return `☀️ ยินดีต้อนรับครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับเพิ่ม ${formatPointsText(pts)} คะแนน 🌷🎉`;
+      }
+      if (pts === 0) {
+        return `🌼 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" รับ 0 คะแนน ขอให้วันนี้เป็นวันที่ดีนะครับ 💕`;
+      }
+      return `🧸 บันทึกเวลาเข้าแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" คะแนน ${formatPointsText(pts)} คะแนน พรุ่งนี้มาลุ้นคะแนนกันใหม่นะครับ 💪🌸`;
+    }
+
     function getTierForMinutes(minutes) {
-      const tiers = state.settings.tiers || [];
-      return (
-        tiers.find((t) => minutes >= t.startMin && minutes <= t.endMin) || {
-          label: 'นอกช่วงเวลาได้คะแนน',
-          points: 0
-        }
-      );
+      const tiers = (state.settings.tiers || []).map((t, i) => normalizeTier(t, i));
+      const matched = tiers.find((t) => minutes >= t.startMin && minutes <= t.endMin);
+      if (matched) return matched;
+      return {
+        label: 'นอกช่วงเวลาที่กำหนดไว้',
+        startMin: 0,
+        endMin: 1439,
+        points: 0,
+        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้อยู่นอกเกณฑ์คะแนนที่ตั้งไว้ (0 คะแนน) 💕'
+      };
     }
 
     function requestDeviceGps() {
@@ -1179,7 +1394,7 @@
       }
       state.currentUserId = found.id;
       saveState();
-      showToast(`ยินดีต้อนรับ ${found.name}`);
+      showToast(`ยินดีต้อนรับ ${found.name} ✨`);
       syncAuthView();
       requestDeviceGps();
       renderAll();
@@ -1242,6 +1457,9 @@
       });
 
       renderAll();
+      if (tabName === 'profile' && user) {
+        fillMyProfileForm(user);
+      }
       if (tabName === 'admin-settings' && user?.role === 'admin') {
         fillSettingsForm();
       }
@@ -1260,12 +1478,13 @@
       const todayStr = now.toISOString().slice(0, 10);
       const mins = now.getHours() * 60 + now.getMinutes();
       const tier = getTierForMinutes(mins);
+      const pts = Number(tier.points) || 0;
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
       const timestamp = `${todayStr} ${timeStr}`;
       const detail = `${tier.label} • ห่าง ${loc.distance} ม.`;
 
-      user.points = (Number(user.points) || 0) + tier.points;
-      if (tier.points > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
+      user.points = (Number(user.points) || 0) + pts;
+      if (pts > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
       user.lastCheckInDate = todayStr;
       user.lastCheckInTime = timeStr;
 
@@ -1276,11 +1495,22 @@
         staffName: user.name,
         type: 'CHECK_IN',
         detail,
-        pointsDelta: tier.points
+        pointsDelta: pts
       });
 
+      const cuteMsg = (tier.cuteMessage && tier.cuteMessage.trim())
+        ? tier.cuteMessage.trim()
+        : buildDefaultCuteMessage(tier, user.name);
+
+      const feedbackBox = document.getElementById('cuteCheckInFeedback');
+      const feedbackText = document.getElementById('cuteCheckInText');
+      if (feedbackBox && feedbackText) {
+        feedbackText.textContent = cuteMsg;
+        feedbackBox.classList.remove('hidden');
+      }
+
       saveState();
-      showToast(`เช็กเข้าสำเร็จ (+${tier.points} คะแนน)`);
+      showToast(cuteMsg);
       renderAll();
 
       await pushToGoogleSheet({
@@ -1291,7 +1521,7 @@
         timeStr,
         timestamp,
         detail,
-        pointsDelta: tier.points
+        pointsDelta: pts
       });
     }
 
@@ -1322,7 +1552,7 @@
       });
 
       saveState();
-      showToast('บันทึกเวลาออกโรงเรียนเรียบร้อยแล้ว');
+      showToast(`🌇 บันทึกเวลาออกเรียบร้อยแล้วครับ ${user.name} เดินทางกลับปลอดภัยนะครับ 💕`);
       renderAll();
 
       await pushToGoogleSheet({
@@ -1375,7 +1605,7 @@
 
       document.getElementById('distanceStat').textContent = loc.distance !== null ? `${loc.distance} ม.` : 'รอ GPS';
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
-      document.getElementById('previewPointsStat').textContent = `+${activeTier.points}`;
+      document.getElementById('previewPointsStat').textContent = formatPointsText(activeTier.points);
       document.getElementById('previewTierText').textContent = activeTier.label;
 
       const banner = document.getElementById('locationBanner');
@@ -1397,15 +1627,20 @@
 
       document.getElementById('btnCheckIn').disabled = !loc.allowed;
       document.getElementById('btnCheckOut').disabled = !loc.allowed;
-      document.getElementById('checkInSubLabel').textContent = `เวลานี้รับ +${activeTier.points} คะแนน`;
+      document.getElementById('checkInSubLabel').textContent = `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
 
       document.getElementById('tierListContainer').innerHTML = (state.settings.tiers || [])
-        .map((t) => {
+        .map((rawTier, idx) => {
+          const t = normalizeTier(rawTier, idx);
           const isCurrent = mins >= t.startMin && mins <= t.endMin;
+          const ptsClass = t.points > 0 ? '' : t.points < 0 ? 'neg' : 'zero';
           return `
             <div class="tier-item ${isCurrent ? 'active-tier' : ''}">
-              <span>${escapeHtml(t.label)} ${isCurrent ? '• <strong>กำลังอยู่ในช่วงนี้</strong>' : ''}</span>
-              <span class="pts-pill">+${t.points} คะแนน</span>
+              <div>
+                <div>${escapeHtml(t.label)} ${isCurrent ? '• <strong>ช่วงเวลานี้</strong>' : ''}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${minutesToHHMM(t.startMin)} - ${minutesToHHMM(t.endMin)} น.</div>
+              </div>
+              <span class="pts-pill ${ptsClass}">${formatPointsText(t.points)} คะแนน</span>
             </div>
           `;
         })
@@ -1419,7 +1654,7 @@
           .slice(0, 20)
           .map((log) => {
             const ptsColor = log.pointsDelta > 0 ? 'var(--success)' : log.pointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
-            const ptsText = log.pointsDelta > 0 ? `+${log.pointsDelta}` : `${log.pointsDelta}`;
+            const ptsText = formatPointsText(log.pointsDelta);
             const typeLabel = log.type === 'CHECK_IN' ? 'เช็กเข้า' : log.type === 'CHECK_OUT' ? 'เช็กออก' : 'แอดมินปรับคะแนน';
             return `
               <tr>
@@ -1435,7 +1670,7 @@
       }
 
       renderLeaderboard();
-      renderProfile(user);
+      fillMyProfileForm(user);
       if (user.role === 'admin') {
         renderAdminStaffTable();
       }
@@ -1502,21 +1737,81 @@
         .join('');
     }
 
-    function renderProfile(user) {
-      document.getElementById('myProfileContent').innerHTML = `
-        <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
-          ${renderAvatar(user, 'lg')}
-          <div>
-            <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(user.name)}</div>
-            <div style="font-size:0.86rem; color:var(--text-muted);">${escapeHtml(user.position || '')} • ${escapeHtml(user.department || '')}</div>
-            <div style="margin-top:6px;"><span class="pts-pill">คะแนนสะสม: ${user.points || 0} คะแนน</span></div>
-          </div>
-        </div>
-        <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.8;">
-          <div><strong>รหัสบุคลากร:</strong> ${escapeHtml(user.code)}</div>
-          <div><strong>เบอร์โทรศัพท์:</strong> ${escapeHtml(user.phone || '-')}</div>
-        </div>
-      `;
+    function fillMyProfileForm(user) {
+      if (!user) return;
+      if (document.activeElement && document.getElementById('myProfileForm')?.contains(document.activeElement)) {
+        return;
+      }
+      const isAdmin = user.role === 'admin';
+      const badge = document.getElementById('profileRoleBadge');
+      badge.className = `role-tag ${isAdmin ? 'admin' : 'staff'}`;
+      badge.textContent = isAdmin ? 'Admin' : 'บุคลากร';
+
+      document.getElementById('myProfileCode').value = user.code || '';
+      document.getElementById('myProfileRoleText').value = isAdmin ? 'ผู้ดูแลระบบ (admin)' : 'บุคลากร / ครู (staff)';
+      document.getElementById('myProfileName').value = user.name || '';
+      document.getElementById('myProfilePosition').value = user.position || '';
+      document.getElementById('myProfileDepartment').value = user.department || '';
+      document.getElementById('myProfilePhone').value = user.phone || '';
+      document.getElementById('myProfileColor').value = user.color || '#0284C7';
+      document.getElementById('myProfilePointsSummary').textContent = `${user.points || 0}`;
+      document.getElementById('myProfilePhotoInput').value = '';
+      tempMyProfilePhotoUrl = user.photoUrl || '';
+      refreshMyProfilePreview();
+    }
+
+    function handleMyProfilePhotoChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        tempMyProfilePhotoUrl = ev.target.result;
+        refreshMyProfilePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearMyProfilePhoto() {
+      tempMyProfilePhotoUrl = '';
+      document.getElementById('myProfilePhotoInput').value = '';
+      refreshMyProfilePreview();
+    }
+
+    function refreshMyProfilePreview() {
+      const name = document.getElementById('myProfileName').value || 'ค';
+      const color = document.getElementById('myProfileColor').value || '#0284C7';
+      const box = document.getElementById('myProfileAvatarPreview');
+      box.style.background = color;
+      if (tempMyProfilePhotoUrl) {
+        box.innerHTML = `<img src="${tempMyProfilePhotoUrl}" alt="my-avatar" />`;
+      } else {
+        box.textContent = name.trim().charAt(0) || 'ค';
+      }
+    }
+
+    async function handleUpdateMyProfile(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const newName = document.getElementById('myProfileName').value.trim();
+      if (!newName) {
+        showToast('กรุณากรอกชื่อ-นามสกุล');
+        return;
+      }
+
+      user.name = newName;
+      user.position = document.getElementById('myProfilePosition').value.trim();
+      user.department = document.getElementById('myProfileDepartment').value.trim();
+      user.phone = document.getElementById('myProfilePhone').value.trim();
+      user.color = document.getElementById('myProfileColor').value || '#0284C7';
+      user.photoUrl = tempMyProfilePhotoUrl;
+
+      saveState();
+      syncAuthView();
+      renderAll();
+      showToast('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว 💖');
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
     async function handleChangePassword(e) {
@@ -1866,8 +2161,102 @@
       document.getElementById('setLng').value = state.settings.schoolLng;
       document.getElementById('setRadius').value = state.settings.allowedRadius;
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
+      draftTiers = (state.settings.tiers || DEFAULT_TIERS).map((t, i) => normalizeTier(t, i));
       toggleGeofenceInputs();
       renderPolygonEditor();
+      renderTierEditor();
+    }
+
+    function readDraftTiersFromDom() {
+      const container = document.getElementById('tierEditorContainer');
+      if (!container) return draftTiers;
+      const cards = container.querySelectorAll('.tier-editor-card');
+      const result = [];
+      cards.forEach((card, idx) => {
+        const startVal = card.querySelector('.tier-start-input')?.value || '00:00';
+        const endVal = card.querySelector('.tier-end-input')?.value || '23:59';
+        const ptsVal = Number(card.querySelector('.tier-pts-input')?.value);
+        const labelVal = (card.querySelector('.tier-label-input')?.value || '').trim();
+        const cuteVal = (card.querySelector('.tier-cute-input')?.value || '').trim();
+        result.push({
+          startMin: hhmmToMinutes(startVal, 0),
+          endMin: hhmmToMinutes(endVal, 1439),
+          points: Number.isFinite(ptsVal) ? ptsVal : 0,
+          label: labelVal || `ช่วงเวลาที่ ${idx + 1} (${startVal} - ${endVal} น.)`,
+          cuteMessage: cuteVal
+        });
+      });
+      return result;
+    }
+
+    function renderTierEditor() {
+      const container = document.getElementById('tierEditorContainer');
+      if (!container) return;
+      if (!draftTiers.length) {
+        container.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted); padding:8px;">ยังไม่มีเกณฑ์ช่วงเวลา กด "+ เพิ่มช่วงเวลา" เพื่อสร้างเกณฑ์ใหม่</div>`;
+        return;
+      }
+
+      container.innerHTML = draftTiers
+        .map((raw, idx) => {
+          const t = normalizeTier(raw, idx);
+          return `
+            <div class="tier-editor-card">
+              <div class="tier-editor-top">
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">เริ่มเวลา</label>
+                  <input type="time" class="form-control tier-start-input" value="${minutesToHHMM(t.startMin)}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">ถึงเวลา</label>
+                  <input type="time" class="form-control tier-end-input" value="${minutesToHHMM(t.endMin)}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">คะแนน</label>
+                  <input type="number" class="form-control tier-pts-input" value="${t.points}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">ชื่อเกณฑ์ / ช่วงเวลา</label>
+                  <input type="text" class="form-control tier-label-input" value="${escapeHtml(t.label)}" placeholder="เช่น ตรงเวลา หรือ มาสาย" />
+                </div>
+                <button type="button" class="btn btn-danger-soft btn-sm" style="height:40px;" onclick="removeDraftTierRow(${idx})">ลบ</button>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:0.75rem;">ข้อความแจ้งเตือนน่ารักๆ ตอนเช็กเข้าในช่วงนี้ (เว้นว่างได้)</label>
+                <input type="text" class="form-control tier-cute-input" value="${escapeHtml(t.cuteMessage || '')}" placeholder="เช่น 🌟 ยินดีต้อนรับยามเช้าครับ! รับไปเลย +10 คะแนน ✨💖" />
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function addDraftTierRow() {
+      draftTiers = readDraftTiersFromDom();
+      draftTiers.push({
+        label: 'ช่วงเวลาใหม่',
+        startMin: 450,
+        endMin: 540,
+        points: 0,
+        cuteMessage: '🧸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้รับ 0 คะแนนนะครับ 💕'
+      });
+      renderTierEditor();
+    }
+
+    function removeDraftTierRow(index) {
+      draftTiers = readDraftTiersFromDom();
+      if (draftTiers.length <= 1) {
+        showToast('ต้องมีเกณฑ์ช่วงเวลาอย่างน้อย 1 ช่วงครับ');
+        return;
+      }
+      draftTiers.splice(index, 1);
+      renderTierEditor();
+    }
+
+    function sortDraftTiersByTime() {
+      draftTiers = readDraftTiersFromDom().sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+      renderTierEditor();
+      showToast('เรียงลำดับเกณฑ์ตามเวลาเรียบร้อยแล้ว');
     }
 
     function toggleGeofenceInputs() {
@@ -2012,10 +2401,12 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        state.settings.logoDataUrl = ev.target.result;
-        saveState();
-        applySchoolBranding();
-        showToast('อัปเดตโลโก้โรงเรียนเรียบร้อยแล้ว');
+        const preview = document.getElementById('setLogoPreview');
+        if (preview) {
+          preview.dataset.fallbackApplied = '';
+          preview.src = ev.target.result;
+        }
+        showToast('แสดงตัวอย่างรูปภาพแล้ว แนะนำให้อัปโหลดไฟล์ชื่อ logo.png ไว้ที่โฟลเดอร์หลักเพื่อให้ทุกเครื่องเห็นเหมือนกันครับ');
       };
       reader.readAsDataURL(file);
     }
@@ -2028,18 +2419,27 @@
         return;
       }
 
+      const parsedTiers = readDraftTiersFromDom().map((t, i) => normalizeTier(t, i));
+      if (!parsedTiers.length) {
+        showToast('กรุณากำหนดเกณฑ์ช่วงเวลาอย่างน้อย 1 ช่วง');
+        return;
+      }
+
       state.settings.webAppUrl = document.getElementById('setWebAppUrl').value.trim();
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
+      state.settings.logoDataUrl = 'logo.png';
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
       state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat;
       state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng;
       state.settings.allowedRadius = parseInt(document.getElementById('setRadius').value, 10) || 150;
+      state.settings.tiers = parsedTiers;
+      draftTiers = structuredClone(parsedTiers);
 
       saveState();
       applySchoolBranding();
       renderAll();
-      showToast('บันทึกการตั้งค่าระบบและเส้นรอบวงพื้นที่เรียบร้อยแล้ว');
+      showToast('บันทึกการตั้งค่าระบบ เกณฑ์เวลา และพื้นที่เรียบร้อยแล้ว ✨');
 
       await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings });
       await syncFromGoogleSheet(false);
@@ -2077,8 +2477,20 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.staff || !parsed.settings) throw new Error('Invalid format');
-          state = parsed;
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            settings: {
+              ...structuredClone(DEFAULT_STATE.settings),
+              ...parsed.settings,
+              logoDataUrl: 'logo.png',
+              tiers: Array.isArray(parsed.settings.tiers) && parsed.settings.tiers.length > 0
+                ? parsed.settings.tiers.map((t, i) => normalizeTier(t, i))
+                : structuredClone(DEFAULT_TIERS)
+            }
+          };
           draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
+          draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
           saveState();
           syncAuthView();
           renderAll();
@@ -2096,6 +2508,7 @@
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลในเครื่องนี้กลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
       draftPolygon = structuredClone(DEFAULT_POLYGON);
+      draftTiers = structuredClone(DEFAULT_TIERS);
       saveState();
       syncAuthView();
       renderAll();
