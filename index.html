@@ -319,7 +319,6 @@
     .tier-item.active-tier { background: var(--bg-soft-amber); border-color: var(--accent-bright); font-weight: 600; }
     .pts-pill { background: var(--accent-soft); color: #92400E; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.8rem; }
 
-    /* แผนผังเส้นรอบวงพื้นที่โรงเรียน (Canvas Preview) */
     .polygon-canvas-box {
       background: #F0F9FF;
       border: 1px solid var(--border-strong);
@@ -491,7 +490,6 @@
         <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ &amp; พื้นที่</button>
       </nav>
 
-      <!-- แท็บ 1: เช็กชื่อเข้า-ออก -->
       <section id="tab-checkin">
         <div class="stats-grid">
           <div class="stat-card">
@@ -572,7 +570,6 @@
         </div>
       </section>
 
-      <!-- แท็บ 2: อันดับคะแนนสะสม -->
       <section id="tab-leaderboard" class="hidden">
         <div class="card">
           <div class="card-header">
@@ -603,7 +600,6 @@
         </div>
       </section>
 
-      <!-- แท็บ 3: โปรไฟล์ของฉัน -->
       <section id="tab-profile" class="hidden">
         <div class="grid-2">
           <div class="card">
@@ -623,7 +619,6 @@
         </div>
       </section>
 
-      <!-- แท็บ 4: จัดการบุคลากร (Admin) -->
       <section id="tab-admin-staff" class="hidden">
         <div class="card">
           <div class="card-header">
@@ -651,7 +646,6 @@
         </div>
       </section>
 
-      <!-- แท็บ 5: ตั้งค่าระบบ & พื้นที่รอบวงโรงเรียน (Admin) -->
       <section id="tab-admin-settings" class="hidden">
         <div class="grid-2">
           <div class="card">
@@ -683,25 +677,24 @@
                 </select>
               </div>
 
-              <!-- โหมดตีเส้นรอบวงพื้นที่โรงเรียน (Polygon) -->
               <div id="polygonSettingsBox">
                 <div class="polygon-canvas-box">
                   <canvas id="polygonPreviewCanvas" width="480" height="190"></canvas>
                 </div>
 
                 <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
-                  จุดมุมเส้นรอบวงปัจจุบัน (ต้องมีอย่างน้อย 3 จุด เรียงตามแนวเส้นรอบพื้นที่):
+                  จุดมุมเส้นรอบวงปัจจุบัน (มีอย่างน้อย 3 จุด เรียงตามแนวเส้นรอบพื้นที่):
                 </div>
                 <div id="polygonVerticesChips" class="vertex-chip-list"></div>
 
                 <div class="form-grid-2">
                   <div class="form-group" style="margin-bottom:8px;">
                     <label class="form-label">เพิ่มจุดมุมใหม่ (ละติจูด)</label>
-                    <input type="number" step="any" id="newVertexLat" class="form-control" placeholder="เช่น 8.431000" />
+                    <input type="number" step="any" id="newVertexLat" class="form-control" placeholder="เช่น 8.431500" />
                   </div>
                   <div class="form-group" style="margin-bottom:8px;">
                     <label class="form-label">เพิ่มจุดมุมใหม่ (ลองจิจูด)</label>
-                    <input type="number" step="any" id="newVertexLng" class="form-control" placeholder="เช่น 99.963500" />
+                    <input type="number" step="any" id="newVertexLng" class="form-control" placeholder="เช่น 99.963800" />
                   </div>
                 </div>
 
@@ -712,7 +705,6 @@
                 </div>
               </div>
 
-              <!-- โหมดวงกลมรัศมี -->
               <div id="circleSettingsBox" class="hidden">
                 <div class="form-grid-2">
                   <div class="form-group">
@@ -763,7 +755,6 @@
     </main>
   </div>
 
-  <!-- Modal เพิ่ม / แก้ไขบุคลากร + อัปโหลดรูปภาพ -->
   <div id="staffModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -846,7 +837,6 @@
     </div>
   </div>
 
-  <!-- Modal แก้ไข / ลบคะแนน (Admin) -->
   <div id="scoreModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -899,7 +889,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_V2';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_V3';
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -920,7 +910,7 @@
       settings: {
         schoolName: 'โรงเรียนท่านครญาณวโรภาสอุทิศ',
         logoDataUrl: 'logo.png',
-        geofenceMode: 'polygon', // 'polygon' | 'circle'
+        geofenceMode: 'polygon',
         polygon: structuredClone(DEFAULT_POLYGON),
         schoolLat: 8.43045,
         schoolLng: 99.96315,
@@ -1050,7 +1040,6 @@
       document.title = `ระบบเช็กชื่อเข้า-ออกและสะสมคะแนน — ${name}`;
       document.getElementById('headerSchoolName').textContent = name;
       document.getElementById('loginSchoolName').textContent = name;
-      document.getElementById('setSchoolName').value = name;
 
       ['headerLogoImg', 'loginLogoImg', 'setLogoPreview'].forEach((id) => {
         const img = document.getElementById(id);
@@ -1084,7 +1073,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // คำนวณพื้นที่รอบวง (Ray-Casting Algorithm) และระยะทาง
     function getPolygonCentroid(poly) {
       if (!poly || !poly.length) {
         return { lat: state.settings.schoolLat, lng: state.settings.schoolLng };
@@ -1222,7 +1210,6 @@
       );
     }
 
-    // Auth & Navigation
     function handleLogin(e) {
       e.preventDefault();
       const code = document.getElementById('loginUsername').value.trim();
@@ -1237,6 +1224,7 @@
       showToast(`ยินดีต้อนรับ ${found.name}`);
       syncAuthView();
       renderAll();
+      if (found.role === 'admin') fillSettingsForm();
     }
 
     function quickLogin(code, pass) {
@@ -1249,6 +1237,7 @@
         showToast(`เข้าสู่ระบบในฐานะ ${found.name}`);
         syncAuthView();
         renderAll();
+        if (found.role === 'admin') fillSettingsForm();
       }
     }
 
@@ -1308,9 +1297,11 @@
       });
 
       renderAll();
+      if (tabName === 'admin-settings' && user?.role === 'admin') {
+        fillSettingsForm();
+      }
     }
 
-    // Check-in / Check-out
     function performCheckIn() {
       const user = getCurrentUser();
       if (!user) return;
@@ -1372,17 +1363,22 @@
       renderAll();
     }
 
-    function renderAll() {
-      applySchoolBranding();
+    function updateClockOnly() {
       const now = getEffectiveNow();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('liveClockBadge').textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function renderAll() {
+      applySchoolBranding();
+      updateClockOnly();
 
       const user = getCurrentUser();
       if (!user) return;
 
+      const now = getEffectiveNow();
       const sortedStaff = [...state.staff].sort((a, b) => (b.points || 0) - (a.points || 0));
       const myRank = sortedStaff.findIndex((s) => s.id === user.id) + 1;
       const loc = getLocationStatus();
@@ -1460,7 +1456,6 @@
       renderProfile(user);
       if (user.role === 'admin') {
         renderAdminStaffTable();
-        fillSettingsForm();
       }
     }
 
@@ -1553,7 +1548,6 @@
       showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
     }
 
-    // Admin Staff & Score
     function renderAdminStaffTable() {
       document.getElementById('adminStaffBody').innerHTML = state.staff
         .map((person) => `
@@ -1767,14 +1761,13 @@
       renderAll();
     }
 
-    // Settings & Polygon Editor
     function fillSettingsForm() {
       document.getElementById('setSchoolName').value = state.settings.schoolName || '';
       document.getElementById('setGeofenceMode').value = state.settings.geofenceMode || 'polygon';
       document.getElementById('setLat').value = state.settings.schoolLat;
       document.getElementById('setLng').value = state.settings.schoolLng;
       document.getElementById('setRadius').value = state.settings.allowedRadius;
-      document.getElementById('setShowDemoBar').value = String(Boolean(state.settings.showDemoBar));
+      document.getElementById('setShowDemoBar').value = state.settings.showDemoBar ? 'true' : 'false';
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
       toggleGeofenceInputs();
       renderPolygonEditor();
@@ -1792,7 +1785,7 @@
       chips.innerHTML = draftPolygon
         .map((pt, i) => `
           <span class="vertex-chip">
-            <span>จุด ${i + 1}: ${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)}</span>
+            <span>จุด ${i + 1}: ${Number(pt.lat).toFixed(6)}, ${Number(pt.lng).toFixed(6)}</span>
             <button type="button" title="ลบจุดนี้" onclick="removePolygonVertex(${i})">×</button>
           </span>
         `)
@@ -1801,13 +1794,17 @@
     }
 
     function addPolygonVertexFromInputs() {
-      const lat = parseFloat(document.getElementById('newVertexLat').value);
-      const lng = parseFloat(document.getElementById('newVertexLng').value);
-      if (Number.isNaN(lat) || Number.isNaN(lng)) {
-        showToast('กรุณากรอกค่าละติจูดและลองจิจูดให้ถูกต้อง');
+      const rawLat = document.getElementById('newVertexLat').value.trim().replace(',', '.');
+      const rawLng = document.getElementById('newVertexLng').value.trim().replace(',', '.');
+      const lat = parseFloat(rawLat);
+      const lng = parseFloat(rawLng);
+      if (!rawLat || !rawLng || Number.isNaN(lat) || Number.isNaN(lng)) {
+        showToast('กรุณากรอกค่าละติจูดและลองจิจูดเป็นตัวเลขให้ถูกต้อง');
         return;
       }
       draftPolygon.push({ lat, lng });
+      state.settings.polygon = structuredClone(draftPolygon);
+      saveState();
       document.getElementById('newVertexLat').value = '';
       document.getElementById('newVertexLng').value = '';
       renderPolygonEditor();
@@ -1825,6 +1822,8 @@
             lat: Number(pos.coords.latitude.toFixed(6)),
             lng: Number(pos.coords.longitude.toFixed(6))
           });
+          state.settings.polygon = structuredClone(draftPolygon);
+          saveState();
           renderPolygonEditor();
           showToast('เพิ่มพิกัด GPS จุดปัจจุบันเป็นจุดมุมเส้นรอบวงแล้ว');
         },
@@ -1838,13 +1837,18 @@
         return;
       }
       draftPolygon.splice(index, 1);
+      state.settings.polygon = structuredClone(draftPolygon);
+      saveState();
       renderPolygonEditor();
+      showToast('ลบจุดมุมเรียบร้อยแล้ว');
     }
 
     function resetPolygonSample() {
       draftPolygon = structuredClone(DEFAULT_POLYGON);
+      state.settings.polygon = structuredClone(draftPolygon);
+      saveState();
       renderPolygonEditor();
-      showToast('คืนค่าจุดมุมตัวอย่างแล้ว (อย่าลืมกดบันทึก)');
+      showToast('คืนค่าจุดมุมตัวอย่างเรียบร้อยแล้ว');
     }
 
     function renderPolygonCanvas() {
@@ -1854,7 +1858,6 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // ตารางกริดอ่อนๆ
       ctx.strokeStyle = '#E2E8F0';
       ctx.lineWidth = 1;
       for (let x = 24; x < w; x += 24) {
@@ -1928,13 +1931,14 @@
         return;
       }
 
+      const showDemoBarVal = document.getElementById('setShowDemoBar').value === 'true';
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
       state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat;
       state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng;
       state.settings.allowedRadius = parseInt(document.getElementById('setRadius').value, 10) || 150;
-      state.settings.showDemoBar = document.getElementById('setShowDemoBar').value === 'true';
+      state.settings.showDemoBar = showDemoBarVal;
 
       saveState();
       applySchoolBranding();
@@ -1975,9 +1979,11 @@
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.staff || !parsed.settings) throw new Error('Invalid format');
           state = parsed;
+          draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
           saveState();
           syncAuthView();
           renderAll();
+          if (getCurrentUser()?.role === 'admin') fillSettingsForm();
           showToast('กู้คืนข้อมูลเรียบร้อยแล้ว');
         } catch (err) {
           showToast('ไฟล์สำรองไม่ถูกต้อง');
@@ -1989,17 +1995,20 @@
     function resetSystemToDefault() {
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
+      draftPolygon = structuredClone(DEFAULT_POLYGON);
       saveState();
       syncAuthView();
       renderAll();
+      if (getCurrentUser()?.role === 'admin') fillSettingsForm();
       showToast('รีเซ็ตระบบเรียบร้อยแล้ว');
     }
 
     applySchoolBranding();
     syncAuthView();
     renderAll();
+    if (getCurrentUser()?.role === 'admin') fillSettingsForm();
     setInterval(() => {
-      if (document.getElementById('simTimeMode').value === 'real') renderAll();
+      updateClockOnly();
     }, 1000);
   </script>
 </body>
