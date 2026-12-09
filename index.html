@@ -720,11 +720,11 @@
               <div class="avatar-upload-row">
                 <div id="myProfileAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
                 <div style="flex:1;">
-                  <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวของฉัน</div>
+                  <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวของฉัน (ซิงก์ข้ามอุปกรณ์ผ่าน Google Sheets)</div>
                   <input type="file" id="myProfilePhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleMyProfilePhotoChange(event)" />
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="clearMyProfilePhoto()">ลบรูปภาพ</button>
-                    <span style="font-size:0.74rem; color:var(--text-muted);">รองรับ JPG, PNG, WEBP</span>
+                    <span style="font-size:0.74rem; color:var(--text-muted);">ระบบย่อขนาดให้อัตโนมัติ</span>
                   </div>
                 </div>
               </div>
@@ -832,7 +832,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสม</h2>
-              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อและคะแนนจะซิงก์ขึ้น Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
+              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อ คะแนน และรูปโปรไฟล์จะซิงก์ขึ้น Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📄 โหลดไฟล์ต้นแบบ (.csv)</button>
@@ -873,7 +873,7 @@
                 <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
                 <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
                 <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">
-                  ลิงก์ปัจจุบันถูกอัปเดตเป็นเวอร์ชันล่าสุดแล้ว สามารถแก้หรืออัปเดตได้ที่นี่เช่นกัน
+                  อัปเดตเป็นลิงก์ล่าสุดเรียบร้อยแล้ว สามารถตรวจสอบหรือแก้ไขได้ที่นี่
                 </div>
               </div>
 
@@ -1009,11 +1009,11 @@
         <div class="avatar-upload-row">
           <div id="staffModalAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
           <div style="flex:1;">
-            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร (แสดงในเครื่องนี้)</div>
+            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร (ซิงก์ผ่าน Google Sheets)</div>
             <input type="file" id="staffPhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleStaffPhotoChange(event)" />
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" onclick="clearStaffPhoto()">ลบรูปภาพ</button>
-              <span style="font-size:0.74rem; color:var(--text-muted);">รองรับ JPG, PNG, WEBP</span>
+              <span style="font-size:0.74rem; color:var(--text-muted);">ระบบย่อขนาดให้อัตโนมัติ</span>
             </div>
           </div>
         </div>
@@ -1142,7 +1142,7 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycby604Sxar0b99mDQLvQ6EDGk7TGORzDcwoGKunUXKvtsj49vMOkTAu8sZpQn7eTuY1cog/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V7';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V8';
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
@@ -1292,6 +1292,35 @@
       return null;
     }
 
+    function compressImageFileToDataUrl(file, maxSize = 180, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const width = Math.max(1, Math.round((img.width || maxSize) * scale));
+            const height = Math.max(1, Math.round((img.height || maxSize) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const out = canvas.toDataURL('image/jpeg', quality);
+            if (out.length > 45000) {
+              resolve(canvas.toDataURL('image/jpeg', 0.45));
+            } else {
+              resolve(out);
+            }
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     let state = loadState();
     ensureUniqueStaffIds();
     let realGpsCoords = null;
@@ -1355,7 +1384,7 @@
       if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
         state.staff = cloudData.staff.map((s) => ({
           ...s,
-          photoUrl: localPhotos[s.id] || ''
+          photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || ''
         }));
         ensureUniqueStaffIds();
       }
@@ -2533,15 +2562,15 @@
       refreshMyProfilePreview();
     }
 
-    function handleMyProfilePhotoChange(e) {
+    async function handleMyProfilePhotoChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        tempMyProfilePhotoUrl = ev.target.result;
+      try {
+        tempMyProfilePhotoUrl = await compressImageFileToDataUrl(file, 180, 0.65);
         refreshMyProfilePreview();
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('ย่อขนาดรูปภาพไม่สำเร็จ กรุณาลองไฟล์อื่น');
+      }
     }
 
     function clearMyProfilePhoto() {
@@ -2583,7 +2612,7 @@
       saveState();
       syncAuthView();
       renderAll();
-      showToast('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว 💖');
+      showToast('บันทึกข้อมูลส่วนตัวและซิงก์รูปโปรไฟล์เรียบร้อยแล้ว 💖');
       await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
@@ -2790,15 +2819,15 @@
       document.getElementById('staffModal').classList.remove('show');
     }
 
-    function handleStaffPhotoChange(e) {
+    async function handleStaffPhotoChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        tempModalPhotoUrl = ev.target.result;
+      try {
+        tempModalPhotoUrl = await compressImageFileToDataUrl(file, 180, 0.65);
         refreshStaffModalAvatarPreview();
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('ย่อขนาดรูปภาพไม่สำเร็จ กรุณาลองไฟล์อื่น');
+      }
     }
 
     function clearStaffPhoto() {
