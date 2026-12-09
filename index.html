@@ -17,6 +17,7 @@
       --bg-soft-emerald: #ECFDF5;
       --bg-soft-rose: #FFF1F2;
       --bg-soft-violet: #F5F3FF;
+      --bg-soft-sky: #E0F2FE;
 
       --text-main: #1E293B;
       --text-muted: #64748B;
@@ -163,6 +164,7 @@
     .status-pill.approved { background: var(--bg-soft-emerald); color: var(--success); border: 1px solid #A7F3D0; }
     .status-pill.rejected { background: var(--bg-soft-rose); color: var(--danger); border: 1px solid #FECDD3; }
     .status-pill.exempt { background: var(--bg-soft-violet); color: var(--violet); border: 1px solid #DDD6FE; }
+    .status-pill.holiday { background: var(--bg-soft-sky); color: #0369A1; border: 1px solid #BAE6FD; }
 
     .btn {
       display: inline-flex;
@@ -284,6 +286,7 @@
     .status-banner.ok { background: var(--bg-soft-emerald); border-color: #A7F3D0; color: #065F46; }
     .status-banner.warn { background: var(--bg-soft-rose); border-color: #FECDD3; color: #9F1239; }
     .status-banner.leave { background: var(--bg-soft-violet); border-color: #DDD6FE; color: #4C1D95; }
+    .status-banner.holiday { background: var(--bg-soft-sky); border-color: #7DD3FC; color: #075985; }
 
     .cute-checkin-result {
       margin-top: 14px;
@@ -326,6 +329,33 @@
       border-radius: var(--radius-md);
       background: #F8FAFC;
       border: 1px solid var(--border-strong);
+    }
+
+    .holiday-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .holiday-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .holiday-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.85rem;
     }
 
     .tier-list { display: flex; flex-direction: column; gap: 8px; }
@@ -720,11 +750,11 @@
               <div class="avatar-upload-row">
                 <div id="myProfileAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
                 <div style="flex:1;">
-                  <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวของฉัน (ซิงก์ข้ามอุปกรณ์ผ่าน Google Sheets)</div>
+                  <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวของฉัน (อัปโหลดเข้า Google Drive &amp; ซิงก์ทุกเครื่อง)</div>
                   <input type="file" id="myProfilePhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleMyProfilePhotoChange(event)" />
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="clearMyProfilePhoto()">ลบรูปภาพ</button>
-                    <span style="font-size:0.74rem; color:var(--text-muted);">ระบบย่อขนาดให้อัตโนมัติ</span>
+                    <span style="font-size:0.74rem; color:var(--text-muted);">บันทึกลง Google Drive แล้วดึงลิงก์ให้ทุกเครื่องเห็นเหมือนกัน</span>
                   </div>
                 </div>
               </div>
@@ -832,7 +862,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสม</h2>
-              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อ คะแนน และรูปโปรไฟล์จะซิงก์ขึ้น Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
+              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อ คะแนน และรูปโปรไฟล์จะซิงก์ขึ้น Google Drive &amp; Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📄 โหลดไฟล์ต้นแบบ (.csv)</button>
@@ -868,13 +898,34 @@
               <h2 class="card-title">🗺️ กำหนดพื้นที่รอบวงโรงเรียน &amp; Google Sheets</h2>
             </div>
 
+            <div class="holiday-box">
+              <div class="card-header" style="margin-bottom:8px;">
+                <h3 class="card-title" style="font-size:0.98rem; color:#0369A1;">🗓️ ตั้งค่าวันหยุดราชการ / งดเช็กชื่อประจำวัน (สำหรับแอดมิน)</h3>
+              </div>
+              <p style="font-size:0.8rem; color:#075985; margin-bottom:10px;">
+                เมื่อกำหนดวันที่เป็นวันหยุดราชการ ระบบจะงดการเช็กเข้า-ออกในวันนั้นอัตโนมัติ ไม่หักคะแนน และไม่นับว่าขาด
+              </p>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">เลือกวันที่หยุดราชการ</label>
+                  <input type="date" id="holidayDateInput" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">ชื่อวันหยุด / หมายเหตุ</label>
+                  <input type="text" id="holidayTitleInput" class="form-control" placeholder="เช่น วันหยุดราชการ / วันหยุดพิเศษ" />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="quickDeclareTodayHoliday()">📌 ประกาศวันนี้เป็นวันหยุดราชการ</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addHolidayFromForm()">+ เพิ่มวันที่หยุด</button>
+              </div>
+              <div id="holidayListContainer" class="holiday-chip-list"></div>
+            </div>
+
             <form onsubmit="handleSaveSettings(event)">
               <div class="form-group" style="background:var(--bg-soft); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
                 <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
                 <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
-                <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">
-                  อัปเดตเป็นลิงก์ล่าสุดเรียบร้อยแล้ว สามารถตรวจสอบหรือแก้ไขได้ที่นี่
-                </div>
               </div>
 
               <div class="form-group">
@@ -968,7 +1019,7 @@
               <h2 class="card-title">💾 สำรองและกู้คืนข้อมูลทั้งหมด</h2>
             </div>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
-              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา คำขอลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
+              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ วันหยุดราชการ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา คำขอลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
             </p>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <button type="button" class="btn btn-outline" onclick="backupAllDataJSON()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
@@ -1009,7 +1060,7 @@
         <div class="avatar-upload-row">
           <div id="staffModalAvatarPreview" class="avatar-circle lg" style="background:#0284C7;">ค</div>
           <div style="flex:1;">
-            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร (ซิงก์ผ่าน Google Sheets)</div>
+            <div class="form-label" style="margin-bottom:4px;">รูปภาพประจำตัวบุคลากร (อัปโหลดเข้า Google Drive)</div>
             <input type="file" id="staffPhotoInput" accept="image/*" style="font-size:0.8rem; margin-bottom:6px;" onchange="handleStaffPhotoChange(event)" />
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" onclick="clearStaffPhoto()">ลบรูปภาพ</button>
@@ -1141,8 +1192,8 @@
       document.head.appendChild(script);
     }
 
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyeTbI_ate4QEdKGt9WuC2iDj2KgnVq2hSlYzdo4jHmaFRoZlV-MeyzjyQ7mpEArE2lBw/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V9';
+    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz8DHMmFDclHuFjerQmVaXvjVmvu4sHY61B02Lnm9PFPUniDBTLYX9fOPgtVJBQ4qYNUQ/exec';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V10';
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
@@ -1208,6 +1259,7 @@
         schoolLat: 8.43045,
         schoolLng: 99.96315,
         allowedRadius: 150,
+        holidays: [],
         tiers: structuredClone(DEFAULT_TIERS)
       },
       currentUserId: null,
@@ -1254,13 +1306,38 @@
       const points = Number.isFinite(Number(t?.points)) ? Number(t.points) : 0;
       const label = (t?.label && String(t.label).trim()) || `ช่วงเวลาที่ ${idx + 1} (${minutesToHHMM(startMin)} - ${minutesToHHMM(endMin)} น.)`;
       const cuteMessage = (t?.cuteMessage && String(t.cuteMessage).trim()) || '';
-      return {
-        label,
-        startMin,
-        endMin,
-        points,
-        cuteMessage
-      };
+      return { label, startMin, endMin, points, cuteMessage };
+    }
+
+    function normalizeHolidays(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Set();
+      return list
+        .map((item) => {
+          if (!item) return null;
+          if (typeof item === 'string') {
+            const d = item.trim().slice(0, 10);
+            return d ? { date: d, title: 'วันหยุดราชการ' } : null;
+          }
+          const d = String(item.date || '').trim().slice(0, 10);
+          if (!d) return null;
+          return {
+            date: d,
+            title: String(item.title || 'วันหยุดราชการ').trim() || 'วันหยุดราชการ'
+          };
+        })
+        .filter((h) => {
+          if (!h || seen.has(h.date)) return false;
+          seen.add(h.date);
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getHolidayOnDate(dateISO) {
+      if (!dateISO) return null;
+      const holidays = normalizeHolidays(state.settings?.holidays);
+      return holidays.find((h) => h.date === dateISO) || null;
     }
 
     function normalizeLeaveStatus(status) {
@@ -1292,7 +1369,7 @@
       return null;
     }
 
-    function compressImageFileToDataUrl(file, maxSize = 180, quality = 0.65) {
+    function compressImageFileToDataUrl(file, maxSize = 240, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -1306,12 +1383,7 @@
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            const out = canvas.toDataURL('image/jpeg', quality);
-            if (out.length > 45000) {
-              resolve(canvas.toDataURL('image/jpeg', 0.45));
-            } else {
-              resolve(out);
-            }
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -1348,6 +1420,7 @@
             ...(parsed.settings || {}),
             webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
             logoDataUrl: 'logo.png',
+            holidays: normalizeHolidays(parsed.settings?.holidays),
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
               : structuredClone(DEFAULT_POLYGON),
@@ -1378,7 +1451,9 @@
       if (!cloudData || typeof cloudData !== 'object') return;
       const localPhotos = {};
       state.staff.forEach((s) => {
-        if (s.photoUrl) localPhotos[s.id] = s.photoUrl;
+        if (s.photoUrl && String(s.photoUrl).startsWith('http')) {
+          localPhotos[s.id] = s.photoUrl;
+        }
       });
 
       if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
@@ -1413,6 +1488,7 @@
           ...cloudData.settings,
           webAppUrl: cloudData.settings.webAppUrl || getWebAppUrl(),
           logoDataUrl: 'logo.png',
+          holidays: normalizeHolidays(cloudData.settings.holidays),
           schoolLat: Number(cloudData.settings.schoolLat) || state.settings.schoolLat,
           schoolLng: Number(cloudData.settings.schoolLng) || state.settings.schoolLng,
           allowedRadius: Number(cloudData.settings.allowedRadius) || state.settings.allowedRadius,
@@ -1561,7 +1637,7 @@
       const initial = (person.name || 'ค').trim().charAt(0);
       const bg = person.color || '#0284C7';
       if (person.photoUrl) {
-        return `<span class="avatar-circle ${sizeClass}" style="background:${bg};"><img src="${person.photoUrl}" alt="${escapeHtml(person.name)}" /></span>`;
+        return `<span class="avatar-circle ${sizeClass}" style="background:${bg};"><img src="${escapeHtml(person.photoUrl)}" alt="${escapeHtml(person.name)}" /></span>`;
       }
       return `<span class="avatar-circle ${sizeClass}" style="background:${bg};">${escapeHtml(initial)}</span>`;
     }
@@ -1627,12 +1703,7 @@
       const modeText = geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`;
 
       if (!realGpsCoords) {
-        return {
-          distance: null,
-          allowed: false,
-          label: 'รอสัญญาณ GPS จากอุปกรณ์',
-          modeText
-        };
+        return { distance: null, allowed: false, label: 'รอสัญญาณ GPS จากอุปกรณ์', modeText };
       }
 
       const dist = Math.round(haversineMeters(realGpsCoords.lat, realGpsCoords.lng, centerLat, centerLng));
@@ -1641,26 +1712,15 @@
           ? isPointInPolygon(realGpsCoords.lat, realGpsCoords.lng, poly)
           : dist <= radius;
 
-      return {
-        distance: dist,
-        allowed,
-        label: 'พิกัด GPS จริง',
-        modeText
-      };
+      return { distance: dist, allowed, label: 'พิกัด GPS จริง', modeText };
     }
 
     function buildDefaultCuteMessage(tier, userName) {
       const pts = Number(tier.points) || 0;
       const namePart = userName ? `คุณ${userName}` : 'คนเก่ง';
-      if (pts >= 8) {
-        return `🌟 สุดยอดเลยครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับไปเลย ${formatPointsText(pts)} คะแนน ✨💖`;
-      }
-      if (pts > 0) {
-        return `☀️ ยินดีต้อนรับครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับเพิ่ม ${formatPointsText(pts)} คะแนน 🌷🎉`;
-      }
-      if (pts === 0) {
-        return `🌼 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" รับ 0 คะแนน ขอให้วันนี้เป็นวันที่ดีนะครับ 💕`;
-      }
+      if (pts >= 8) return `🌟 สุดยอดเลยครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับไปเลย ${formatPointsText(pts)} คะแนน ✨💖`;
+      if (pts > 0) return `☀️ ยินดีต้อนรับครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับเพิ่ม ${formatPointsText(pts)} คะแนน 🌷🎉`;
+      if (pts === 0) return `🌼 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" รับ 0 คะแนน ขอให้วันนี้เป็นวันที่ดีนะครับ 💕`;
       return `🧸 บันทึกเวลาเข้าแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" คะแนน ${formatPointsText(pts)} คะแนน พรุ่งนี้มาลุ้นคะแนนกันใหม่นะครับ 💪🌸`;
     }
 
@@ -1804,6 +1864,87 @@
       if (tabName === 'admin-settings' && user?.role === 'admin') {
         fillSettingsForm();
       }
+    }
+
+    async function persistHolidayList(nextHolidays, logDetailText) {
+      const user = getCurrentUser();
+      state.settings.holidays = normalizeHolidays(nextHolidays);
+      const logEntry = logDetailText ? {
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user?.name || 'Admin'})`,
+        staffId: user?.id || 'u-admin',
+        staffName: user?.name || 'ผู้ดูแลระบบ',
+        type: 'HOLIDAY_SETTING',
+        detail: logDetailText,
+        pointsDelta: 0
+      } : null;
+
+      if (logEntry) state.logs.unshift(logEntry);
+      saveState();
+      renderHolidayList();
+      renderAll();
+
+      await pushToGoogleSheet({
+        action: 'SAVE_SETTINGS',
+        settings: state.settings,
+        logEntry
+      });
+    }
+
+    async function quickDeclareTodayHoliday() {
+      const todayISO = getTodayISO();
+      const inputTitle = (document.getElementById('holidayTitleInput')?.value || '').trim();
+      const title = inputTitle || 'วันหยุดราชการ (ประกาศโดยแอดมิน)';
+      const current = normalizeHolidays(state.settings.holidays);
+      const filtered = current.filter((h) => h.date !== todayISO);
+      filtered.push({ date: todayISO, title });
+
+      showToast(`ประกาศวันที่ ${todayISO} เป็นวันหยุดราชการแล้วครับ (งดเช็กชื่อในวันนี้) 🗓️`);
+      await persistHolidayList(filtered, `ประกาศวันหยุดราชการ: ${todayISO} (${title}) — งดเช็กชื่อ`);
+    }
+
+    async function addHolidayFromForm() {
+      const dateVal = (document.getElementById('holidayDateInput')?.value || '').trim();
+      const titleVal = (document.getElementById('holidayTitleInput')?.value || '').trim() || 'วันหยุดราชการ';
+      if (!dateVal) {
+        showToast('กรุณาเลือกวันที่ที่ต้องการกำหนดเป็นวันหยุดราชการ');
+        return;
+      }
+      const current = normalizeHolidays(state.settings.holidays);
+      const filtered = current.filter((h) => h.date !== dateVal);
+      filtered.push({ date: dateVal, title: titleVal });
+
+      document.getElementById('holidayTitleInput').value = '';
+      showToast(`เพิ่มวันหยุดราชการวันที่ ${dateVal} เรียบร้อยแล้ว`);
+      await persistHolidayList(filtered, `กำหนดวันหยุดราชการ: ${dateVal} (${titleVal})`);
+    }
+
+    async function removeHolidayDate(dateISO) {
+      const current = normalizeHolidays(state.settings.holidays);
+      const target = current.find((h) => h.date === dateISO);
+      const next = current.filter((h) => h.date !== dateISO);
+      showToast(`ยกเลิกวันหยุดราชการวันที่ ${dateISO} แล้ว`);
+      await persistHolidayList(next, `ยกเลิกวันหยุดราชการ: ${dateISO}${target ? ' (' + target.title + ')' : ''}`);
+    }
+
+    function renderHolidayList() {
+      const container = document.getElementById('holidayListContainer');
+      if (!container) return;
+      const list = normalizeHolidays(state.settings.holidays);
+      if (!list.length) {
+        container.innerHTML = `<div style="font-size:0.8rem; color:#64748B; margin-top:8px;">ยังไม่มีวันที่ประกาศเป็นวันหยุดราชการ</div>`;
+        return;
+      }
+      container.innerHTML = list
+        .map((h) => `
+          <div class="holiday-item">
+            <div>
+              <strong>${escapeHtml(h.date)}</strong> — ${escapeHtml(h.title)}
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeHolidayDate('${escapeHtml(h.date)}')">ยกเลิกวันหยุด</button>
+          </div>
+        `)
+        .join('');
     }
 
     async function handleSubmitLeaveRequest(e) {
@@ -2068,6 +2209,12 @@
       const user = getCurrentUser();
       if (!user) return;
       const todayStr = getTodayISO();
+      const holiday = getHolidayOnDate(todayStr);
+      if (holiday) {
+        showToast(`วันนี้เป็น${holiday.title} งดการเช็กชื่อครับ 🗓️`);
+        return;
+      }
+
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
       if (activeLeave) {
         showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาเข้าครับ 🌸`);
@@ -2135,6 +2282,12 @@
       const user = getCurrentUser();
       if (!user) return;
       const todayStr = getTodayISO();
+      const holiday = getHolidayOnDate(todayStr);
+      if (holiday) {
+        showToast(`วันนี้เป็น${holiday.title} งดการเช็กชื่อครับ 🗓️`);
+        return;
+      }
+
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
       if (activeLeave) {
         showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาออกครับ 🌸`);
@@ -2196,6 +2349,7 @@
       if (!user) return;
 
       const todayStr = getTodayISO();
+      const holiday = getHolidayOnDate(todayStr);
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
       const now = new Date();
       const sortedStaff = [...state.staff].sort((a, b) => (b.points || 0) - (a.points || 0));
@@ -2209,7 +2363,10 @@
 
       const statusEl = document.getElementById('myTodayStatus');
       const timeSubEl = document.getElementById('myTodayTime');
-      if (activeLeave) {
+      if (holiday) {
+        statusEl.textContent = 'วันหยุดราชการ';
+        timeSubEl.textContent = `${holiday.title} (งดเช็กชื่อ)`;
+      } else if (activeLeave) {
         statusEl.textContent = activeLeave.leaveType;
         timeSubEl.textContent = `ยกเว้นไม่ต้องลงเวลา (${activeLeave.startDate} - ${activeLeave.endDate})`;
       } else if (user.lastCheckInDate === todayStr && user.lastCheckInTime) {
@@ -2222,14 +2379,21 @@
 
       document.getElementById('distanceStat').textContent = loc.distance !== null ? `${loc.distance} ม.` : 'รอ GPS';
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
-      document.getElementById('previewPointsStat').textContent = activeLeave ? 'ยกเว้น' : formatPointsText(activeTier.points);
-      document.getElementById('previewTierText').textContent = activeLeave ? `แจ้ง${activeLeave.leaveType}วันนี้` : activeTier.label;
+      document.getElementById('previewPointsStat').textContent = holiday ? 'งดเช็กชื่อ' : activeLeave ? 'ยกเว้น' : formatPointsText(activeTier.points);
+      document.getElementById('previewTierText').textContent = holiday ? holiday.title : activeLeave ? `แจ้ง${activeLeave.leaveType}วันนี้` : activeTier.label;
 
       const banner = document.getElementById('locationBanner');
       const bannerTitle = document.getElementById('locationBannerTitle');
       const bannerDesc = document.getElementById('locationBannerDesc');
 
-      if (activeLeave) {
+      if (holiday) {
+        banner.className = 'status-banner holiday';
+        bannerTitle.textContent = `🗓️ วันนี้เป็น "${holiday.title}" — งดการเช็กชื่อ`;
+        bannerDesc.textContent = `วันที่ ${todayStr} ระบบปิดการเช็กเข้า-ออกอัตโนมัติ ไม่หักคะแนน และไม่นับว่าขาด`;
+        document.getElementById('btnCheckIn').disabled = true;
+        document.getElementById('btnCheckOut').disabled = true;
+        document.getElementById('checkInSubLabel').textContent = `งดเช็กชื่อ (${holiday.title})`;
+      } else if (activeLeave) {
         banner.className = 'status-banner leave';
         bannerTitle.textContent = `🌸 วันนี้คุณมีรายการ "${activeLeave.leaveType}" — ยกเว้นไม่ต้องลงเวลา`;
         bannerDesc.textContent = `ช่วงวันที่ ${activeLeave.startDate} ถึง ${activeLeave.endDate}${activeLeave.note ? ' • ' + activeLeave.note : ''} (ระบบไม่หักคะแนนสายและไม่นับว่าขาด)`;
@@ -2291,7 +2455,9 @@
                     ? 'แจ้งลา/ไปราชการ'
                     : log.type === 'LEAVE_STATUS'
                       ? 'สถานะคำขอลา'
-                      : 'แอดมินปรับคะแนน';
+                      : log.type === 'HOLIDAY_SETTING'
+                        ? 'วันหยุดราชการ'
+                        : 'แอดมินปรับคะแนน';
             return `
               <tr>
                 <td>${escapeHtml(log.timestamp)}</td>
@@ -2566,7 +2732,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        tempMyProfilePhotoUrl = await compressImageFileToDataUrl(file, 180, 0.65);
+        tempMyProfilePhotoUrl = await compressImageFileToDataUrl(file, 240, 0.72);
         refreshMyProfilePreview();
       } catch (err) {
         showToast('ย่อขนาดรูปภาพไม่สำเร็จ กรุณาลองไฟล์อื่น');
@@ -2585,7 +2751,7 @@
       const box = document.getElementById('myProfileAvatarPreview');
       box.style.background = color;
       if (tempMyProfilePhotoUrl) {
-        box.innerHTML = `<img src="${tempMyProfilePhotoUrl}" alt="my-avatar" />`;
+        box.innerHTML = `<img src="${escapeHtml(tempMyProfilePhotoUrl)}" alt="my-avatar" />`;
       } else {
         box.textContent = name.trim().charAt(0) || 'ค';
       }
@@ -2602,18 +2768,41 @@
         return;
       }
 
+      const photoToUpload = tempMyProfilePhotoUrl;
+      const isClearingPhoto = !photoToUpload && Boolean(user.photoUrl);
+
       user.name = newName;
       user.position = document.getElementById('myProfilePosition').value.trim();
       user.department = document.getElementById('myProfileDepartment').value.trim();
       user.phone = document.getElementById('myProfilePhone').value.trim();
       user.color = document.getElementById('myProfileColor').value || '#0284C7';
-      user.photoUrl = tempMyProfilePhotoUrl;
+      user.photoUrl = photoToUpload;
 
       saveState();
       syncAuthView();
       renderAll();
-      showToast('บันทึกข้อมูลส่วนตัวและซิงก์รูปโปรไฟล์เรียบร้อยแล้ว 💖');
+
+      if (photoToUpload && photoToUpload.startsWith('data:image/')) {
+        showToast('กำลังอัปโหลดรูปเข้า Google Drive และบันทึกข้อมูล...');
+        await pushToGoogleSheet({
+          action: 'UPLOAD_STAFF_PHOTO',
+          staffId: user.id,
+          staffCode: user.code,
+          photoDataUrl: photoToUpload,
+          clearPhoto: false
+        });
+      } else if (isClearingPhoto) {
+        await pushToGoogleSheet({
+          action: 'UPLOAD_STAFF_PHOTO',
+          staffId: user.id,
+          staffCode: user.code,
+          photoDataUrl: '',
+          clearPhoto: true
+        });
+      }
+
       await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+      showToast('บันทึกข้อมูลส่วนตัวและซิงก์รูปผ่าน Google Drive เรียบร้อยแล้ว 💖');
     }
 
     async function handleChangePassword(e) {
@@ -2823,7 +3012,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        tempModalPhotoUrl = await compressImageFileToDataUrl(file, 180, 0.65);
+        tempModalPhotoUrl = await compressImageFileToDataUrl(file, 240, 0.72);
         refreshStaffModalAvatarPreview();
       } catch (err) {
         showToast('ย่อขนาดรูปภาพไม่สำเร็จ กรุณาลองไฟล์อื่น');
@@ -2842,7 +3031,7 @@
       const box = document.getElementById('staffModalAvatarPreview');
       box.style.background = color;
       if (tempModalPhotoUrl) {
-        box.innerHTML = `<img src="${tempModalPhotoUrl}" alt="preview" />`;
+        box.innerHTML = `<img src="${escapeHtml(tempModalPhotoUrl)}" alt="preview" />`;
       } else {
         box.textContent = name.trim().charAt(0) || 'ค';
       }
@@ -2867,6 +3056,8 @@
         return;
       }
 
+      let targetStaffId = editingId;
+
       if (editingId) {
         const idx = state.staff.findIndex((s) => s.id === editingId);
         if (idx !== -1) {
@@ -2874,8 +3065,9 @@
         }
         showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
       } else {
+        targetStaffId = 'u-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         state.staff.push({
-          id: 'u-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          id: targetStaffId,
           code,
           password,
           name,
@@ -2896,6 +3088,16 @@
       closeStaffModal();
       syncAuthView();
       renderAll();
+
+      if (tempModalPhotoUrl && tempModalPhotoUrl.startsWith('data:image/')) {
+        await pushToGoogleSheet({
+          action: 'UPLOAD_STAFF_PHOTO',
+          staffId: targetStaffId,
+          staffCode: code,
+          photoDataUrl: tempModalPhotoUrl,
+          clearPhoto: false
+        });
+      }
       await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
     }
 
@@ -2976,8 +3178,11 @@
       document.getElementById('setLat').value = state.settings.schoolLat;
       document.getElementById('setLng').value = state.settings.schoolLng;
       document.getElementById('setRadius').value = state.settings.allowedRadius;
+      const holidayDateEl = document.getElementById('holidayDateInput');
+      if (holidayDateEl && !holidayDateEl.value) holidayDateEl.value = getTodayISO();
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
       draftTiers = (state.settings.tiers || DEFAULT_TIERS).map((t, i) => normalizeTier(t, i));
+      renderHolidayList();
       toggleGeofenceInputs();
       renderPolygonEditor();
       renderTierEditor();
@@ -3244,6 +3449,7 @@
       state.settings.webAppUrl = document.getElementById('setWebAppUrl').value.trim();
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.logoDataUrl = 'logo.png';
+      state.settings.holidays = normalizeHolidays(state.settings.holidays);
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
       state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat;
@@ -3255,7 +3461,7 @@
       saveState();
       applySchoolBranding();
       renderAll();
-      showToast('บันทึกการตั้งค่าระบบ เกณฑ์เวลา และพื้นที่เรียบร้อยแล้ว ✨');
+      showToast('บันทึกการตั้งค่าระบบ เกณฑ์เวลา วันหยุดราชการ และพื้นที่เรียบร้อยแล้ว ✨');
 
       await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings });
       await syncFromGoogleSheet(false);
@@ -3303,6 +3509,7 @@
               ...structuredClone(DEFAULT_STATE.settings),
               ...parsed.settings,
               logoDataUrl: 'logo.png',
+              holidays: normalizeHolidays(parsed.settings.holidays),
               tiers: Array.isArray(parsed.settings.tiers) && parsed.settings.tiers.length > 0
                 ? parsed.settings.tiers.map((t, i) => normalizeTier(t, i))
                 : structuredClone(DEFAULT_TIERS)
@@ -3342,6 +3549,8 @@
       const e = document.getElementById('leaveEndDate');
       if (s && !s.value) s.value = today;
       if (e && !e.value) e.value = today;
+      const h = document.getElementById('holidayDateInput');
+      if (h && !h.value) h.value = today;
     })();
 
     applySchoolBranding();
