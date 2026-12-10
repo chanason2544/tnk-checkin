@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบเช็กชื่อเข้า-ออกและสะสมคะแนน — โรงเรียนท่านครญาณวโรภาสอุทิศ</title>
+  <title>ระบบเช็กชื่อเข้า-ออกและระบบแรงก์ประจำเทอม — โรงเรียนท่านครญาณวโรภาสอุทิศ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -56,7 +56,104 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; position: relative; z-index: 2; }
+
+    .festival-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ธีมเทศกาลปีใหม่ / คริสต์มาส */
+    body.theme-newyear {
+      --bg-page: #F4FBF7;
+      --bg-soft: #E6F6EC;
+      --primary: #15803D;
+      --primary-hover: #166534;
+      --primary-soft: #DCFCE7;
+      --accent: #DC2626;
+      --accent-bright: #EF4444;
+      --accent-soft: #FEE2E2;
+      --border: #BBF7D0;
+      --border-strong: #86EFAC;
+      background: linear-gradient(180deg, #DCFCE7 0%, var(--bg-page) 300px, var(--bg-page) 100%);
+    }
+    body.theme-newyear .card,
+    body.theme-newyear .top-header,
+    body.theme-newyear .festival-banner {
+      border-color: #86EFAC;
+      box-shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
+    }
+
+    /* ธีมสงกรานต์ */
+    body.theme-songkran {
+      --bg-page: #EFF8FF;
+      --bg-soft: #E0F2FE;
+      --primary: #0284C7;
+      --primary-hover: #0369A1;
+      --primary-soft: #E0F2FE;
+      --accent: #E11D48;
+      --accent-bright: #F43F5E;
+      --accent-soft: #FFE4E6;
+      --border: #BAE6FD;
+      --border-strong: #7DD3FC;
+      background: linear-gradient(180deg, #CFFAFE 0%, var(--bg-page) 300px, var(--bg-page) 100%);
+    }
+    body.theme-songkran .card,
+    body.theme-songkran .top-header,
+    body.theme-songkran .festival-banner {
+      border-top: 3px solid #38BDF8;
+    }
+
+    /* ธีมวันสำคัญสีทอง / เฉลิมพระชนมพรรษา */
+    body.theme-royal-gold {
+      --bg-page: #FFFDF5;
+      --bg-soft: #FEF9C3;
+      --primary: #B45309;
+      --primary-hover: #92400E;
+      --primary-soft: #FEF3C7;
+      --accent: #D97706;
+      --accent-bright: #F59E0B;
+      --accent-soft: #FDE68A;
+      --border: #FDE68A;
+      --border-strong: #FCD34D;
+      background: linear-gradient(180deg, #FEF08A 0%, var(--bg-page) 300px, var(--bg-page) 100%);
+    }
+    body.theme-royal-gold .card,
+    body.theme-royal-gold .top-header,
+    body.theme-royal-gold .festival-banner {
+      border-color: #FCD34D;
+    }
+
+    /* ธีมวาเลนไทน์ / ความอบอุ่น */
+    body.theme-valentine {
+      --bg-page: #FFF5F7;
+      --bg-soft: #FFE4E6;
+      --primary: #E11D48;
+      --primary-hover: #BE123C;
+      --primary-soft: #FFE4E6;
+      --accent: #DB2777;
+      --accent-bright: #EC4899;
+      --accent-soft: #FCE7F3;
+      --border: #FECDD3;
+      --border-strong: #FDA4AF;
+      background: linear-gradient(180deg, #FFE4E6 0%, var(--bg-page) 300px, var(--bg-page) 100%);
+    }
+    body.theme-valentine .card,
+    body.theme-valentine .top-header,
+    body.theme-valentine .festival-banner {
+      border-color: #FDA4AF;
+    }
 
     .school-crest-wrap {
       display: inline-flex;
@@ -90,13 +187,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .brand-box { display: flex; align-items: center; gap: 14px; }
     .brand-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); line-height: 1.25; }
     .brand-subtitle { font-size: 0.84rem; color: var(--primary); font-weight: 500; }
     .user-pill-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .term-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid #BAE6FD;
+    }
 
     .sync-badge {
       display: inline-flex;
@@ -142,6 +252,68 @@
     .avatar-circle.md { width: 52px; height: 52px; font-size: 1.15rem; }
     .avatar-circle.lg { width: 84px; height: 84px; font-size: 1.65rem; }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .rank-emblem-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-emblem-wrap.sm svg { width: 30px; height: 30px; }
+    .rank-emblem-wrap.md svg { width: 52px; height: 52px; }
+    .rank-emblem-wrap.lg svg { width: 86px; height: 86px; }
+
+    .rank-pill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px 3px 6px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      white-space: nowrap;
+    }
+
+    .rank-hero-card {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-soft) 60%, var(--bg-soft-amber) 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rank-hero-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
+    .rank-hero-right { flex: 1; min-width: 260px; max-width: 440px; }
+    .rank-progress-track {
+      width: 100%;
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: 8px 0 6px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .rank-progress-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.35s ease; }
+
+    .rank-showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .rank-showcase-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .rank-showcase-item.current-rank-box {
+      background: var(--bg-soft-amber);
+      border: 2px solid var(--accent-bright);
+      box-shadow: var(--shadow-sm);
+    }
 
     .role-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); white-space: nowrap; }
     .role-tag.admin { background: #DBEAFE; color: #0369A1; }
@@ -238,10 +410,7 @@
       padding: 1px 7px;
       border-radius: var(--radius-full);
     }
-    .nav-tab.active .tab-counter {
-      background: rgba(255, 255, 255, 0.25);
-      color: #FFFFFF;
-    }
+    .nav-tab.active .tab-counter { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
 
     .login-wrapper {
       max-width: 440px;
@@ -252,6 +421,8 @@
       padding: 28px 24px;
       box-shadow: var(--shadow-lg);
       text-align: center;
+      position: relative;
+      z-index: 2;
     }
     .login-school-name { font-size: 1.25rem; font-weight: 700; margin-top: 12px; color: var(--text-main); }
     .login-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; }
@@ -335,34 +506,14 @@
       gap: 4px;
       transition: all 0.18s ease;
     }
-    .checkin-btn.in { background: linear-gradient(135deg, #0284C7, #0EA5E9); color: #FFFFFF; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.24); }
+    .checkin-btn.in { background: linear-gradient(135deg, var(--primary), var(--accent-bright)); color: #FFFFFF; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.2); }
     .checkin-btn.out { background: var(--bg-soft); color: var(--text-main); border: 1.5px solid var(--border-strong); }
     .checkin-btn:hover:not(:disabled) { transform: translateY(-2px); }
     .checkin-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    .leave-box {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      background: #F8FAFC;
-      border: 1px solid var(--border-strong);
-    }
-
-    .holiday-box {
-      background: #F0F9FF;
-      border: 1px solid #BAE6FD;
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .holiday-chip-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
+    .leave-box { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: #F8FAFC; border: 1px solid var(--border-strong); }
+    .holiday-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
+    .holiday-chip-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .holiday-item {
       display: flex;
       align-items: center;
@@ -392,35 +543,12 @@
     .pts-pill.zero { background: #E2E8F0; color: #475569; }
     .pts-pill.neg { background: var(--bg-soft-rose); color: var(--danger); }
 
-    .tier-editor-card {
-      background: #F8FBFF;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .tier-editor-top {
-      display: grid;
-      grid-template-columns: 112px 112px 92px 1fr auto;
-      gap: 8px;
-      align-items: end;
-      margin-bottom: 8px;
-    }
+    .tier-editor-card { background: #F8FBFF; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; }
+    .tier-editor-top { display: grid; grid-template-columns: 112px 112px 92px 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .rank-editor-grid { display: grid; grid-template-columns: 44px 1fr 110px 125px 60px auto; gap: 8px; align-items: end; }
 
-    .polygon-canvas-box {
-      background: #F0F9FF;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .polygon-canvas-box canvas {
-      width: 100%;
-      height: 190px;
-      display: block;
-      border-radius: var(--radius-sm);
-      background: #FFFFFF;
-    }
+    .polygon-canvas-box { background: #F0F9FF; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px; margin-bottom: 12px; }
+    .polygon-canvas-box canvas { width: 100%; height: 190px; display: block; border-radius: var(--radius-sm); background: #FFFFFF; }
     .vertex-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .vertex-chip {
       display: inline-flex;
@@ -433,15 +561,7 @@
       font-size: 0.78rem;
       font-weight: 500;
     }
-    .vertex-chip button {
-      border: none;
-      background: transparent;
-      color: var(--danger);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.85rem;
-      line-height: 1;
-    }
+    .vertex-chip button { border: none; background: transparent; color: var(--danger); font-weight: 700; cursor: pointer; font-size: 0.85rem; line-height: 1; }
 
     .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; align-items: end; }
     .podium-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 14px; text-align: center; }
@@ -457,7 +577,7 @@
     tr:hover td { background: #F9FCFF; }
 
     .score-bar-track { width: 110px; height: 8px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
-    .score-bar-fill { height: 100%; background: linear-gradient(90deg, #0284C7, #F59E0B); border-radius: var(--radius-full); }
+    .score-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent-bright)); border-radius: var(--radius-full); }
 
     .site-footer {
       margin-top: 28px;
@@ -473,15 +593,10 @@
       gap: 12px;
       font-size: 0.86rem;
       color: var(--text-muted);
+      position: relative;
+      z-index: 2;
     }
-    .footer-contact-main {
-      color: var(--text-main);
-      font-weight: 600;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .footer-contact-main { color: var(--text-main); font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .footer-phone-link {
       display: inline-flex;
       align-items: center;
@@ -494,10 +609,7 @@
       border-radius: var(--radius-full);
       transition: background 0.15s ease;
     }
-    .footer-phone-link:hover {
-      background: #BAE6FD;
-      color: var(--primary-hover);
-    }
+    .footer-phone-link:hover { background: #BAE6FD; color: var(--primary-hover); }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-backdrop.show { display: flex; }
@@ -530,7 +642,7 @@
       margin-bottom: 14px;
     }
     .checkin-popup-msg {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 600;
       color: #78350F;
       background: #FFFBEB;
@@ -539,6 +651,18 @@
       padding: 16px;
       margin-bottom: 20px;
       line-height: 1.6;
+    }
+
+    .rankup-banner {
+      background: linear-gradient(135deg, #FEF3C7 0%, #E0F2FE 100%);
+      border: 1.5px solid #F59E0B;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
 
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -572,11 +696,13 @@
     }
     @media (max-width: 640px) {
       .podium-grid { grid-template-columns: 1fr; }
-      .checkin-actions, .form-grid-2, .form-grid-3, .tier-editor-top { grid-template-columns: 1fr; }
+      .checkin-actions, .form-grid-2, .form-grid-3, .tier-editor-top, .rank-editor-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <canvas id="festivalCanvas" style="position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:20;"></canvas>
+
   <div class="container">
     <header class="top-header">
       <div class="brand-box">
@@ -585,14 +711,20 @@
         </div>
         <div>
           <div id="headerSchoolName" class="brand-title">โรงเรียนท่านครญาณวโรภาสอุทิศ</div>
-          <div class="brand-subtitle">ระบบเช็กชื่อเข้า-ออกบุคลากร &amp; สะสมคะแนนความตรงต่อเวลา</div>
+          <div class="brand-subtitle">ระบบเช็กชื่อเข้า-ออกบุคลากร &amp; ระบบแรงก์ความตรงต่อเวลาประจำเทอม</div>
         </div>
       </div>
       <div class="user-pill-area">
+        <span id="headerTermBadge" class="term-header-pill">📅 เทอม 2/2569</span>
         <span id="cloudSyncBadge" class="sync-badge offline">☁️ รอเชื่อมต่อ Google Sheets</span>
         <div id="headerUserArea" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;"></div>
       </div>
     </header>
+
+    <div id="festivalBanner" class="festival-banner hidden">
+      <span id="festivalBannerIcon" style="font-size:1.15rem;">🎉</span>
+      <span id="festivalBannerText">บรรยากาศเทศกาลพิเศษของโรงเรียน</span>
+    </div>
 
     <section id="loginView" class="login-wrapper">
       <div class="school-crest-wrap lg">
@@ -617,19 +749,42 @@
     <main id="appView" class="hidden">
       <nav class="nav-tabs">
         <button type="button" class="nav-tab active" data-tab="checkin" onclick="switchTab('checkin')">📍 เช็กชื่อเข้า-ออก</button>
-        <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับคะแนนสะสม</button>
-        <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ของฉัน</button>
+        <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับแรงก์ &amp; คะแนนเทอม</button>
+        <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ &amp; ตราแรงก์ของฉัน</button>
         <button type="button" class="nav-tab hidden" id="navLeaveApproval" data-tab="leave-approval" onclick="switchTab('leave-approval')">
           📝 คำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
         </button>
         <button type="button" class="nav-tab hidden" id="navAdminStaff" data-tab="admin-staff" onclick="switchTab('admin-staff')">👥 จัดการบุคลากร (Admin)</button>
-        <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ &amp; พื้นที่</button>
+        <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ เทอม &amp; แรงก์</button>
       </nav>
 
       <section id="tab-checkin">
+        <div class="rank-hero-card">
+          <div class="rank-hero-left">
+            <div id="myHeroRankEmblem" class="rank-emblem-wrap lg"></div>
+            <div>
+              <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">
+                แรงก์ปัจจุบัน (<span id="heroTermLabel">เทอม 2/2569</span>)
+              </div>
+              <div id="myHeroRankName" style="font-size:1.38rem; font-weight:700; color:var(--text-main); line-height:1.25;">Bronze • ผู้เริ่มต้น</div>
+              <div id="myHeroRankSub" style="font-size:0.84rem; color:var(--primary); font-weight:500; margin-top:2px;">สะสมแล้ว 0 คะแนนในเทอมนี้</div>
+            </div>
+          </div>
+          <div class="rank-hero-right">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:600;">
+              <span id="nextRankTargetLabel">เป้าหมายแรงก์ถัดไป: -</span>
+              <span id="nextRankPctText" style="color:var(--primary);">0%</span>
+            </div>
+            <div class="rank-progress-track">
+              <div id="nextRankProgressFill" class="rank-progress-fill" style="width:0%; background:var(--primary);"></div>
+            </div>
+            <div id="nextRankRemainingHint" style="font-size:0.78rem; color:var(--text-muted);">สะสมคะแนนจากการเช็กเข้าตามเกณฑ์ 5 / 3 / 1 / 0 เพื่อเลื่อนแรงก์</div>
+          </div>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">คะแนนสะสมของฉัน</div>
+            <div class="stat-label">คะแนนสะสมเทอมนี้</div>
             <div id="myTotalPoints" class="stat-value">0</div>
             <div id="myRankText" class="stat-hint">อันดับที่ -</div>
           </div>
@@ -717,9 +872,14 @@
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">⏱️ เกณฑ์คะแนนความตรงต่อเวลา</h2>
+              <h2 class="card-title">⏱️ เกณฑ์คะแนนรายครั้ง (5 / 3 / 1 / 0)</h2>
             </div>
             <div id="tierListContainer" class="tier-list"></div>
+
+            <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+              <h3 class="card-title" style="font-size:0.96rem; margin-bottom:8px;">🎖️ ระดับแรงก์ใน 1 เทอมการศึกษา</h3>
+              <div id="rankLadderOverview" class="rank-showcase-grid"></div>
+            </div>
           </div>
         </div>
 
@@ -768,13 +928,17 @@
       <section id="tab-leaderboard" class="hidden">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🏆 กระดานคะแนนสะสมประจำภาคเรียน</h2>
+            <div>
+              <h2 class="card-title">🏆 กระดานแรงก์และคะแนนสะสมประจำภาคเรียน</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">แสดงอันดับและแรงก์ตามภาคเรียนที่เลือก</p>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="leaderboardTermSelect" class="form-control" style="width:auto;" onchange="renderLeaderboard()"></select>
               <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 อัปเดตอันดับล่าสุด</button>
               <select id="deptFilter" class="form-control" style="width:auto;" onchange="renderLeaderboard()">
                 <option value="ALL">ทุกกลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</option>
               </select>
-              <input type="text" id="searchStaffInput" class="form-control" style="width:200px;" placeholder="ค้นหาชื่อหรือรหัส..." oninput="renderLeaderboard()" />
+              <input type="text" id="searchStaffInput" class="form-control" style="width:190px;" placeholder="ค้นหาชื่อหรือรหัส..." oninput="renderLeaderboard()" />
             </div>
           </div>
           <div id="podiumContainer" class="podium-grid"></div>
@@ -784,10 +948,10 @@
                 <tr>
                   <th>อันดับ</th>
                   <th>บุคลากร</th>
+                  <th>แรงก์ประจำเทอม</th>
                   <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
-                  <th>มาเช้าสะสม (ครั้ง)</th>
                   <th>สัดส่วนคะแนน</th>
-                  <th>คะแนนรวม</th>
+                  <th>คะแนนเทอมนี้</th>
                 </tr>
               </thead>
               <tbody id="leaderboardBody"></tbody>
@@ -854,23 +1018,33 @@
                 </div>
               </div>
 
-              <div style="background:var(--bg-soft); padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:14px; font-size:0.84rem; color:var(--text-muted);">
-                คะแนนสะสมปัจจุบัน: <strong id="myProfilePointsSummary" style="color:var(--primary);">0</strong> คะแนน (จัดการโดยผู้ดูแลระบบและระบบเช็กชื่อ)
+              <div style="background:var(--bg-soft); padding:12px 14px; border-radius:var(--radius-sm); margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <div style="font-size:0.84rem; color:var(--text-muted);">
+                  คะแนนสะสมเทอมปัจจุบัน: <strong id="myProfilePointsSummary" style="color:var(--primary);">0</strong> คะแนน
+                </div>
+                <div id="myProfileRankBadgeBox"></div>
               </div>
 
               <button type="submit" id="btnSaveMyProfile" class="btn btn-primary">💾 บันทึกข้อมูลส่วนตัว</button>
             </form>
           </div>
 
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">🔐 เปลี่ยนรหัสผ่านส่วนตัว</h2></div>
-            <form onsubmit="handleChangePassword(event)">
-              <div class="form-group">
-                <label class="form-label">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-                <input type="password" id="newPasswordInput" class="form-control" minlength="4" required />
-              </div>
-              <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
-            </form>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header"><h2 class="card-title">🎖️ ประวัติแรงก์รายภาคเรียนของฉัน</h2></div>
+              <div id="myTermHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header"><h2 class="card-title">🔐 เปลี่ยนรหัสผ่านส่วนตัว</h2></div>
+              <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                  <label class="form-label">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                  <input type="password" id="newPasswordInput" class="form-control" minlength="4" required />
+                </div>
+                <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
+              </form>
+            </div>
           </div>
         </div>
       </section>
@@ -918,8 +1092,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสม</h2>
-              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อ คะแนน และรูปโปรไฟล์จะซิงก์ขึ้น Google Drive &amp; Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
+              <h2 class="card-title">👥 จัดการข้อมูลบุคลากรและคะแนนสะสมประจำเทอม</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">รายชื่อ คะแนน แรงก์ และรูปโปรไฟล์จะซิงก์ขึ้น Google Drive &amp; Google Sheets เพื่อให้บุคลากรทุกคนใช้งานได้จากเครื่องตัวเอง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadStaffTemplateCSV()">📄 โหลดไฟล์ต้นแบบ (.csv)</button>
@@ -937,8 +1111,8 @@
                   <th>บุคลากร</th>
                   <th>รหัส / บทบาท</th>
                   <th>ตำแหน่ง &amp; กลุ่มบริหาร/สาระ</th>
-                  <th>ติดต่อ</th>
-                  <th>คะแนนสะสม</th>
+                  <th>แรงก์ประจำเทอม</th>
+                  <th>คะแนนเทอมนี้</th>
                   <th>จัดการ</th>
                 </tr>
               </thead>
@@ -952,7 +1126,29 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🗺️ กำหนดพื้นที่รอบวงโรงเรียน &amp; Google Sheets</h2>
+              <h2 class="card-title">🗺️ ตั้งค่าเทอม ธีมเทศกาล เกณฑ์แรงก์ เวลา และพื้นที่</h2>
+            </div>
+
+            <div class="holiday-box" style="background:#EFF6FF; border-color:#93C5FD;">
+              <div class="card-header" style="margin-bottom:8px;">
+                <h3 class="card-title" style="font-size:0.98rem; color:#1D4ED8;">📅 จัดการภาคเรียน (Term) สำหรับระบบแรงก์</h3>
+              </div>
+              <p style="font-size:0.8rem; color:#1E40AF; margin-bottom:10px;">
+                คะแนนสะสมและแรงก์จะนับแยกตามแต่ละเทอมการศึกษา เมื่อกด <strong>เปิดเทอมใหม่</strong> ระบบจะเก็บประวัติเทอมเดิมไว้และเริ่มคะแนนเทอมใหม่ที่ 0 ให้ทุกคน
+              </p>
+              <div class="form-grid-2" style="margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">เลือกเทอมที่กำลังใช้งานปัจจุบัน</label>
+                  <select id="setActiveTermSelect" class="form-control" onchange="switchActiveTermByAdmin()"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">ชื่อเทอมใหม่ (เช่น 1/2570 หรือ 2/2570)</label>
+                  <input type="text" id="newTermNameInput" class="form-control" placeholder="เช่น 1/2570" />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="createAndStartNewTerm()">✨ สร้างและเริ่มเทอมใหม่ (เริ่ม 0 คะแนน)</button>
+              </div>
             </div>
 
             <div class="holiday-box">
@@ -980,94 +1176,150 @@
             </div>
 
             <form onsubmit="handleSaveSettings(event)">
-              <div class="form-group" style="background:var(--bg-soft); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
-                <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
-                <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">ชื่อสถานศึกษา</label>
-                <input type="text" id="setSchoolName" class="form-control" required />
-              </div>
-
-              <div class="avatar-upload-row">
-                <div class="school-crest-wrap sm">
-                  <img id="setLogoPreview" src="logo.png" alt="โลโก้โรงเรียน" class="school-crest-img" onerror="handleLogoError(this)" />
-                </div>
-                <div style="flex:1;">
-                  <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;">โลโก้โรงเรียน (ใช้ไฟล์ logo.png เป็นหลักทุกเครื่อง)</div>
-                  <input type="file" id="setLogoFile" accept="image/*" style="font-size:0.8rem;" onchange="handleSchoolLogoUpload(event)" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">รูปแบบการกำหนดขอบเขตพื้นที่โรงเรียน</label>
-                <select id="setGeofenceMode" class="form-control" onchange="toggleGeofenceInputs()">
-                  <option value="polygon">ตีเส้นรอบวงพื้นที่โรงเรียน (Polygon หลายจุดมุม)</option>
-                  <option value="circle">จุดกึ่งกลาง + รัศมีวงกลม (เมตร)</option>
-                </select>
-              </div>
-
-              <div id="polygonSettingsBox">
-                <div class="polygon-canvas-box">
-                  <canvas id="polygonPreviewCanvas" width="480" height="190"></canvas>
-                </div>
-
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
-                  จุดมุมเส้นรอบวงปัจจุบัน (มีอย่างน้อย 3 จุด เรียงตามแนวเส้นรอบพื้นที่):
-                </div>
-                <div id="polygonVerticesChips" class="vertex-chip-list"></div>
-
-                <div class="form-grid-2">
-                  <div class="form-group" style="margin-bottom:8px;">
-                    <label class="form-label">เพิ่มจุดมุมใหม่ (ละติจูด)</label>
-                    <input type="number" step="any" id="newVertexLat" class="form-control" placeholder="เช่น 8.431500" />
-                  </div>
-                  <div class="form-group" style="margin-bottom:8px;">
-                    <label class="form-label">เพิ่มจุดมุมใหม่ (ลองจิจูด)</label>
-                    <input type="number" step="any" id="newVertexLng" class="form-control" placeholder="เช่น 99.963800" />
+              <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px; margin-bottom:16px;">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <h3 class="card-title">🎖️ ตั้งค่าเกณฑ์คะแนนเลื่อนแรงก์ (ใน 1 เทอมการศึกษา)</h3>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="sortDraftRanksByPoints()">↕️ เรียงตามคะแนน</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addDraftRankRow()">+ เพิ่มระดับแรงก์</button>
                   </div>
                 </div>
-
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="addPolygonVertexFromInputs()">+ เพิ่มจุดมุม</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="addCurrentGpsAsVertex()">📍 นำพิกัด GPS จุดที่ยืนอยู่เป็นจุดมุม</button>
-                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="resetPolygonSample()">คืนค่าตัวอย่างพื้นที่</button>
-                </div>
-              </div>
-
-              <div id="circleSettingsBox" class="hidden">
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label class="form-label">ละติจูดจุดกึ่งกลาง (Latitude)</label>
-                    <input type="number" step="any" id="setLat" class="form-control" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">ลองจิจูดจุดกึ่งกลาง (Longitude)</label>
-                    <input type="number" step="any" id="setLng" class="form-control" />
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">รัศมีที่อนุญาต (เมตร)</label>
-                  <input type="number" min="10" max="5000" id="setRadius" class="form-control" />
-                </div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                  กำหนดชื่อแรงก์ เกณฑ์คะแนนขั้นต่ำใน 1 เทอม (เช่น 0, 80, 180, 280, 380, 450) รูปแบบตราแรงก์ และสีประจำแรงก์
+                </p>
+                <div id="rankEditorContainer"></div>
               </div>
 
               <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px; margin-bottom:16px;">
                 <div class="card-header" style="margin-bottom:10px;">
-                  <h3 class="card-title">⏰ ตั้งค่าเกณฑ์เวลาและคะแนนแบบอิสระ</h3>
+                  <h3 class="card-title">⏰ ตั้งค่าเกณฑ์เวลาและคะแนนเช็กอิน (5 / 3 / 1 / 0)</h3>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="sortDraftTiersByTime()">↕️ เรียงตามเวลา</button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="addDraftTierRow()">+ เพิ่มช่วงเวลา</button>
                   </div>
                 </div>
                 <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
-                  กำหนดเวลาเริ่ม–สิ้นสุด (HH:MM) คะแนนได้ทั้งบวก ศูนย์ หรือติดลบ และข้อความแจ้งเตือนพร้อมอีโมจิเมื่อเช็กเข้าในช่วงนั้น
+                  กำหนดเวลาเริ่ม–สิ้นสุด (HH:MM) คะแนนรายครั้ง (เช่น 5, 3, 1, 0) และข้อความแจ้งเตือนพร้อมอีโมจิเมื่อเช็กเข้าในช่วงนั้น
                 </p>
                 <div id="tierEditorContainer"></div>
               </div>
 
-              <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าระบบและพื้นที่</button>
+              <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px;">
+                <div class="holiday-box" style="background:#FDF4FF; border-color:#E9D5FF; margin-bottom:14px;">
+                  <div class="card-header" style="margin-bottom:8px;">
+                    <h3 class="card-title" style="font-size:0.98rem; color:#7E22CE;">🎭 ธีมเทศกาล &amp; วันสำคัญ (มีเอฟเฟกต์และป้ายต้อนรับ)</h3>
+                  </div>
+                  <div class="form-grid-2" style="margin-bottom:8px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">เลือกธีมเทศกาล</label>
+                      <select id="setFestivalTheme" class="form-control">
+                        <option value="default">📘 ธีมปกติโรงเรียน (ฟ้า-ทอง)</option>
+                        <option value="newyear">🎄 ธีมปีใหม่ / คริสต์มาส (เขียว-แดง-หิมะ/ดาว)</option>
+                        <option value="songkran">💦 ธีมสงกรานต์ (ฟ้า-ชมพู-ละอองน้ำ)</option>
+                        <option value="royal-gold">👑 ธีมสีเหลืองทอง / วันสำคัญ (ทอง-ประกายแสง)</option>
+                        <option value="valentine">💖 ธีมวาเลนไทน์ / ความอบอุ่น (ชมพู-หัวใจ)</option>
+                      </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">ความเข้มเอฟเฟกต์ลอยบนจอ</label>
+                      <select id="setThemeEffectLevel" class="form-control">
+                        <option value="normal">✨ ปกติ</option>
+                        <option value="light">🍃 เบา (ประหยัดแบตเตอรี่/เครื่องลื่น)</option>
+                        <option value="off">🚫 ปิดเอฟเฟกต์ลอย</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-grid-3" style="margin-bottom:8px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">วันเริ่มอัตโนมัติ (ถ้ามี)</label>
+                      <input type="date" id="setThemeStartDate" class="form-control" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">วันสิ้นสุดอัตโนมัติ (ถ้ามี)</label>
+                      <input type="date" id="setThemeEndDate" class="form-control" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">ข้อความป้ายเทศกาล</label>
+                      <input type="text" id="setFestivalBannerText" class="form-control" placeholder="เช่น สวัสดีปีใหม่ ขอให้มีความสุข..." />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="background:var(--bg-soft); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
+                  <label class="form-label">🔗 ลิงก์ Google Apps Script Web App (/exec)</label>
+                  <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">ชื่อสถานศึกษา</label>
+                  <input type="text" id="setSchoolName" class="form-control" required />
+                </div>
+
+                <div class="avatar-upload-row">
+                  <div class="school-crest-wrap sm">
+                    <img id="setLogoPreview" src="logo.png" alt="โลโก้โรงเรียน" class="school-crest-img" onerror="handleLogoError(this)" />
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;">โลโก้โรงเรียน (ใช้ไฟล์ logo.png เป็นหลักทุกเครื่อง)</div>
+                    <input type="file" id="setLogoFile" accept="image/*" style="font-size:0.8rem;" onchange="handleSchoolLogoUpload(event)" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">รูปแบบการกำหนดขอบเขตพื้นที่โรงเรียน</label>
+                  <select id="setGeofenceMode" class="form-control" onchange="toggleGeofenceInputs()">
+                    <option value="polygon">ตีเส้นรอบวงพื้นที่โรงเรียน (Polygon หลายจุดมุม)</option>
+                    <option value="circle">จุดกึ่งกลาง + รัศมีวงกลม (เมตร)</option>
+                  </select>
+                </div>
+
+                <div id="polygonSettingsBox">
+                  <div class="polygon-canvas-box">
+                    <canvas id="polygonPreviewCanvas" width="480" height="190"></canvas>
+                  </div>
+
+                  <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
+                    จุดมุมเส้นรอบวงปัจจุบัน (มีอย่างน้อย 3 จุด เรียงตามแนวเส้นรอบพื้นที่):
+                  </div>
+                  <div id="polygonVerticesChips" class="vertex-chip-list"></div>
+
+                  <div class="form-grid-2">
+                    <div class="form-group" style="margin-bottom:8px;">
+                      <label class="form-label">เพิ่มจุดมุมใหม่ (ละติจูด)</label>
+                      <input type="number" step="any" id="newVertexLat" class="form-control" placeholder="เช่น 8.431500" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                      <label class="form-label">เพิ่มจุดมุมใหม่ (ลองจิจูด)</label>
+                      <input type="number" step="any" id="newVertexLng" class="form-control" placeholder="เช่น 99.963800" />
+                    </div>
+                  </div>
+
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addPolygonVertexFromInputs()">+ เพิ่มจุดมุม</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addCurrentGpsAsVertex()">📍 นำพิกัด GPS จุดที่ยืนอยู่เป็นจุดมุม</button>
+                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="resetPolygonSample()">คืนค่าตัวอย่างพื้นที่</button>
+                  </div>
+                </div>
+
+                <div id="circleSettingsBox" class="hidden">
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label class="form-label">ละติจูดจุดกึ่งกลาง (Latitude)</label>
+                      <input type="number" step="any" id="setLat" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">ลองจิจูดจุดกึ่งกลาง (Longitude)</label>
+                      <input type="number" step="any" id="setLng" class="form-control" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">รัศมีที่อนุญาต (เมตร)</label>
+                    <input type="number" min="10" max="5000" id="setRadius" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าระบบ ธีม แรงก์ และพื้นที่</button>
             </form>
           </div>
 
@@ -1076,7 +1328,7 @@
               <h2 class="card-title">💾 สำรองและกู้คืนข้อมูลทั้งหมด</h2>
             </div>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
-              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ วันหยุดราชการ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา คำขอลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
+              บันทึกไฟล์สำรอง (.json) เก็บข้อมูลบุคลากร รูปภาพ เทอมการศึกษา ธีมเทศกาล เกณฑ์แรงก์ วันหยุดราชการ ขอบเขตเส้นรอบวงพื้นที่โรงเรียน เกณฑ์เวลา คำขอลา ประวัติการลงเวลา และคะแนนสะสมได้ครบถ้วน
             </p>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <button type="button" class="btn btn-outline" onclick="backupAllDataJSON()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
@@ -1100,23 +1352,26 @@
         <a href="tel:0627611350" class="footer-phone-link" title="โทรหาแอดมิน">📞 เบอร์โทร 0627611350</a>
       </div>
       <div style="font-size:0.78rem; color:var(--text-muted);">
-        ระบบเช็กชื่อเข้า-ออกบุคลากร &amp; สะสมคะแนนความตรงต่อเวลา
+        ระบบเช็กชื่อเข้า-ออกบุคลากร &amp; ระบบแรงก์ความตรงต่อเวลาประจำเทอม
       </div>
     </footer>
   </div>
 
-  <!-- ป๊อปอัปแจ้งผลเช็กอินตรงกลางหน้าจอ -->
   <div id="checkinResultModal" class="modal-backdrop">
     <div class="modal-box checkin-popup-box">
       <div id="checkinPopupIcon" class="checkin-popup-icon">🌟</div>
       <div id="checkinPopupTier" class="checkin-popup-tier">ช่วงเวลา</div>
       <div id="checkinPopupPts" class="checkin-popup-pts">+0 คะแนน</div>
+      <div id="checkinRankUpBox" class="rankup-banner hidden">
+        <div style="font-size:0.84rem; font-weight:700; color:#92400E;">🎊 ยินดีด้วย! คุณเลื่อนแรงก์ใหม่ประจำเทอมแล้ว!</div>
+        <div id="checkinRankUpEmblem" class="rank-emblem-wrap md"></div>
+        <div id="checkinRankUpTitle" style="font-size:1.05rem; font-weight:700; color:#0369A1;">Gold • ตรงเวลาดีเยี่ยม</div>
+      </div>
       <div id="checkinPopupMsg" class="checkin-popup-msg">ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ</div>
       <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" onclick="closeCheckinResultModal()">ตกลง / ปิด</button>
     </div>
   </div>
 
-  <!-- Modal เพิ่ม / แก้ไขบุคลากร -->
   <div id="staffModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -1203,7 +1458,7 @@
 
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">คะแนนสะสมปัจจุบัน</label>
+            <label class="form-label">คะแนนสะสมเทอมปัจจุบัน</label>
             <input type="number" id="staffPoints" class="form-control" value="0" required />
           </div>
           <div class="form-group">
@@ -1220,11 +1475,10 @@
     </div>
   </div>
 
-  <!-- Modal แก้ไข / ลบคะแนน (Admin) -->
   <div id="scoreModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 class="modal-title">✏️ แก้ไข / ลบคะแนนสะสม</h3>
+        <h3 class="modal-title">✏️ แก้ไข / ลบคะแนนสะสมเทอมปัจจุบัน</h3>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeScoreModal()">✕</button>
       </div>
 
@@ -1236,24 +1490,26 @@
           <div>
             <div id="scoreTargetName" style="font-weight:700; font-size:1rem;">-</div>
             <div style="font-size:0.84rem; color:var(--text-muted);">
-              คะแนนปัจจุบัน: <strong id="scoreCurrentDisplay" style="color:var(--primary);">0</strong> คะแนน
+              คะแนนเทอมปัจจุบัน: <strong id="scoreCurrentDisplay" style="color:var(--primary);">0</strong> คะแนน
             </div>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">ปรับคะแนนด่วน</label>
+          <label class="form-label">ปรับคะแนนตามเกณฑ์ด่วน (5 / 3 / 1)</label>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(-5)">-5</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(-3)">-3</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(-1)">-1</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(1)">+1</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(3)">+3</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="adjustScoreInput(5)">+5</button>
             <button type="button" class="btn btn-danger-soft btn-sm" onclick="setScoreInputZero()">🗑️ ลบคะแนนเป็น 0</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">กำหนดคะแนนสะสมใหม่ (ตัวเลข)</label>
+          <label class="form-label">กำหนดคะแนนสะสมเทอมนี้ใหม่ (ตัวเลข)</label>
           <input type="number" id="scoreNewValueInput" class="form-control" required />
         </div>
 
@@ -1281,7 +1537,15 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwknCA3qFM_E5ceJsS5q2s8qLYzTcJxN8YOrD_uB6jLfVQoKEDQq3lpuzOXjKYNEUeoDg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V12';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V14';
+
+    const FESTIVAL_PRESETS = {
+      default: { cls: '', icon: '🏫', text: '', mode: 'none' },
+      newyear: { cls: 'theme-newyear', icon: '🎄', text: 'สุขสันต์เทศกาลปีใหม่ ขอให้บุคลากรทุกท่านสุขภาพแข็งแรง สมหวังตลอดปี', mode: 'snow' },
+      songkran: { cls: 'theme-songkran', icon: '💦', text: 'สุขสันต์วันสงกรานต์ สืบสานประเพณีไทย ชุ่มฉ่ำเย็นใจตลอดเทศกาล', mode: 'droplet' },
+      'royal-gold': { cls: 'theme-royal-gold', icon: '✨', text: 'น้อมรำลึกและเฉลิมฉลองเนื่องในวาระวันสำคัญอันทรงคุณค่า', mode: 'sparkle' },
+      valentine: { cls: 'theme-valentine', icon: '💖', text: 'ส่งต่อความรัก ความห่วงใย และบรรยากาศดีๆ ในรั้วโรงเรียน', mode: 'heart' }
+    };
 
     const ROLE_LABELS = {
       admin: 'ผู้ดูแลระบบ (Admin)',
@@ -1310,19 +1574,137 @@
     };
 
     const HEAD_ROLES = [
-      'head_hr',
-      'head_student',
-      'head_general',
-      'head_finance',
-      'head_sci',
-      'head_math',
-      'head_thai',
-      'head_foreign',
-      'head_art',
-      'head_social',
-      'head_career',
-      'head_pe'
+      'head_hr', 'head_student', 'head_general', 'head_finance',
+      'head_sci', 'head_math', 'head_thai', 'head_foreign',
+      'head_art', 'head_social', 'head_career', 'head_pe'
     ];
+
+    const RANK_ICON_LABELS = {
+      bronze: 'โล่ทองแดง (Bronze)',
+      silver: 'โล่เงินประกาย (Silver)',
+      gold: 'โล่ทองคำ (Gold)',
+      platinum: 'โล่แพลทินัมปีกเพชร (Platinum)',
+      diamond: 'อัญมณีเพชรน้ำหนึ่ง (Diamond)',
+      legend: 'มงกุฎเกียรติยศสูงสุด (Legend)'
+    };
+
+    const DEFAULT_RANKS = [
+      { id: 'rk-1', name: 'Bronze • ผู้เริ่มต้น', minPoints: 0, iconType: 'bronze', color: '#B45309' },
+      { id: 'rk-2', name: 'Silver • มุ่งมั่นสม่ำเสมอ', minPoints: 80, iconType: 'silver', color: '#475569' },
+      { id: 'rk-3', name: 'Gold • ตรงเวลาดีเยี่ยม', minPoints: 180, iconType: 'gold', color: '#D97706' },
+      { id: 'rk-4', name: 'Platinum • วินัยเป็นเลิศ', minPoints: 280, iconType: 'platinum', color: '#0284C7' },
+      { id: 'rk-5', name: 'Diamond • ต้นแบบแห่งความตรงเวลา', minPoints: 380, iconType: 'diamond', color: '#7C3AED' },
+      { id: 'rk-6', name: 'Legend • เกียรติยศสูงสุดประจำเทอม', minPoints: 450, iconType: 'legend', color: '#E11D48' }
+    ];
+
+    function renderRankEmblemSVG(iconType = 'bronze', color = '#D97706') {
+      const uid = 'rk_' + Math.random().toString(36).slice(2, 8);
+      if (iconType === 'silver') {
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F8FAFC"/>
+                <stop offset="50%" stop-color="#CBD5E1"/>
+                <stop offset="100%" stop-color="#64748B"/>
+              </linearGradient>
+            </defs>
+            <path d="M50 8 L86 24 V52 C86 73 70 87 50 94 C30 87 14 73 14 52 V24 Z" fill="url(#${uid})" stroke="#475569" stroke-width="3.5"/>
+            <path d="M50 16 L78 29 V51 C78 67 65 79 50 85 C35 79 22 67 22 51 V29 Z" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+            <polygon points="50,30 56,43 70,45 60,54 62,68 50,61 38,68 40,54 30,45 44,43" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      if (iconType === 'gold') {
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 42 L24 34 L22 54 Z" fill="#FBBF24"/>
+            <path d="M90 42 L76 34 L78 54 Z" fill="#FBBF24"/>
+            <path d="M50 8 L86 24 V52 C86 73 70 87 50 94 C30 87 14 73 14 52 V24 Z" fill="url(#${uid})" stroke="#92400E" stroke-width="3.5"/>
+            <circle cx="50" cy="50" r="19" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+            <polygon points="50,35 54,45 65,46 57,53 59,64 50,58 41,64 43,53 35,46 46,45" fill="#F59E0B"/>
+          </svg>
+        `;
+      }
+      if (iconType === 'platinum') {
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="50%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </linearGradient>
+            </defs>
+            <path d="M6 36 L22 28 L20 58 L8 50 Z" fill="#7DD3FC"/>
+            <path d="M94 36 L78 28 L80 58 L92 50 Z" fill="#7DD3FC"/>
+            <polygon points="50,6 85,26 85,68 50,94 15,68 15,26" fill="url(#${uid})" stroke="#075985" stroke-width="3.5"/>
+            <polygon points="50,24 67,48 50,74 33,48" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+            <circle cx="50" cy="48" r="7" fill="#38BDF8"/>
+          </svg>
+        `;
+      }
+      if (iconType === 'diamond') {
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F3E8FF"/>
+                <stop offset="50%" stop-color="#A855F7"/>
+                <stop offset="100%" stop-color="#581C87"/>
+              </linearGradient>
+            </defs>
+            <path d="M8 32 L24 22 L22 62 L10 52 Z" fill="#C084FC"/>
+            <path d="M92 32 L76 22 L78 62 L90 52 Z" fill="#C084FC"/>
+            <polygon points="50,6 86,28 82,70 50,94 18,70 14,28" fill="url(#${uid})" stroke="#4C1D95" stroke-width="3.5"/>
+            <polygon points="34,34 66,34 76,48 50,76 24,48" fill="#FAF5FF" stroke="#7E22CE" stroke-width="2.5"/>
+            <polyline points="24,48 76,48" stroke="#A855F7" stroke-width="2"/>
+            <polyline points="34,34 50,48 66,34" fill="none" stroke="#A855F7" stroke-width="2"/>
+            <line x1="50" y1="48" x2="50" y2="76" stroke="#A855F7" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      if (iconType === 'legend') {
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE4E6"/>
+                <stop offset="45%" stop-color="#F43F5E"/>
+                <stop offset="100%" stop-color="#9F1239"/>
+              </linearGradient>
+            </defs>
+            <path d="M4 28 L22 20 L20 66 L6 54 Z" fill="#FBBF24"/>
+            <path d="M96 28 L78 20 L80 66 L94 54 Z" fill="#FBBF24"/>
+            <polygon points="50,8 87,28 83,70 50,95 17,70 13,28" fill="url(#${uid})" stroke="#F59E0B" stroke-width="3.5"/>
+            <path d="M28 58 L32 36 L43 46 L50 30 L57 46 L68 36 L72 58 Z" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+            <rect x="28" y="60" width="44" height="7" rx="3" fill="#F59E0B"/>
+            <circle cx="50" cy="24" r="4" fill="#FEF08A"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="50%" stop-color="#D97706"/>
+              <stop offset="100%" stop-color="#78350F"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 10 L84 25 V52 C84 72 69 86 50 92 C31 86 16 72 16 52 V25 Z" fill="url(#${uid})" stroke="#78350F" stroke-width="3.5"/>
+          <circle cx="50" cy="50" r="17" fill="#FFFBEB" stroke="#92400E" stroke-width="2"/>
+          <path d="M43 52 L48 57 L59 44" fill="none" stroke="${escapeHtml(color)}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
 
     const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1344,27 +1726,27 @@
         label: 'เช้าตรู่พิเศษ (05:30 - 06:45 น.)',
         startMin: 330,
         endMin: 405,
-        points: 10,
-        cuteMessage: '🌟 ยินดีต้อนรับยามเช้าครับ! เข้าช่วงเช้าตรู่พิเศษ รับไปเลย +10 คะแนน ✨💖'
+        points: 5,
+        cuteMessage: '🌟 ยินดีต้อนรับยามเช้าครับ! เข้าช่วงเช้าตรู่พิเศษ รับคะแนนเต็ม +5 คะแนน ✨💖'
       },
       {
         label: 'ตรงเวลาดีเยี่ยม (06:46 - 07:15 น.)',
         startMin: 406,
         endMin: 435,
-        points: 5,
-        cuteMessage: '☀️ สดใสรับเช้าวันใหม่ครับ! เข้าช่วงตรงเวลาดีเยี่ยม รับเพิ่ม +5 คะแนน 🌷🎉'
+        points: 3,
+        cuteMessage: '☀️ สดใสรับเช้าวันใหม่ครับ! เข้าช่วงตรงเวลาดีเยี่ยม รับเพิ่ม +3 คะแนน 🌷🎉'
       },
       {
         label: 'มาทันเวลา (07:16 - 07:30 น.)',
         startMin: 436,
         endMin: 450,
-        points: 2,
-        cuteMessage: '🌼 เยี่ยมมากครับ! เข้าช่วงมาทันเวลา รับอีก +2 คะแนน 🍀😊'
+        points: 1,
+        cuteMessage: '🌼 เยี่ยมมากครับ! เข้าช่วงมาทันเวลา รับอีก +1 คะแนน 🍀😊'
       },
       {
         label: 'หลัง 07:30 น. / สาย',
         startMin: 451,
-        endMin: 1440,
+        endMin: 1439,
         points: 0,
         cuteMessage: '🌈 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! เข้าช่วงหลัง 07:30 น. รับ +0 คะแนน วันนี้สู้ๆ นะครับ 💕'
       }
@@ -1375,6 +1757,14 @@
         webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
         schoolName: 'โรงเรียนท่านครญาณวโรภาสอุทิศ',
         logoDataUrl: 'logo.png',
+        activeTerm: '2/2569',
+        terms: ['2/2569'],
+        ranks: structuredClone(DEFAULT_RANKS),
+        festivalTheme: 'default',
+        themeEffectLevel: 'normal',
+        themeStartDate: '',
+        themeEndDate: '',
+        festivalBannerText: '',
         geofenceMode: 'polygon',
         polygon: structuredClone(DEFAULT_POLYGON),
         schoolLat: 8.43045,
@@ -1395,6 +1785,7 @@
           phone: '',
           role: 'admin',
           points: 0,
+          termPoints: { '2/2569': 0 },
           earlyCount: 0,
           color: '#0284C7',
           photoUrl: ''
@@ -1428,6 +1819,97 @@
       const label = (t?.label && String(t.label).trim()) || `ช่วงเวลาที่ ${idx + 1} (${minutesToHHMM(startMin)} - ${minutesToHHMM(endMin)} น.)`;
       const cuteMessage = (t?.cuteMessage && String(t.cuteMessage).trim()) || '';
       return { label, startMin, endMin, points, cuteMessage };
+    }
+
+    function normalizeRank(r, idx = 0) {
+      const minPoints = Number.isFinite(Number(r?.minPoints)) ? Number(r.minPoints) : idx * 100;
+      const name = (r?.name && String(r.name).trim()) || `แรงก์ระดับที่ ${idx + 1}`;
+      const iconType = Object.prototype.hasOwnProperty.call(RANK_ICON_LABELS, r?.iconType) ? r.iconType : 'bronze';
+      const color = (r?.color && String(r.color).trim()) || '#0284C7';
+      const id = (r?.id && String(r.id).trim()) || `rk-${idx + 1}-${Date.now()}`;
+      return { id, name, minPoints, iconType, color };
+    }
+
+    function getSortedRanks() {
+      const raw = Array.isArray(state.settings?.ranks) && state.settings.ranks.length > 0
+        ? state.settings.ranks
+        : DEFAULT_RANKS;
+      return raw
+        .map((r, i) => normalizeRank(r, i))
+        .sort((a, b) => a.minPoints - b.minPoints);
+    }
+
+    function getActiveTerm() {
+      return (state.settings?.activeTerm && String(state.settings.activeTerm).trim()) || '2/2569';
+    }
+
+    function getAllTermsList() {
+      const active = getActiveTerm();
+      const base = Array.isArray(state.settings?.terms) ? state.settings.terms : [active];
+      const set = new Set([active, ...base.filter(Boolean)]);
+      (state.staff || []).forEach((s) => {
+        if (s.termPoints && typeof s.termPoints === 'object') {
+          Object.keys(s.termPoints).forEach((k) => { if (k) set.add(k); });
+        }
+      });
+      return [...set];
+    }
+
+    function getStaffTermPoints(person, termName = null) {
+      const targetTerm = termName || getActiveTerm();
+      const activeTerm = getActiveTerm();
+      if (person.termPoints && typeof person.termPoints === 'object' && person.termPoints[targetTerm] !== undefined) {
+        return Number(person.termPoints[targetTerm]) || 0;
+      }
+      if (targetTerm === activeTerm) {
+        return Number(person.points) || 0;
+      }
+      return 0;
+    }
+
+    function setStaffTermPoints(person, newPoints, termName = null) {
+      const targetTerm = termName || getActiveTerm();
+      const val = Number(newPoints) || 0;
+      if (!person.termPoints || typeof person.termPoints !== 'object') {
+        person.termPoints = {};
+      }
+      person.termPoints[targetTerm] = val;
+      if (targetTerm === getActiveTerm()) {
+        person.points = val;
+      }
+    }
+
+    function getRankInfoForPoints(pts) {
+      const score = Number(pts) || 0;
+      const ranks = getSortedRanks();
+      let current = ranks[0];
+      let currentIndex = 0;
+      for (let i = 0; i < ranks.length; i++) {
+        if (score >= ranks[i].minPoints) {
+          current = ranks[i];
+          currentIndex = i;
+        }
+      }
+      const nextRank = currentIndex + 1 < ranks.length ? ranks[currentIndex + 1] : null;
+      let progressPct = 100;
+      let remaining = 0;
+      if (nextRank) {
+        const span = Math.max(1, nextRank.minPoints - current.minPoints);
+        const gained = Math.max(0, score - current.minPoints);
+        progressPct = Math.max(0, Math.min(100, Math.round((gained / span) * 100)));
+        remaining = Math.max(0, nextRank.minPoints - score);
+      }
+      return { current, nextRank, progressPct, remaining, currentIndex };
+    }
+
+    function renderRankBadgeInline(points) {
+      const { current } = getRankInfoForPoints(points);
+      return `
+        <span class="rank-pill-inline" style="background:${escapeHtml(current.color)}18; color:${escapeHtml(current.color)}; border-color:${escapeHtml(current.color)}44;">
+          <span class="rank-emblem-wrap sm">${renderRankEmblemSVG(current.iconType, current.color)}</span>
+          <span>${escapeHtml(current.name)}</span>
+        </span>
+      `;
     }
 
     function normalizeHolidays(list) {
@@ -1468,13 +1950,23 @@
 
     function ensureUniqueStaffIds() {
       const seen = new Set();
+      const activeTerm = getActiveTerm();
       state.staff = (state.staff || []).map((person, index) => {
         let id = person.id ? String(person.id).trim() : `u-${Date.now()}-${index}`;
         if (!id || seen.has(id)) {
           id = `${id || 'u'}-${index + 1}`;
         }
         seen.add(id);
-        return { ...person, id };
+        const tp = (person.termPoints && typeof person.termPoints === 'object') ? { ...person.termPoints } : {};
+        if (tp[activeTerm] === undefined) {
+          tp[activeTerm] = Number(person.points) || 0;
+        }
+        return {
+          ...person,
+          id,
+          points: Number(tp[activeTerm]) || 0,
+          termPoints: tp
+        };
       });
     }
 
@@ -1521,6 +2013,7 @@
     let tempMyProfilePhotoUrl = '';
     let draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
     let draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
+    let draftRanks = getSortedRanks();
 
     function loadState() {
       try {
@@ -1530,6 +2023,14 @@
         const rawTiers = Array.isArray(parsed.settings?.tiers) && parsed.settings.tiers.length > 0
           ? parsed.settings.tiers
           : DEFAULT_TIERS;
+        const rawRanks = Array.isArray(parsed.settings?.ranks) && parsed.settings.ranks.length > 0
+          ? parsed.settings.ranks
+          : DEFAULT_RANKS;
+        const activeTerm = (parsed.settings?.activeTerm && String(parsed.settings.activeTerm).trim()) || '2/2569';
+        const terms = Array.isArray(parsed.settings?.terms) && parsed.settings.terms.length > 0
+          ? [...new Set([activeTerm, ...parsed.settings.terms])]
+          : [activeTerm];
+
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
@@ -1541,6 +2042,14 @@
             ...(parsed.settings || {}),
             webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
             logoDataUrl: 'logo.png',
+            activeTerm,
+            terms,
+            festivalTheme: parsed.settings?.festivalTheme || 'default',
+            themeEffectLevel: parsed.settings?.themeEffectLevel || 'normal',
+            themeStartDate: parsed.settings?.themeStartDate || '',
+            themeEndDate: parsed.settings?.themeEndDate || '',
+            festivalBannerText: parsed.settings?.festivalBannerText || '',
+            ranks: rawRanks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints),
             holidays: normalizeHolidays(parsed.settings?.holidays),
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
@@ -1571,28 +2080,16 @@
     function applyCloudPayload(cloudData) {
       if (!cloudData || typeof cloudData !== 'object') return;
       const localPhotos = {};
+      const localTermPoints = {};
       state.staff.forEach((s) => {
         if (s.photoUrl && String(s.photoUrl).startsWith('http')) {
           localPhotos[s.id] = s.photoUrl;
         }
+        if (s.termPoints && typeof s.termPoints === 'object') {
+          localTermPoints[s.id] = { ...s.termPoints };
+        }
       });
 
-      if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
-        state.staff = cloudData.staff.map((s) => ({
-          ...s,
-          photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || ''
-        }));
-        ensureUniqueStaffIds();
-      }
-      if (Array.isArray(cloudData.logs)) {
-        state.logs = cloudData.logs;
-      }
-      if (Array.isArray(cloudData.leaveRequests)) {
-        state.leaveRequests = cloudData.leaveRequests.map((r) => ({
-          ...r,
-          status: normalizeLeaveStatus(r.status)
-        }));
-      }
       if (cloudData.settings) {
         let parsedTiers = state.settings.tiers;
         if (Array.isArray(cloudData.settings.tiers) && cloudData.settings.tiers.length > 0) {
@@ -1604,11 +2101,34 @@
           } catch (e) {}
         }
 
+        let parsedRanks = state.settings.ranks;
+        if (Array.isArray(cloudData.settings.ranks) && cloudData.settings.ranks.length > 0) {
+          parsedRanks = cloudData.settings.ranks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints);
+        } else if (typeof cloudData.settings.ranks === 'string') {
+          try {
+            const arr = JSON.parse(cloudData.settings.ranks);
+            if (Array.isArray(arr) && arr.length > 0) parsedRanks = arr.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints);
+          } catch (e) {}
+        }
+
+        const cloudActiveTerm = (cloudData.settings.activeTerm && String(cloudData.settings.activeTerm).trim()) || state.settings.activeTerm;
+        const cloudTerms = Array.isArray(cloudData.settings.terms) && cloudData.settings.terms.length > 0
+          ? [...new Set([cloudActiveTerm, ...cloudData.settings.terms])]
+          : [...new Set([cloudActiveTerm, ...(state.settings.terms || [])])];
+
         state.settings = {
           ...state.settings,
           ...cloudData.settings,
           webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
           logoDataUrl: 'logo.png',
+          activeTerm: cloudActiveTerm,
+          terms: cloudTerms,
+          festivalTheme: cloudData.settings.festivalTheme || state.settings.festivalTheme || 'default',
+          themeEffectLevel: cloudData.settings.themeEffectLevel || state.settings.themeEffectLevel || 'normal',
+          themeStartDate: cloudData.settings.themeStartDate ?? state.settings.themeStartDate ?? '',
+          themeEndDate: cloudData.settings.themeEndDate ?? state.settings.themeEndDate ?? '',
+          festivalBannerText: cloudData.settings.festivalBannerText ?? state.settings.festivalBannerText ?? '',
+          ranks: parsedRanks,
           holidays: normalizeHolidays(cloudData.settings.holidays),
           schoolLat: Number(cloudData.settings.schoolLat) || state.settings.schoolLat,
           schoolLng: Number(cloudData.settings.schoolLng) || state.settings.schoolLng,
@@ -1620,6 +2140,34 @@
         };
         draftPolygon = structuredClone(state.settings.polygon);
         draftTiers = structuredClone(state.settings.tiers);
+        draftRanks = getSortedRanks();
+      }
+
+      if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
+        const activeTerm = getActiveTerm();
+        state.staff = cloudData.staff.map((s) => {
+          const mergedTp = {
+            ...(localTermPoints[s.id] || {}),
+            ...(s.termPoints && typeof s.termPoints === 'object' ? s.termPoints : {})
+          };
+          mergedTp[activeTerm] = Number(s.points) || 0;
+          return {
+            ...s,
+            points: Number(s.points) || 0,
+            termPoints: mergedTp,
+            photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || ''
+          };
+        });
+        ensureUniqueStaffIds();
+      }
+      if (Array.isArray(cloudData.logs)) {
+        state.logs = cloudData.logs;
+      }
+      if (Array.isArray(cloudData.leaveRequests)) {
+        state.leaveRequests = cloudData.leaveRequests.map((r) => ({
+          ...r,
+          status: normalizeLeaveStatus(r.status)
+        }));
       }
     }
 
@@ -1683,17 +2231,34 @@
       window._toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
     }
 
-    function openCheckinResultModal(tier, pts, cuteMsg) {
+    function openCheckinResultModal(tier, pts, cuteMsg, promotedRank = null) {
       const modal = document.getElementById('checkinResultModal');
       const iconEl = document.getElementById('checkinPopupIcon');
       const tierEl = document.getElementById('checkinPopupTier');
       const ptsEl = document.getElementById('checkinPopupPts');
       const msgEl = document.getElementById('checkinPopupMsg');
+      const rankUpBox = document.getElementById('checkinRankUpBox');
+      const rankUpEmblem = document.getElementById('checkinRankUpEmblem');
+      const rankUpTitle = document.getElementById('checkinRankUpTitle');
 
-      if (iconEl) iconEl.textContent = pts > 0 ? '🎉' : pts < 0 ? '🧸' : '🌸';
-      if (tierEl) tierEl.textContent = tier.label || 'บันทึกเวลาเข้าโรงเรียน';
+      if (iconEl) iconEl.textContent = promotedRank ? '🏆' : pts > 0 ? '🎉' : pts < 0 ? '🧸' : '🌸';
+      if (tierEl) tierEl.textContent = `${tier.label || 'บันทึกเวลาเข้าโรงเรียน'} (${getActiveTerm()})`;
       if (ptsEl) ptsEl.textContent = `${formatPointsText(pts)} คะแนน`;
       if (msgEl) msgEl.textContent = cuteMsg;
+
+      if (rankUpBox) {
+        if (promotedRank) {
+          rankUpBox.classList.remove('hidden');
+          if (rankUpEmblem) rankUpEmblem.innerHTML = renderRankEmblemSVG(promotedRank.iconType, promotedRank.color);
+          if (rankUpTitle) {
+            rankUpTitle.textContent = promotedRank.name;
+            rankUpTitle.style.color = promotedRank.color;
+          }
+        } else {
+          rankUpBox.classList.add('hidden');
+        }
+      }
+
       if (modal) modal.classList.add('show');
     }
 
@@ -1708,14 +2273,120 @@
       img.src = FALLBACK_LOGO_SVG;
     }
 
+    let festivalParticles = [];
+    let festivalAnimFrame = null;
+
+    function resolveActiveFestivalTheme() {
+      const s = state.settings || {};
+      const chosen = s.festivalTheme || 'default';
+      if (chosen === 'default') return 'default';
+      const today = getTodayISO();
+      if (s.themeStartDate && s.themeEndDate) {
+        return (today >= s.themeStartDate && today <= s.themeEndDate) ? chosen : 'default';
+      }
+      return chosen;
+    }
+
+    function initFestivalCanvas(mode, level) {
+      const canvas = document.getElementById('festivalCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (festivalAnimFrame) cancelAnimationFrame(festivalAnimFrame);
+      festivalParticles = [];
+
+      if (level === 'off' || mode === 'none') {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.onresize = resize;
+
+      const count = level === 'light' ? 14 : 28;
+      for (let i = 0; i < count; i++) {
+        festivalParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 3 + Math.random() * 5,
+          vy: 0.5 + Math.random() * 1.1,
+          vx: (Math.random() - 0.5) * 0.7,
+          alpha: 0.35 + Math.random() * 0.45
+        });
+      }
+
+      const step = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of festivalParticles) {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > canvas.height + 12) { p.y = -12; p.x = Math.random() * canvas.width; }
+          if (p.x < -12) p.x = canvas.width + 12;
+          if (p.x > canvas.width + 12) p.x = -12;
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          if (mode === 'snow') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          } else if (mode === 'droplet') {
+            ctx.fillStyle = '#38BDF8';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
+          } else if (mode === 'heart') {
+            ctx.fillStyle = '#F43F5E';
+            ctx.font = `${Math.round(p.r * 3)}px sans-serif`;
+            ctx.fillText('♥', p.x, p.y);
+          } else {
+            ctx.fillStyle = '#F59E0B';
+            ctx.font = `${Math.round(p.r * 2.8)}px sans-serif`;
+            ctx.fillText('✦', p.x, p.y);
+          }
+          ctx.restore();
+        }
+        festivalAnimFrame = requestAnimationFrame(step);
+      };
+      step();
+    }
+
+    function applyFestivalTheme() {
+      const themeKey = resolveActiveFestivalTheme();
+      const preset = FESTIVAL_PRESETS[themeKey] || FESTIVAL_PRESETS.default;
+      const level = state.settings.themeEffectLevel || 'normal';
+
+      document.body.classList.remove('theme-newyear', 'theme-songkran', 'theme-royal-gold', 'theme-valentine');
+      if (preset.cls) document.body.classList.add(preset.cls);
+
+      const banner = document.getElementById('festivalBanner');
+      const bannerIcon = document.getElementById('festivalBannerIcon');
+      const bannerText = document.getElementById('festivalBannerText');
+      const customText = (state.settings.festivalBannerText || '').trim();
+      const displayMsg = customText || preset.text;
+
+      if (banner && themeKey !== 'default' && displayMsg) {
+        banner.classList.remove('hidden');
+        if (bannerIcon) bannerIcon.textContent = preset.icon;
+        if (bannerText) bannerText.textContent = displayMsg;
+      } else if (banner) {
+        banner.classList.add('hidden');
+      }
+
+      initFestivalCanvas(preset.mode, level);
+    }
+
     function applySchoolBranding() {
       const name = state.settings.schoolName || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
       const logo = 'logo.png';
-      document.title = `ระบบเช็กชื่อเข้า-ออกและสะสมคะแนน — ${name}`;
+      const term = getActiveTerm();
+      document.title = `ระบบเช็กชื่อเข้า-ออกและระบบแรงก์ประจำเทอม — ${name}`;
       document.getElementById('headerSchoolName').textContent = name;
       document.getElementById('loginSchoolName').textContent = name;
       const footerSchoolEl = document.getElementById('footerSchoolName');
       if (footerSchoolEl) footerSchoolEl.textContent = name;
+      const headerTermBadge = document.getElementById('headerTermBadge');
+      if (headerTermBadge) headerTermBadge.textContent = `📅 เทอม ${term}`;
 
       ['headerLogoImg', 'loginLogoImg', 'setLogoPreview'].forEach((id) => {
         const img = document.getElementById(id);
@@ -1724,6 +2395,8 @@
           img.src = logo;
         }
       });
+
+      applyFestivalTheme();
     }
 
     function getCurrentUser() {
@@ -1847,7 +2520,7 @@
     function buildDefaultCuteMessage(tier, userName) {
       const pts = Number(tier.points) || 0;
       const namePart = userName ? `คุณ${userName}` : 'คนเก่ง';
-      if (pts >= 8) return `🌟 สุดยอดเลยครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับไปเลย ${formatPointsText(pts)} คะแนน ✨💖`;
+      if (pts >= 5) return `🌟 สุดยอดเลยครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับคะแนนเต็ม ${formatPointsText(pts)} คะแนน ✨💖`;
       if (pts > 0) return `☀️ ยินดีต้อนรับครับ ${namePart}! เช็กเข้าช่วง "${tier.label}" รับเพิ่ม ${formatPointsText(pts)} คะแนน 🌷🎉`;
       if (pts === 0) return `🌼 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" รับ 0 คะแนน ขอให้วันนี้เป็นวันที่ดีนะครับ 💕`;
       return `🧸 บันทึกเวลาเข้าแล้วครับ ${namePart}! เข้าช่วง "${tier.label}" คะแนน ${formatPointsText(pts)} คะแนน พรุ่งนี้มาลุ้นคะแนนกันใหม่นะครับ 💪🌸`;
@@ -1862,7 +2535,7 @@
         startMin: 0,
         endMin: 1439,
         points: 0,
-        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้อยู่นอกเกณฑ์คะแนนที่ตั้งไว้ (0 คะแนน) 💕'
+        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้อย่นอกเกณฑ์คะแนนที่ตั้งไว้ (0 คะแนน) 💕'
       };
     }
 
@@ -1987,12 +2660,76 @@
       });
 
       renderAll();
-      if (tabName === 'profile' && user) {
-        fillMyProfileForm(user);
+      if (tabName === 'profile' && user) fillMyProfileForm(user);
+      if (tabName === 'admin-settings' && user?.role === 'admin') fillSettingsForm();
+    }
+
+    async function createAndStartNewTerm() {
+      const inputEl = document.getElementById('newTermNameInput');
+      const termName = (inputEl?.value || '').trim();
+      if (!termName) {
+        showToast('กรุณากรอกชื่อภาคเรียนใหม่ เช่น 1/2570');
+        return;
       }
-      if (tabName === 'admin-settings' && user?.role === 'admin') {
-        fillSettingsForm();
+      if (!confirm(`ยืนยันการเปิดภาคเรียน "${termName}" เป็นภาคเรียนปัจจุบัน ใช่หรือไม่?\n(คะแนนเทอมเดิมจะถูกเก็บไว้ในประวัติ และเทอมใหม่จะเริ่มนับ 0 คะแนนให้ทุกคน)`)) {
+        return;
       }
+
+      const terms = getAllTermsList();
+      if (!terms.includes(termName)) terms.unshift(termName);
+      state.settings.terms = terms;
+      state.settings.activeTerm = termName;
+
+      state.staff.forEach((s) => {
+        setStaffTermPoints(s, 0, termName);
+        s.earlyCount = 0;
+      });
+
+      const user = getCurrentUser();
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user?.name || 'Admin'})`,
+        staffId: user?.id || 'u-admin',
+        staffName: user?.name || 'ผู้ดูแลระบบ',
+        type: 'TERM_SETTING',
+        detail: `เปิดภาคเรียนใหม่: เทอม ${termName} (เริ่มนับคะแนนรอบใหม่ 0 คะแนน)`,
+        pointsDelta: 0
+      };
+      state.logs.unshift(logEntry);
+
+      if (inputEl) inputEl.value = '';
+      saveState();
+      fillSettingsForm();
+      renderAll();
+      showToast(`เปิดภาคเรียน "${termName}" เรียบร้อยแล้วครับ 🎉`);
+
+      await pushToGoogleSheet({
+        action: 'SAVE_SETTINGS',
+        settings: state.settings,
+        staff: state.staff,
+        logEntry
+      });
+    }
+
+    async function switchActiveTermByAdmin() {
+      const selectEl = document.getElementById('setActiveTermSelect');
+      const chosenTerm = (selectEl?.value || '').trim();
+      if (!chosenTerm || chosenTerm === getActiveTerm()) return;
+
+      state.settings.activeTerm = chosenTerm;
+      state.staff.forEach((s) => {
+        s.points = getStaffTermPoints(s, chosenTerm);
+      });
+
+      saveState();
+      renderAll();
+      showToast(`เปลี่ยนภาคเรียนที่ใช้งานเป็น "เทอม ${chosenTerm}" แล้ว`);
+
+      await pushToGoogleSheet({
+        action: 'SAVE_SETTINGS',
+        settings: state.settings,
+        staff: state.staff
+      });
     }
 
     async function persistHolidayList(nextHolidays, logDetailText) {
@@ -2361,10 +3098,17 @@
       const tier = getTierForMinutes(mins);
       const pts = Number(tier.points) || 0;
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const activeTerm = getActiveTerm();
       const timestamp = `${todayStr} ${timeStr}`;
-      const detail = `${tier.label} • ห่าง ${loc.distance} ม.`;
+      const detail = `[เทอม ${activeTerm}] ${tier.label} • ห่าง ${loc.distance} ม.`;
 
-      user.points = (Number(user.points) || 0) + pts;
+      const prevPoints = getStaffTermPoints(user, activeTerm);
+      const prevRank = getRankInfoForPoints(prevPoints).current;
+      const nextPoints = prevPoints + pts;
+      const nextRank = getRankInfoForPoints(nextPoints).current;
+      const promotedRank = nextRank.id !== prevRank.id && nextPoints > prevPoints ? nextRank : null;
+
+      setStaffTermPoints(user, nextPoints, activeTerm);
       if (pts > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
       user.lastCheckInDate = todayStr;
       user.lastCheckInTime = timeStr;
@@ -2374,6 +3118,7 @@
         timestamp,
         staffId: user.id,
         staffName: user.name,
+        term: activeTerm,
         type: 'CHECK_IN',
         detail,
         pointsDelta: pts
@@ -2386,11 +3131,13 @@
       const feedbackBox = document.getElementById('cuteCheckInFeedback');
       const feedbackText = document.getElementById('cuteCheckInText');
       if (feedbackBox && feedbackText) {
-        feedbackText.textContent = cuteMsg;
+        feedbackText.textContent = promotedRank
+          ? `${cuteMsg} 🎊 เลื่อนแรงก์ใหม่เป็น "${promotedRank.name}" แล้ว!`
+          : cuteMsg;
         feedbackBox.classList.remove('hidden');
       }
 
-      openCheckinResultModal(tier, pts, cuteMsg);
+      openCheckinResultModal(tier, pts, cuteMsg, promotedRank);
 
       saveState();
       renderAll();
@@ -2399,6 +3146,7 @@
         action: 'CHECK_IN',
         staffId: user.id,
         staffName: user.name,
+        activeTerm,
         todayStr,
         timeStr,
         timestamp,
@@ -2431,8 +3179,9 @@
 
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const activeTerm = getActiveTerm();
       const timestamp = `${todayStr} ${timeStr}`;
-      const detail = `บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
+      const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
       user.lastCheckOutTime = timeStr;
 
       state.logs.unshift({
@@ -2440,6 +3189,7 @@
         timestamp,
         staffId: user.id,
         staffName: user.name,
+        term: activeTerm,
         type: 'CHECK_OUT',
         detail,
         pointsDelta: 0
@@ -2453,6 +3203,7 @@
         action: 'CHECK_OUT',
         staffId: user.id,
         staffName: user.name,
+        activeTerm,
         todayStr,
         timeStr,
         timestamp,
@@ -2477,18 +3228,57 @@
       const user = getCurrentUser();
       if (!user) return;
 
+      const activeTerm = getActiveTerm();
       const todayStr = getTodayISO();
       const holiday = getHolidayOnDate(todayStr);
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
       const now = new Date();
-      const sortedStaff = [...state.staff].sort((a, b) => (b.points || 0) - (a.points || 0));
-      const myRank = sortedStaff.findIndex((s) => s.id === user.id) + 1;
+      const sortedStaff = [...state.staff].sort((a, b) => getStaffTermPoints(b, activeTerm) - getStaffTermPoints(a, activeTerm));
+      const myRankPos = sortedStaff.findIndex((s) => s.id === user.id) + 1;
+      const myTermPts = getStaffTermPoints(user, activeTerm);
+      const myRankInfo = getRankInfoForPoints(myTermPts);
       const loc = getLocationStatus();
       const mins = now.getHours() * 60 + now.getMinutes();
       const activeTier = getTierForMinutes(mins);
 
-      document.getElementById('myTotalPoints').textContent = `${user.points || 0}`;
-      document.getElementById('myRankText').textContent = `อันดับที่ ${myRank} จาก ${sortedStaff.length} คน`;
+      document.getElementById('heroTermLabel').textContent = `เทอม ${activeTerm}`;
+      document.getElementById('myHeroRankEmblem').innerHTML = renderRankEmblemSVG(myRankInfo.current.iconType, myRankInfo.current.color);
+      document.getElementById('myHeroRankName').textContent = myRankInfo.current.name;
+      document.getElementById('myHeroRankName').style.color = myRankInfo.current.color;
+      document.getElementById('myHeroRankSub').textContent = `สะสมแล้ว ${myTermPts} คะแนนในเทอม ${activeTerm}`;
+
+      const progressFill = document.getElementById('nextRankProgressFill');
+      progressFill.style.width = `${myRankInfo.progressPct}%`;
+      progressFill.style.background = myRankInfo.current.color;
+      document.getElementById('nextRankPctText').textContent = `${myRankInfo.progressPct}%`;
+
+      if (myRankInfo.nextRank) {
+        document.getElementById('nextRankTargetLabel').textContent = `เป้าหมายแรงก์ถัดไป: ${myRankInfo.nextRank.name} (${myRankInfo.nextRank.minPoints} คะแนน)`;
+        document.getElementById('nextRankRemainingHint').textContent = `อีก ${myRankInfo.remaining} คะแนน จะเลื่อนเป็นแรงก์ "${myRankInfo.nextRank.name}"`;
+      } else {
+        document.getElementById('nextRankTargetLabel').textContent = '👑 บรรลุแรงก์สูงสุดของเทอมนี้แล้ว!';
+        document.getElementById('nextRankRemainingHint').textContent = 'รักษาวินัยและสะสมคะแนนต่อเนื่องตลอดภาคเรียน';
+      }
+
+      const ladderEl = document.getElementById('rankLadderOverview');
+      if (ladderEl) {
+        ladderEl.innerHTML = getSortedRanks()
+          .map((rk) => {
+            const isCurrent = rk.id === myRankInfo.current.id;
+            return `
+              <div class="rank-showcase-item ${isCurrent ? 'current-rank-box' : ''}">
+                <div class="rank-emblem-wrap md">${renderRankEmblemSVG(rk.iconType, rk.color)}</div>
+                <div style="font-size:0.8rem; font-weight:700; color:${escapeHtml(rk.color)}; margin-top:4px;">${escapeHtml(rk.name)}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">ตั้งแต่ ${rk.minPoints} คะแนน</div>
+                ${isCurrent ? '<div style="font-size:0.7rem; font-weight:700; color:#D97706; margin-top:2px;">★ แรงก์ของคุณ</div>' : ''}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('myTotalPoints').textContent = `${myTermPts}`;
+      document.getElementById('myRankText').textContent = `อันดับที่ ${myRankPos} จาก ${sortedStaff.length} คน`;
 
       const statusEl = document.getElementById('myTodayStatus');
       const timeSubEl = document.getElementById('myTodayTime');
@@ -2586,7 +3376,9 @@
                       ? 'สถานะคำขอลา'
                       : log.type === 'HOLIDAY_SETTING'
                         ? 'วันหยุดราชการ'
-                        : 'แอดมินปรับคะแนน';
+                        : log.type === 'TERM_SETTING'
+                          ? 'ภาคเรียน'
+                          : 'แอดมินปรับคะแนน';
             return `
               <tr>
                 <td>${escapeHtml(log.timestamp)}</td>
@@ -2775,6 +3567,15 @@
     }
 
     function renderLeaderboard() {
+      const termSelect = document.getElementById('leaderboardTermSelect');
+      const allTerms = getAllTermsList();
+      const prevTermVal = termSelect.value;
+      termSelect.innerHTML = allTerms
+        .map((t) => `<option value="${escapeHtml(t)}">📅 เทอม ${escapeHtml(t)}${t === getActiveTerm() ? ' (ปัจจุบัน)' : ''}</option>`)
+        .join('');
+      const selectedTerm = allTerms.includes(prevTermVal) ? prevTermVal : getActiveTerm();
+      termSelect.value = selectedTerm;
+
       const deptSelect = document.getElementById('deptFilter');
       const currentDept = deptSelect.value;
       const depts = [...new Set(state.staff.map((s) => s.department).filter(Boolean))];
@@ -2790,26 +3591,31 @@
           const matchKey = !keyword || String(s.name || '').toLowerCase().includes(keyword) || String(s.code || '').toLowerCase().includes(keyword);
           return matchDept && matchKey;
         })
-        .sort((a, b) => (b.points || 0) - (a.points || 0));
+        .sort((a, b) => getStaffTermPoints(b, selectedTerm) - getStaffTermPoints(a, selectedTerm));
 
-      const topScore = Math.max(1, ...(sorted.map((s) => Number(s.points) || 0)));
+      const topScore = Math.max(1, ...(sorted.map((s) => getStaffTermPoints(s, selectedTerm))));
 
       document.getElementById('podiumContainer').innerHTML = sorted
         .slice(0, 3)
-        .map((person, idx) => `
-          <div class="podium-card ${idx === 0 ? 'rank-1' : ''}">
-            <div class="rank-badge">${idx === 0 ? '🥇 อันดับ 1' : idx === 1 ? '🥈 อันดับ 2' : '🥉 อันดับ 3'}</div>
-            <div style="display:flex; justify-content:center; margin-bottom:8px;">${renderAvatar(person, 'md')}</div>
-            <div style="font-weight:700;">${escapeHtml(person.name)}</div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
-            <div class="podium-score">${person.points || 0} <span style="font-size:0.8rem; font-weight:500;">คะแนน</span></div>
-          </div>
-        `)
+        .map((person, idx) => {
+          const pts = getStaffTermPoints(person, selectedTerm);
+          return `
+            <div class="podium-card ${idx === 0 ? 'rank-1' : ''}">
+              <div class="rank-badge">${idx === 0 ? '🥇 อันดับ 1' : idx === 1 ? '🥈 อันดับ 2' : '🥉 อันดับ 3'}</div>
+              <div style="display:flex; justify-content:center; margin-bottom:8px;">${renderAvatar(person, 'md')}</div>
+              <div style="font-weight:700;">${escapeHtml(person.name)}</div>
+              <div style="margin:6px 0;">${renderRankBadgeInline(pts)}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
+              <div class="podium-score">${pts} <span style="font-size:0.8rem; font-weight:500;">คะแนน</span></div>
+            </div>
+          `;
+        })
         .join('');
 
       document.getElementById('leaderboardBody').innerHTML = sorted
         .map((person, idx) => {
-          const pct = Math.max(0, Math.min(100, Math.round(((person.points || 0) / topScore) * 100)));
+          const pts = getStaffTermPoints(person, selectedTerm);
+          const pct = Math.max(0, Math.min(100, Math.round((pts / topScore) * 100)));
           return `
             <tr>
               <td><strong>#${idx + 1}</strong></td>
@@ -2822,13 +3628,13 @@
                   </div>
                 </div>
               </td>
+              <td>${renderRankBadgeInline(pts)}</td>
               <td>${escapeHtml(person.department || '-')}</td>
-              <td>${person.earlyCount || 0} ครั้ง</td>
               <td>
                 <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;"></div></div>
                 <span style="font-size:0.78rem; color:var(--text-muted);">${pct}%</span>
               </td>
-              <td style="font-weight:700; color:var(--primary);">${person.points || 0}</td>
+              <td style="font-weight:700; color:var(--primary);">${pts}</td>
             </tr>
           `;
         })
@@ -2837,6 +3643,31 @@
 
     function fillMyProfileForm(user) {
       if (!user) return;
+      const activeTerm = getActiveTerm();
+      const myTermPts = getStaffTermPoints(user, activeTerm);
+
+      const rankBadgeBox = document.getElementById('myProfileRankBadgeBox');
+      if (rankBadgeBox) rankBadgeBox.innerHTML = renderRankBadgeInline(myTermPts);
+
+      const historyListEl = document.getElementById('myTermHistoryList');
+      if (historyListEl) {
+        const allTerms = getAllTermsList();
+        historyListEl.innerHTML = allTerms
+          .map((t) => {
+            const pts = getStaffTermPoints(user, t);
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--bg-soft); border:1px solid var(--border); border-radius:var(--radius-sm);">
+                <div>
+                  <strong>เทอม ${escapeHtml(t)}</strong> ${t === activeTerm ? '<span style="font-size:0.74rem; color:var(--primary);">(ปัจจุบัน)</span>' : ''}
+                  <div style="font-size:0.8rem; color:var(--text-muted);">คะแนนสะสม: <strong>${pts}</strong> คะแนน</div>
+                </div>
+                <div>${renderRankBadgeInline(pts)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
       if (document.activeElement && document.getElementById('myProfileForm')?.contains(document.activeElement)) {
         return;
       }
@@ -2851,7 +3682,7 @@
       document.getElementById('myProfileDepartment').value = user.department || '';
       document.getElementById('myProfilePhone').value = user.phone || '';
       document.getElementById('myProfileColor').value = user.color || '#0284C7';
-      document.getElementById('myProfilePointsSummary').textContent = `${user.points || 0}`;
+      document.getElementById('myProfilePointsSummary').textContent = `${myTermPts}`;
       document.getElementById('myProfilePhotoInput').value = '';
       tempMyProfilePhotoUrl = user.photoUrl || '';
       refreshMyProfilePreview();
@@ -2974,34 +3805,38 @@
     }
 
     function renderAdminStaffTable() {
+      const activeTerm = getActiveTerm();
       document.getElementById('adminStaffBody').innerHTML = state.staff
-        .map((person) => `
-          <tr>
-            <td>
-              <div style="display:flex; align-items:center; gap:10px;">
-                ${renderAvatar(person)}
-                <strong>${escapeHtml(person.name)}</strong>
-              </div>
-            </td>
-            <td>
-              <div><strong>${escapeHtml(person.code)}</strong></div>
-              <span class="role-tag ${escapeHtml(person.role || 'gov_teacher')}">${escapeHtml(getRoleLabel(person.role))}</span>
-            </td>
-            <td>
-              <div>${escapeHtml(person.position || '-')}</div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
-            </td>
-            <td>${escapeHtml(person.phone || '-')}</td>
-            <td><strong style="color:var(--primary); font-size:1rem;">${person.points || 0}</strong> คะแนน</td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${person.id}')">ปรับ/ลบคะแนน</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${person.id}')">แก้ไข</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaffMember('${person.id}')">ลบ</button>
-              </div>
-            </td>
-          </tr>
-        `)
+        .map((person) => {
+          const pts = getStaffTermPoints(person, activeTerm);
+          return `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${renderAvatar(person)}
+                  <strong>${escapeHtml(person.name)}</strong>
+                </div>
+              </td>
+              <td>
+                <div><strong>${escapeHtml(person.code)}</strong></div>
+                <span class="role-tag ${escapeHtml(person.role || 'gov_teacher')}">${escapeHtml(getRoleLabel(person.role))}</span>
+              </td>
+              <td>
+                <div>${escapeHtml(person.position || '-')}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
+              </td>
+              <td>${renderRankBadgeInline(pts)}</td>
+              <td><strong style="color:var(--primary); font-size:1rem;">${pts}</strong> คะแนน</td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${person.id}')">ปรับ/ลบคะแนน</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${person.id}')">แก้ไข</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaffMember('${person.id}')">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
         .join('');
     }
 
@@ -3092,6 +3927,7 @@
           let added = 0;
           let updated = 0;
           const palette = ['#0284C7', '#059669', '#D97706', '#7C3AED', '#DB2777', '#0D9488'];
+          const activeTerm = getActiveTerm();
 
           rows.forEach((row, idx) => {
             const code = pickField(row, ['รหัสบุคลากร', 'รหัส', 'code', 'username']);
@@ -3117,12 +3953,12 @@
                 position,
                 department,
                 phone,
-                role,
-                points
+                role
               };
+              setStaffTermPoints(state.staff[existingIdx], points, activeTerm);
               updated++;
             } else {
-              state.staff.push({
+              const newPerson = {
                 id: 'u-' + Date.now() + '-' + idx,
                 code,
                 password,
@@ -3132,10 +3968,12 @@
                 phone,
                 role,
                 points,
+                termPoints: { [activeTerm]: points },
                 earlyCount: 0,
                 color: palette[(state.staff.length + idx) % palette.length],
                 photoUrl: ''
-              });
+              };
+              state.staff.push(newPerson);
               added++;
             }
           });
@@ -3157,6 +3995,7 @@
     function openStaffModal(staffId) {
       const modal = document.getElementById('staffModal');
       const isEdit = Boolean(staffId);
+      const activeTerm = getActiveTerm();
       document.getElementById('staffModalTitle').textContent = isEdit ? 'แก้ไขข้อมูลบุคลากร' : 'เพิ่มบุคลากรใหม่';
       document.getElementById('staffEditingId').value = staffId || '';
       document.getElementById('staffPhotoInput').value = '';
@@ -3171,7 +4010,7 @@
         document.getElementById('staffDept').value = person.department || '';
         document.getElementById('staffPhone').value = person.phone || '';
         document.getElementById('staffRole').value = ROLE_LABELS[person.role] ? person.role : 'gov_teacher';
-        document.getElementById('staffPoints').value = person.points || 0;
+        document.getElementById('staffPoints').value = getStaffTermPoints(person, activeTerm);
         document.getElementById('staffColor').value = person.color || '#0284C7';
         tempModalPhotoUrl = person.photoUrl || '';
       } else {
@@ -3232,6 +4071,7 @@
       const role = document.getElementById('staffRole').value;
       const points = Number(document.getElementById('staffPoints').value) || 0;
       const color = document.getElementById('staffColor').value || '#0284C7';
+      const activeTerm = getActiveTerm();
 
       const duplicate = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase() && s.id !== editingId);
       if (duplicate) {
@@ -3259,10 +4099,10 @@
               department,
               phone,
               role,
-              points,
               color,
               photoUrl: isNewBase64Photo ? state.staff[idx].photoUrl : (selectedPhoto || '')
             };
+            setStaffTermPoints(state.staff[idx], points, activeTerm);
           }
           showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
         } else {
@@ -3277,6 +4117,7 @@
             phone,
             role,
             points,
+            termPoints: { [activeTerm]: points },
             earlyCount: 0,
             color,
             photoUrl: isNewBase64Photo ? '' : (selectedPhoto || '')
@@ -3331,11 +4172,13 @@
     function openScoreModal(staffId) {
       const person = findStaffByIdOrCode(staffId);
       if (!person) return;
+      const activeTerm = getActiveTerm();
+      const curPts = getStaffTermPoints(person, activeTerm);
       document.getElementById('scoreTargetStaffId').value = person.id;
       document.getElementById('scoreTargetAvatar').outerHTML = `<div id="scoreTargetAvatar" style="display:inline-flex;">${renderAvatar(person, 'md')}</div>`;
-      document.getElementById('scoreTargetName').textContent = person.name;
-      document.getElementById('scoreCurrentDisplay').textContent = person.points || 0;
-      document.getElementById('scoreNewValueInput').value = person.points || 0;
+      document.getElementById('scoreTargetName').textContent = `${person.name} (เทอม ${activeTerm})`;
+      document.getElementById('scoreCurrentDisplay').textContent = curPts;
+      document.getElementById('scoreNewValueInput').value = curPts;
       document.getElementById('scoreReasonInput').value = '';
       document.getElementById('scoreModal').classList.add('show');
     }
@@ -3361,18 +4204,20 @@
       const person = findStaffByIdOrCode(staffId);
       if (!person) return;
 
-      const oldPoints = Number(person.points) || 0;
+      const activeTerm = getActiveTerm();
+      const oldPoints = getStaffTermPoints(person, activeTerm);
       const newPoints = Number(document.getElementById('scoreNewValueInput').value) || 0;
       const reason = document.getElementById('scoreReasonInput').value.trim();
 
-      person.points = newPoints;
+      setStaffTermPoints(person, newPoints, activeTerm);
       const logEntry = {
         id: 'log-' + Date.now(),
-        timestamp: new Date().toISOString().slice(0, 10) + ' (ปรับโดย Admin)',
+        timestamp: `${getTodayISO()} (ปรับโดย Admin)`,
         staffId: person.id,
         staffName: person.name,
+        term: activeTerm,
         type: 'ADMIN_ADJUST',
-        detail: `${reason} (${oldPoints} → ${newPoints} คะแนน)`,
+        detail: `[เทอม ${activeTerm}] ${reason} (${oldPoints} → ${newPoints} คะแนน)`,
         pointsDelta: newPoints - oldPoints
       };
       state.logs.unshift(logEntry);
@@ -3385,6 +4230,21 @@
     }
 
     function fillSettingsForm() {
+      const termSelect = document.getElementById('setActiveTermSelect');
+      if (termSelect) {
+        const terms = getAllTermsList();
+        const activeTerm = getActiveTerm();
+        termSelect.innerHTML = terms
+          .map((t) => `<option value="${escapeHtml(t)}" ${t === activeTerm ? 'selected' : ''}>เทอม ${escapeHtml(t)}</option>`)
+          .join('');
+      }
+
+      document.getElementById('setFestivalTheme').value = state.settings.festivalTheme || 'default';
+      document.getElementById('setThemeEffectLevel').value = state.settings.themeEffectLevel || 'normal';
+      document.getElementById('setThemeStartDate').value = state.settings.themeStartDate || '';
+      document.getElementById('setThemeEndDate').value = state.settings.themeEndDate || '';
+      document.getElementById('setFestivalBannerText').value = state.settings.festivalBannerText || '';
+
       document.getElementById('setWebAppUrl').value = getWebAppUrl();
       document.getElementById('setSchoolName').value = state.settings.schoolName || '';
       document.getElementById('setGeofenceMode').value = state.settings.geofenceMode || 'polygon';
@@ -3395,10 +4255,116 @@
       if (holidayDateEl && !holidayDateEl.value) holidayDateEl.value = getTodayISO();
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
       draftTiers = (state.settings.tiers || DEFAULT_TIERS).map((t, i) => normalizeTier(t, i));
+      draftRanks = getSortedRanks();
       renderHolidayList();
       toggleGeofenceInputs();
       renderPolygonEditor();
+      renderRankEditor();
       renderTierEditor();
+    }
+
+    function readDraftRanksFromDom() {
+      const container = document.getElementById('rankEditorContainer');
+      if (!container) return draftRanks;
+      const cards = container.querySelectorAll('.rank-editor-card');
+      const result = [];
+      cards.forEach((card, idx) => {
+        const id = card.dataset.rankId || `rk-${idx + 1}`;
+        const nameVal = (card.querySelector('.rank-name-input')?.value || '').trim();
+        const minPtsVal = Number(card.querySelector('.rank-pts-input')?.value);
+        const iconVal = card.querySelector('.rank-icon-input')?.value || 'bronze';
+        const colorVal = card.querySelector('.rank-color-input')?.value || '#0284C7';
+        result.push({
+          id,
+          name: nameVal || `แรงก์ระดับที่ ${idx + 1}`,
+          minPoints: Number.isFinite(minPtsVal) ? minPtsVal : 0,
+          iconType: iconVal,
+          color: colorVal
+        });
+      });
+      return result;
+    }
+
+    function renderRankEditor() {
+      const container = document.getElementById('rankEditorContainer');
+      if (!container) return;
+      if (!draftRanks.length) {
+        container.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted); padding:8px;">ยังไม่มีระดับแรงก์ กด "+ เพิ่มระดับแรงก์" เพื่อสร้างใหม่</div>`;
+        return;
+      }
+
+      container.innerHTML = draftRanks
+        .map((raw, idx) => {
+          const r = normalizeRank(raw, idx);
+          const iconOpts = Object.entries(RANK_ICON_LABELS)
+            .map(([k, lbl]) => `<option value="${k}" ${k === r.iconType ? 'selected' : ''}>${escapeHtml(lbl)}</option>`)
+            .join('');
+          return `
+            <div class="tier-editor-card rank-editor-card" data-rank-id="${escapeHtml(r.id)}">
+              <div class="rank-editor-grid">
+                <div class="rank-emblem-wrap sm" id="rankPreviewEmblem-${idx}">
+                  ${renderRankEmblemSVG(r.iconType, r.color)}
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">ชื่อแรงก์</label>
+                  <input type="text" class="form-control rank-name-input" value="${escapeHtml(r.name)}" placeholder="เช่น Gold • ตรงเวลาดีเยี่ยม" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">คะแนนขั้นต่ำ</label>
+                  <input type="number" class="form-control rank-pts-input" value="${r.minPoints}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">รูปแบบตราแรงก์</label>
+                  <select class="form-control rank-icon-input" onchange="previewRankEditorRow(${idx}, this)">${iconOpts}</select>
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">สีธีม</label>
+                  <input type="color" class="form-control rank-color-input" style="height:40px; padding:4px;" value="${escapeHtml(r.color)}" onchange="previewRankEditorRow(${idx}, this)" />
+                </div>
+                <button type="button" class="btn btn-danger-soft btn-sm" style="height:40px;" onclick="removeDraftRankRow(${idx})">ลบ</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function previewRankEditorRow(idx, el) {
+      const card = el.closest('.rank-editor-card');
+      if (!card) return;
+      const iconVal = card.querySelector('.rank-icon-input')?.value || 'bronze';
+      const colorVal = card.querySelector('.rank-color-input')?.value || '#0284C7';
+      const box = document.getElementById(`rankPreviewEmblem-${idx}`);
+      if (box) box.innerHTML = renderRankEmblemSVG(iconVal, colorVal);
+    }
+
+    function addDraftRankRow() {
+      draftRanks = readDraftRanksFromDom();
+      const maxPts = draftRanks.reduce((m, r) => Math.max(m, Number(r.minPoints) || 0), 0);
+      draftRanks.push({
+        id: 'rk-' + Date.now(),
+        name: 'แรงก์ใหม่',
+        minPoints: maxPts + 50,
+        iconType: 'gold',
+        color: '#D97706'
+      });
+      renderRankEditor();
+    }
+
+    function removeDraftRankRow(index) {
+      draftRanks = readDraftRanksFromDom();
+      if (draftRanks.length <= 1) {
+        showToast('ต้องมีระดับแรงก์อย่างน้อย 1 ระดับครับ');
+        return;
+      }
+      draftRanks.splice(index, 1);
+      renderRankEditor();
+    }
+
+    function sortDraftRanksByPoints() {
+      draftRanks = readDraftRanksFromDom().sort((a, b) => a.minPoints - b.minPoints);
+      renderRankEditor();
+      showToast('เรียงลำดับแรงก์ตามเกณฑ์คะแนนเรียบร้อยแล้ว');
     }
 
     function readDraftTiersFromDom() {
@@ -3446,7 +4412,7 @@
                   <input type="time" class="form-control tier-end-input" value="${minutesToHHMM(t.endMin)}" />
                 </div>
                 <div>
-                  <label class="form-label" style="font-size:0.75rem;">คะแนน</label>
+                  <label class="form-label" style="font-size:0.75rem;">คะแนน (5/3/1/0)</label>
                   <input type="number" class="form-control tier-pts-input" value="${t.points}" />
                 </div>
                 <div>
@@ -3457,7 +4423,7 @@
               </div>
               <div>
                 <label class="form-label" style="font-size:0.75rem;">ข้อความแจ้งเตือนน่ารักๆ ตอนเช็กเข้าในช่วงนี้ (เว้นว่างได้)</label>
-                <input type="text" class="form-control tier-cute-input" value="${escapeHtml(t.cuteMessage || '')}" placeholder="เช่น 🌟 ยินดีต้อนรับยามเช้าครับ! รับไปเลย +10 คะแนน ✨💖" />
+                <input type="text" class="form-control tier-cute-input" value="${escapeHtml(t.cuteMessage || '')}" placeholder="เช่น 🌟 ยินดีต้อนรับยามเช้าครับ! รับคะแนนเต็ม +5 คะแนน ✨💖" />
               </div>
             </div>
           `;
@@ -3659,9 +4625,22 @@
         return;
       }
 
+      const parsedRanks = readDraftRanksFromDom()
+        .map((r, i) => normalizeRank(r, i))
+        .sort((a, b) => a.minPoints - b.minPoints);
+      if (!parsedRanks.length) {
+        showToast('กรุณากำหนดระดับแรงก์อย่างน้อย 1 ระดับ');
+        return;
+      }
+
       state.settings.webAppUrl = DEFAULT_GOOGLE_SHEET_URL;
       state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
       state.settings.logoDataUrl = 'logo.png';
+      state.settings.festivalTheme = document.getElementById('setFestivalTheme')?.value || 'default';
+      state.settings.themeEffectLevel = document.getElementById('setThemeEffectLevel')?.value || 'normal';
+      state.settings.themeStartDate = document.getElementById('setThemeStartDate')?.value || '';
+      state.settings.themeEndDate = document.getElementById('setThemeEndDate')?.value || '';
+      state.settings.festivalBannerText = (document.getElementById('setFestivalBannerText')?.value || '').trim();
       state.settings.holidays = normalizeHolidays(state.settings.holidays);
       state.settings.geofenceMode = geofenceMode;
       state.settings.polygon = structuredClone(draftPolygon);
@@ -3669,12 +4648,14 @@
       state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng;
       state.settings.allowedRadius = parseInt(document.getElementById('setRadius').value, 10) || 150;
       state.settings.tiers = parsedTiers;
+      state.settings.ranks = parsedRanks;
       draftTiers = structuredClone(parsedTiers);
+      draftRanks = structuredClone(parsedRanks);
 
       saveState();
       applySchoolBranding();
       renderAll();
-      showToast('บันทึกการตั้งค่าระบบ เกณฑ์เวลา วันหยุดราชการ และพื้นที่เรียบร้อยแล้ว ✨');
+      showToast('บันทึกการตั้งค่าระบบ ธีมเทศกาล เกณฑ์แรงก์ เกณฑ์เวลา และพื้นที่เรียบร้อยแล้ว ✨');
 
       await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings });
       await syncFromGoogleSheet(false);
@@ -3712,6 +4693,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.staff || !parsed.settings) throw new Error('Invalid format');
+          const activeTerm = (parsed.settings?.activeTerm && String(parsed.settings.activeTerm).trim()) || '2/2569';
           state = {
             ...structuredClone(DEFAULT_STATE),
             ...parsed,
@@ -3723,6 +4705,18 @@
               ...parsed.settings,
               webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
               logoDataUrl: 'logo.png',
+              activeTerm,
+              terms: Array.isArray(parsed.settings.terms) && parsed.settings.terms.length > 0
+                ? [...new Set([activeTerm, ...parsed.settings.terms])]
+                : [activeTerm],
+              festivalTheme: parsed.settings.festivalTheme || 'default',
+              themeEffectLevel: parsed.settings.themeEffectLevel || 'normal',
+              themeStartDate: parsed.settings.themeStartDate || '',
+              themeEndDate: parsed.settings.themeEndDate || '',
+              festivalBannerText: parsed.settings.festivalBannerText || '',
+              ranks: Array.isArray(parsed.settings.ranks) && parsed.settings.ranks.length > 0
+                ? parsed.settings.ranks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints)
+                : structuredClone(DEFAULT_RANKS),
               holidays: normalizeHolidays(parsed.settings.holidays),
               tiers: Array.isArray(parsed.settings.tiers) && parsed.settings.tiers.length > 0
                 ? parsed.settings.tiers.map((t, i) => normalizeTier(t, i))
@@ -3732,6 +4726,7 @@
           ensureUniqueStaffIds();
           draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
           draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
+          draftRanks = getSortedRanks();
           saveState();
           syncAuthView();
           renderAll();
@@ -3746,10 +4741,11 @@
     }
 
     function resetSystemToDefault() {
-      if (!confirm('ยืนยันการรีเซ็ตข้อมูลในเครื่องนี้กลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
+      if (!confirm('ยืนยันการรีเซ็ตข้อมูลในเครื่องนี้กลับเป็นค่าเริ่มต้น (เหลือเฉพาะ admin) ใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
       draftPolygon = structuredClone(DEFAULT_POLYGON);
       draftTiers = structuredClone(DEFAULT_TIERS);
+      draftRanks = getSortedRanks();
       saveState();
       syncAuthView();
       renderAll();
