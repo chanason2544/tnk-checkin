@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284C7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เช็กชื่อบุคลากร TKW" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png" />
   <title>ระบบเช็กชื่อเข้า-ออกและระบบแรงก์ประจำเทอม — โรงเรียนท่านครญาณวโรภาสอุทิศ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,6 +64,33 @@
 
     .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; position: relative; z-index: 2; }
 
+    .version-notice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.86rem;
+    }
+    .version-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
     .festival-banner {
       display: flex;
       align-items: center;
@@ -74,7 +107,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* ธีมเทศกาลปีใหม่ / คริสต์มาส */
     body.theme-newyear {
       --bg-page: #F4FBF7;
       --bg-soft: #E6F6EC;
@@ -95,7 +127,6 @@
       box-shadow: 0 8px 24px rgba(21, 128, 61, 0.08);
     }
 
-    /* ธีมสงกรานต์ */
     body.theme-songkran {
       --bg-page: #EFF8FF;
       --bg-soft: #E0F2FE;
@@ -115,7 +146,6 @@
       border-top: 3px solid #38BDF8;
     }
 
-    /* ธีมวันสำคัญสีทอง / เฉลิมพระชนมพรรษา */
     body.theme-royal-gold {
       --bg-page: #FFFDF5;
       --bg-soft: #FEF9C3;
@@ -135,7 +165,6 @@
       border-color: #FCD34D;
     }
 
-    /* ธีมวาเลนไทน์ / ความอบอุ่น */
     body.theme-valentine {
       --bg-page: #FFF5F7;
       --bg-soft: #FFE4E6;
@@ -707,7 +736,7 @@
     <header class="top-header">
       <div class="brand-box">
         <div class="school-crest-wrap sm">
-          <img id="headerLogoImg" src="logo.png" alt="ตราโรงเรียนท่านครญาณวโรภาสอุทิศ" class="school-crest-img" onerror="handleLogoError(this)" />
+          <img id="headerLogoImg" src="./logo.png" alt="ตราโรงเรียนท่านครญาณวโรภาสอุทิศ" class="school-crest-img" onerror="handleLogoError(this)" />
         </div>
         <div>
           <div id="headerSchoolName" class="brand-title">โรงเรียนท่านครญาณวโรภาสอุทิศ</div>
@@ -715,11 +744,20 @@
         </div>
       </div>
       <div class="user-pill-area">
+        <span id="headerVersionPill" class="version-pill-tag">🔖 Ver 2.5</span>
         <span id="headerTermBadge" class="term-header-pill">📅 เทอม 2/2569</span>
         <span id="cloudSyncBadge" class="sync-badge offline">☁️ รอเชื่อมต่อ Google Sheets</span>
         <div id="headerUserArea" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;"></div>
       </div>
     </header>
+
+    <div id="versionNoticeBar" class="version-notice-bar hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="versionNoticeTag" class="version-pill-tag">🔖 Ver 2.5</span>
+        <span id="versionNoticeText" style="font-weight:500; color:var(--text-main);"></span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 เช็กอัปเดตล่าสุด</button>
+    </div>
 
     <div id="festivalBanner" class="festival-banner hidden">
       <span id="festivalBannerIcon" style="font-size:1.15rem;">🎉</span>
@@ -728,7 +766,7 @@
 
     <section id="loginView" class="login-wrapper">
       <div class="school-crest-wrap lg">
-        <img id="loginLogoImg" src="logo.png" alt="ตราโรงเรียนท่านครญาณวโรภาสอุทิศ" class="school-crest-img" onerror="handleLogoError(this)" />
+        <img id="loginLogoImg" src="./logo.png" alt="ตราโรงเรียนท่านครญาณวโรภาสอุทิศ" class="school-crest-img" onerror="handleLogoError(this)" />
       </div>
       <h1 id="loginSchoolName" class="login-school-name">โรงเรียนท่านครญาณวโรภาสอุทิศ</h1>
       <p class="login-sub">กรุณาเข้าสู่ระบบด้วยบัญชีบุคลากร</p>
@@ -754,6 +792,7 @@
         <button type="button" class="nav-tab hidden" id="navLeaveApproval" data-tab="leave-approval" onclick="switchTab('leave-approval')">
           📝 คำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
         </button>
+        <button type="button" class="nav-tab hidden" id="navExecSummary" data-tab="exec-summary" onclick="switchTab('exec-summary')">📊 สรุปข้อมูล ผอ.</button>
         <button type="button" class="nav-tab hidden" id="navAdminStaff" data-tab="admin-staff" onclick="switchTab('admin-staff')">👥 จัดการบุคลากร (Admin)</button>
         <button type="button" class="nav-tab hidden" id="navAdminSettings" data-tab="admin-settings" onclick="switchTab('admin-settings')">⚙️ ตั้งค่าระบบ เทอม &amp; แรงก์</button>
       </nav>
@@ -811,7 +850,7 @@
               <h2 class="card-title">ลงเวลาปฏิบัติราชการ (<span id="liveClockText">00:00:00</span>)</h2>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 ซิงก์ข้อมูลล่าสุด</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="requestDeviceGps()">📡 รีเฟรช GPS</button>
+                <button type="button" id="btnRefreshGps" class="btn btn-outline btn-sm" onclick="requestDeviceGps(true)">📡 รีเฟรช GPS</button>
               </div>
             </div>
 
@@ -1088,6 +1127,70 @@
         </div>
       </section>
 
+      <section id="tab-exec-summary" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📊 สรุปข้อมูลการลงเวลาและคะแนนสะสม (เฉพาะ ผอ.)</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                ตรวจสอบภาพรวมการเช็กเข้า-ออก การลา/ไปราชการ และคะแนนสะสมตามช่วงเวลาที่ต้องการ
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="summaryRangePreset" class="form-control" style="width:auto;" onchange="onSummaryRangePresetChange()">
+                <option value="week">📅 รายสัปดาห์ (7 วันล่าสุด)</option>
+                <option value="month">🗓️ รายเดือน (30 วันล่าสุด)</option>
+                <option value="custom">🔎 กำหนดช่วงวันที่เอง</option>
+              </select>
+              <input type="date" id="summaryStartDate" class="form-control" style="width:auto;" onchange="onCustomSummaryDateChange()" />
+              <span style="font-size:0.82rem; color:var(--text-muted);">ถึง</span>
+              <input type="date" id="summaryEndDate" class="form-control" style="width:auto;" onchange="onCustomSummaryDateChange()" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportSummaryCSV()">📥 ส่งออกสรุป CSV</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" style="margin-bottom:16px;">
+            <div class="stat-card">
+              <div class="stat-label">จำนวนครั้งที่เช็กเข้า</div>
+              <div id="sumCheckInCount" class="stat-value">0</div>
+              <div id="sumPeriodLabel" class="stat-hint">ช่วงเวลาที่เลือก</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">จำนวนครั้งที่เช็กออก</div>
+              <div id="sumCheckOutCount" class="stat-value">0</div>
+              <div class="stat-hint">บันทึกเวลากลับ</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">รายการลา / ไปราชการ</div>
+              <div id="sumLeaveCount" class="stat-value" style="color:var(--violet);">0</div>
+              <div class="stat-hint">คำขอในช่วงเวลา</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">คะแนนรวมในช่วงเวลา</div>
+              <div id="sumPointsDelta" class="stat-value" style="color:var(--accent);">0</div>
+              <div class="stat-hint">ผลต่างคะแนนจากรายการบันทึก</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>บุคลากร</th>
+                  <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
+                  <th>เช็กเข้า (ครั้ง)</th>
+                  <th>เช็กออก (ครั้ง)</th>
+                  <th>แจ้งลา/ราชการ (ครั้ง)</th>
+                  <th>คะแนนเปลี่ยนแปลงช่วงนี้</th>
+                  <th>คะแนนสะสมเทอมปัจจุบัน</th>
+                </tr>
+              </thead>
+              <tbody id="executiveSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-admin-staff" class="hidden">
         <div class="card">
           <div class="card-header">
@@ -1176,6 +1279,25 @@
             </div>
 
             <form onsubmit="handleSaveSettings(event)">
+              <div class="holiday-box" style="background:#F0FDF4; border-color:#86EFAC; margin-bottom:14px;">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <h3 class="card-title" style="font-size:0.98rem; color:#166534;">🔖 ปรับ Ver &amp; ประกาศอัปเดตระบบ (ขึ้นทุกหน้าทุกอุปกรณ์)</h3>
+                </div>
+                <p style="font-size:0.8rem; color:#15803D; margin-bottom:10px;">
+                  พิมพ์เลขเวอร์ชันและข้อความแจ้งอัปเดตล่าสุด เมื่อกดบันทึก ระบบจะซิงก์ขึ้น Google Sheets และแสดงให้บุคลากรทุกคนเห็นในทุกหน้าทุกอุปกรณ์
+                </p>
+                <div class="form-grid-2" style="margin-bottom:0;">
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label" for="setSystemVersion">เวอร์ชันระบบ (เช่น Ver 2.5 หรือ v2.5)</label>
+                    <input type="text" id="setSystemVersion" class="form-control" placeholder="เช่น Ver 2.5" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:8px;">
+                    <label class="form-label" for="setVersionNotice">ข้อความแจ้งอัปเดตล่าสุด (เว้นว่างเพื่อซ่อนแถบประกาศ)</label>
+                    <input type="text" id="setVersionNotice" class="form-control" placeholder="เช่น อัปเดตระบบกันเช็กชื่อซ้ำและแก้ไขปุ่มรีเฟรช GPS แล้ว" />
+                  </div>
+                </div>
+              </div>
+
               <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px; margin-bottom:16px;">
                 <div class="card-header" style="margin-bottom:10px;">
                   <h3 class="card-title">🎖️ ตั้งค่าเกณฑ์คะแนนเลื่อนแรงก์ (ใน 1 เทอมการศึกษา)</h3>
@@ -1257,7 +1379,7 @@
 
                 <div class="avatar-upload-row">
                   <div class="school-crest-wrap sm">
-                    <img id="setLogoPreview" src="logo.png" alt="โลโก้โรงเรียน" class="school-crest-img" onerror="handleLogoError(this)" />
+                    <img id="setLogoPreview" src="./logo.png" alt="โลโก้โรงเรียน" class="school-crest-img" onerror="handleLogoError(this)" />
                   </div>
                   <div style="flex:1;">
                     <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;">โลโก้โรงเรียน (ใช้ไฟล์ logo.png เป็นหลักทุกเครื่อง)</div>
@@ -1537,7 +1659,7 @@
     }
 
     const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwknCA3qFM_E5ceJsS5q2s8qLYzTcJxN8YOrD_uB6jLfVQoKEDQq3lpuzOXjKYNEUeoDg/exec';
-    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V14';
+    const STORAGE_KEY = 'TKW_STAFF_CHECKIN_CLOUD_V15';
 
     const FESTIVAL_PRESETS = {
       default: { cls: '', icon: '🏫', text: '', mode: 'none' },
@@ -1756,7 +1878,9 @@
       settings: {
         webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
         schoolName: 'โรงเรียนท่านครญาณวโรภาสอุทิศ',
-        logoDataUrl: 'logo.png',
+        logoDataUrl: './logo.png',
+        systemVersion: 'Ver 2.5',
+        versionNotice: '',
         activeTerm: '2/2569',
         terms: ['2/2569'],
         ranks: structuredClone(DEFAULT_RANKS),
@@ -2009,6 +2133,9 @@
     let state = loadState();
     ensureUniqueStaffIds();
     let realGpsCoords = null;
+    let gpsStatusMessage = 'รอสัญญาณ GPS จากอุปกรณ์';
+    let gpsIsError = true;
+    let isSubmittingCheckIn = false;
     let tempModalPhotoUrl = '';
     let tempMyProfilePhotoUrl = '';
     let draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
@@ -2041,7 +2168,9 @@
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {}),
             webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
-            logoDataUrl: 'logo.png',
+            logoDataUrl: './logo.png',
+            systemVersion: parsed.settings?.systemVersion || 'Ver 2.5',
+            versionNotice: parsed.settings?.versionNotice || '',
             activeTerm,
             terms,
             festivalTheme: parsed.settings?.festivalTheme || 'default',
@@ -2120,7 +2249,9 @@
           ...state.settings,
           ...cloudData.settings,
           webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
-          logoDataUrl: 'logo.png',
+          logoDataUrl: './logo.png',
+          systemVersion: cloudData.settings.systemVersion ?? state.settings.systemVersion ?? 'Ver 2.5',
+          versionNotice: cloudData.settings.versionNotice ?? state.settings.versionNotice ?? '',
           activeTerm: cloudActiveTerm,
           terms: cloudTerms,
           festivalTheme: cloudData.settings.festivalTheme || state.settings.festivalTheme || 'default',
@@ -2376,9 +2507,29 @@
       initFestivalCanvas(preset.mode, level);
     }
 
+    function renderVersionNoticeBar() {
+      const bar = document.getElementById('versionNoticeBar');
+      const tagEl = document.getElementById('versionNoticeTag');
+      const headerVerEl = document.getElementById('headerVersionPill');
+      const textEl = document.getElementById('versionNoticeText');
+      const ver = (state.settings?.systemVersion || '').trim() || 'Ver 2.5';
+      const notice = (state.settings?.versionNotice || '').trim();
+
+      if (headerVerEl) headerVerEl.textContent = `🔖 ${ver}`;
+      if (tagEl) tagEl.textContent = `🔖 ${ver}`;
+      if (!bar) return;
+
+      if (notice) {
+        if (textEl) textEl.textContent = notice;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
     function applySchoolBranding() {
       const name = state.settings.schoolName || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
-      const logo = 'logo.png';
+      const logo = './logo.png';
       const term = getActiveTerm();
       document.title = `ระบบเช็กชื่อเข้า-ออกและระบบแรงก์ประจำเทอม — ${name}`;
       document.getElementById('headerSchoolName').textContent = name;
@@ -2396,6 +2547,7 @@
         }
       });
 
+      renderVersionNoticeBar();
       applyFestivalTheme();
     }
 
@@ -2412,6 +2564,11 @@
       return ['admin', 'deputy_director', 'director'].includes(user.role) || isHeadRole(user.role);
     }
 
+    function canViewExecutiveSummary(user) {
+      if (!user) return false;
+      return ['admin', 'director'].includes(user.role);
+    }
+
     function getRoleLabel(role) {
       return ROLE_LABELS[role] || 'ข้าราชการครู';
     }
@@ -2424,6 +2581,15 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getDateISOOffset(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(daysOffset || 0));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function getActiveLeaveForUserOnDate(userId, dateISO) {
       if (!userId || !dateISO) return null;
       return (state.leaveRequests || []).find((req) => {
@@ -2433,6 +2599,16 @@
         const end = req.endDate || start;
         return dateISO >= start && dateISO <= end;
       }) || null;
+    }
+
+    function hasCheckedInToday(user, todayStr) {
+      if (!user) return false;
+      if (user.lastCheckInDate === todayStr && user.lastCheckInTime) return true;
+      return (state.logs || []).some(
+        (log) => String(log.staffId) === String(user.id) &&
+          log.type === 'CHECK_IN' &&
+          String(log.timestamp || '').startsWith(todayStr)
+      );
     }
 
     function renderAvatar(person, sizeClass = '') {
@@ -2505,7 +2681,7 @@
       const modeText = geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`;
 
       if (!realGpsCoords) {
-        return { distance: null, allowed: false, label: 'รอสัญญาณ GPS จากอุปกรณ์', modeText };
+        return { distance: null, allowed: false, label: gpsStatusMessage, modeText };
       }
 
       const dist = Math.round(haversineMeters(realGpsCoords.lat, realGpsCoords.lng, centerLat, centerLng));
@@ -2514,7 +2690,7 @@
           ? isPointInPolygon(realGpsCoords.lat, realGpsCoords.lng, poly)
           : dist <= radius;
 
-      return { distance: dist, allowed, label: 'พิกัด GPS จริง', modeText };
+      return { distance: dist, allowed, label: gpsStatusMessage, modeText };
     }
 
     function buildDefaultCuteMessage(tier, userName) {
@@ -2535,25 +2711,63 @@
         startMin: 0,
         endMin: 1439,
         points: 0,
-        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้อย่นอกเกณฑ์คะแนนที่ตั้งไว้ (0 คะแนน) 💕'
+        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ช่วงเวลานี้อยู่นอกเกณฑ์คะแนนที่ตั้งไว้ (0 คะแนน) 💕'
       };
     }
 
-    function requestDeviceGps() {
+    function requestDeviceGps(isManualRefresh = false) {
+      const btnRefresh = document.getElementById('btnRefreshGps');
       if (!navigator.geolocation) {
-        showToast('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ GPS');
+        gpsStatusMessage = 'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ GPS';
+        gpsIsError = true;
+        if (isManualRefresh) showToast(gpsStatusMessage);
+        renderAll();
         return;
       }
+
+      gpsStatusMessage = 'กำลังค้นหาและรีเฟรชพิกัด GPS...';
+      gpsIsError = true;
+      if (btnRefresh) {
+        btnRefresh.disabled = true;
+        btnRefresh.textContent = '⏳ กำลังจับพิกัด...';
+      }
+      renderAll();
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          realGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          realGpsCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: Math.round(pos.coords.accuracy || 0)
+          };
+          gpsStatusMessage = `พิกัด GPS ล่าสุด (${realGpsCoords.lat.toFixed(5)}, ${realGpsCoords.lng.toFixed(5)} • คลาดเคลื่อน ~${realGpsCoords.accuracy} ม.)`;
+          gpsIsError = false;
+          if (btnRefresh) {
+            btnRefresh.disabled = false;
+            btnRefresh.textContent = '📡 รีเฟรช GPS';
+          }
+          if (isManualRefresh) showToast('อัปเดตพิกัด GPS ล่าสุดเรียบร้อยแล้ว 📡');
           renderAll();
         },
-        () => {
-          showToast('ไม่สามารถดึงพิกัด GPS ได้ กรุณาอนุญาตการเข้าถึงตำแหน่งและใช้ลิงก์ https://');
+        (err) => {
+          if (err && err.code === 1) {
+            gpsStatusMessage = 'ถูกปฏิเสธสิทธิ์ตำแหน่ง กรุณาเปิดอนุญาต Location ในเบราว์เซอร์';
+          } else if (err && err.code === 2) {
+            gpsStatusMessage = 'ไม่สามารถรับสัญญาณ GPS/ตำแหน่งได้ กรุณาเปิด GPS บนอุปกรณ์';
+          } else if (err && err.code === 3) {
+            gpsStatusMessage = 'หมดเวลารอสัญญาณ GPS ลองกดปุ่ม "รีเฟรช GPS" อีกครั้ง';
+          } else {
+            gpsStatusMessage = 'ไม่สามารถดึงพิกัด GPS ได้ กรุณาอนุญาตตำแหน่งและใช้ลิงก์ https://';
+          }
+          gpsIsError = true;
+          if (btnRefresh) {
+            btnRefresh.disabled = false;
+            btnRefresh.textContent = '📡 รีเฟรช GPS';
+          }
+          if (isManualRefresh) showToast(gpsStatusMessage);
           renderAll();
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     }
 
@@ -2571,7 +2785,7 @@
       saveState();
       showToast(`ยินดีต้อนรับ ${found.name} ✨`);
       syncAuthView();
-      requestDeviceGps();
+      requestDeviceGps(false);
       renderAll();
       if (found.role === 'admin') fillSettingsForm();
     }
@@ -2621,7 +2835,9 @@
 
       const isAdmin = user.role === 'admin';
       const showLeaveTab = canViewLeaveApprovalTab(user);
+      const showExecSummary = canViewExecutiveSummary(user);
       document.getElementById('navLeaveApproval').classList.toggle('hidden', !showLeaveTab);
+      document.getElementById('navExecSummary').classList.toggle('hidden', !showExecSummary);
       document.getElementById('navAdminStaff').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
 
@@ -2645,6 +2861,10 @@
         showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น');
         return;
       }
+      if (tabName === 'exec-summary' && !canViewExecutiveSummary(user)) {
+        showToast('เฉพาะผู้อำนวยการและผู้ดูแลระบบ (Admin) เท่านั้น');
+        return;
+      }
       if (tabName === 'leave-approval' && !canViewLeaveApprovalTab(user)) {
         showToast('เฉพาะผู้ดูแลระบบ ผู้บริหาร และหัวหน้ากลุ่มบริหาร/กลุ่มสาระ');
         return;
@@ -2654,7 +2874,7 @@
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
 
-      ['checkin', 'leaderboard', 'profile', 'leave-approval', 'admin-staff', 'admin-settings'].forEach((t) => {
+      ['checkin', 'leaderboard', 'profile', 'leave-approval', 'exec-summary', 'admin-staff', 'admin-settings'].forEach((t) => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -2662,6 +2882,195 @@
       renderAll();
       if (tabName === 'profile' && user) fillMyProfileForm(user);
       if (tabName === 'admin-settings' && user?.role === 'admin') fillSettingsForm();
+    }
+
+    function initSummaryDateRangeIfEmpty() {
+      const startEl = document.getElementById('summaryStartDate');
+      const endEl = document.getElementById('summaryEndDate');
+      const presetEl = document.getElementById('summaryRangePreset');
+      if (!startEl || !endEl || !presetEl) return;
+
+      if (!startEl.value || !endEl.value) {
+        const preset = presetEl.value || 'week';
+        endEl.value = getDateISOOffset(0);
+        startEl.value = preset === 'month' ? getDateISOOffset(-29) : getDateISOOffset(-6);
+      }
+    }
+
+    function onSummaryRangePresetChange() {
+      const preset = document.getElementById('summaryRangePreset')?.value || 'week';
+      const startEl = document.getElementById('summaryStartDate');
+      const endEl = document.getElementById('summaryEndDate');
+      if (!startEl || !endEl) return;
+
+      if (preset === 'week') {
+        endEl.value = getDateISOOffset(0);
+        startEl.value = getDateISOOffset(-6);
+      } else if (preset === 'month') {
+        endEl.value = getDateISOOffset(0);
+        startEl.value = getDateISOOffset(-29);
+      }
+      renderExecutiveSummary();
+    }
+
+    function onCustomSummaryDateChange() {
+      const presetEl = document.getElementById('summaryRangePreset');
+      if (presetEl) presetEl.value = 'custom';
+      renderExecutiveSummary();
+    }
+
+    function extractLogDateISO(timestampStr) {
+      const match = String(timestampStr || '').match(/\d{4}-\d{2}-\d{2}/);
+      return match ? match[0] : '';
+    }
+
+    function computeExecutiveSummaryRows() {
+      initSummaryDateRangeIfEmpty();
+      let startDate = document.getElementById('summaryStartDate')?.value || getDateISOOffset(-6);
+      let endDate = document.getElementById('summaryEndDate')?.value || getDateISOOffset(0);
+      if (startDate > endDate) {
+        const tmp = startDate;
+        startDate = endDate;
+        endDate = tmp;
+      }
+
+      const activeTerm = getActiveTerm();
+      const mapByStaff = new Map();
+
+      (state.staff || []).forEach((person) => {
+        mapByStaff.set(person.id, {
+          staffId: person.id,
+          name: person.name,
+          position: person.position || '',
+          department: person.department || '-',
+          color: person.color || '#0284C7',
+          photoUrl: person.photoUrl || '',
+          checkInCount: 0,
+          checkOutCount: 0,
+          leaveCount: 0,
+          periodPointsDelta: 0,
+          currentTermPoints: getStaffTermPoints(person, activeTerm)
+        });
+      });
+
+      let totalCheckIn = 0;
+      let totalCheckOut = 0;
+      let totalLeave = 0;
+      let totalPointsDelta = 0;
+
+      (state.logs || []).forEach((log) => {
+        const logDate = extractLogDateISO(log.timestamp);
+        if (!logDate || logDate < startDate || logDate > endDate) return;
+
+        const entry = mapByStaff.get(log.staffId);
+        const delta = Number(log.pointsDelta) || 0;
+
+        if (log.type === 'CHECK_IN') {
+          totalCheckIn++;
+          if (entry) entry.checkInCount++;
+        } else if (log.type === 'CHECK_OUT') {
+          totalCheckOut++;
+          if (entry) entry.checkOutCount++;
+        } else if (log.type === 'LEAVE_REQUEST') {
+          totalLeave++;
+          if (entry) entry.leaveCount++;
+        }
+
+        if (log.type === 'CHECK_IN' || log.type === 'ADMIN_ADJUST') {
+          totalPointsDelta += delta;
+          if (entry) entry.periodPointsDelta += delta;
+        }
+      });
+
+      const rows = [...mapByStaff.values()].sort(
+        (a, b) => b.periodPointsDelta - a.periodPointsDelta || b.checkInCount - a.checkInCount
+      );
+
+      return {
+        startDate,
+        endDate,
+        totalCheckIn,
+        totalCheckOut,
+        totalLeave,
+        totalPointsDelta,
+        rows
+      };
+    }
+
+    function renderExecutiveSummary() {
+      const user = getCurrentUser();
+      const tbody = document.getElementById('executiveSummaryBody');
+      if (!tbody || !canViewExecutiveSummary(user)) return;
+
+      const summary = computeExecutiveSummaryRows();
+      document.getElementById('sumCheckInCount').textContent = String(summary.totalCheckIn);
+      document.getElementById('sumCheckOutCount').textContent = String(summary.totalCheckOut);
+      document.getElementById('sumLeaveCount').textContent = String(summary.totalLeave);
+      document.getElementById('sumPointsDelta').textContent = formatPointsText(summary.totalPointsDelta);
+      document.getElementById('sumPeriodLabel').textContent = `${summary.startDate} ถึง ${summary.endDate}`;
+
+      if (!summary.rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลบุคลากร</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = summary.rows
+        .map((r) => {
+          const deltaColor = r.periodPointsDelta > 0 ? 'var(--success)' : r.periodPointsDelta < 0 ? 'var(--danger)' : 'var(--text-muted)';
+          return `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${renderAvatar(r)}
+                  <div>
+                    <div style="font-weight:600;">${escapeHtml(r.name)}</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.position)}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${escapeHtml(r.department)}</td>
+              <td><strong>${r.checkInCount}</strong></td>
+              <td><strong>${r.checkOutCount}</strong></td>
+              <td><strong>${r.leaveCount}</strong></td>
+              <td style="font-weight:700; color:${deltaColor};">${formatPointsText(r.periodPointsDelta)}</td>
+              <td style="font-weight:700; color:var(--primary);">${r.currentTermPoints}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function exportSummaryCSV() {
+      const user = getCurrentUser();
+      if (!canViewExecutiveSummary(user)) {
+        showToast('เฉพาะผู้อำนวยการและผู้ดูแลระบบเท่านั้น');
+        return;
+      }
+      const summary = computeExecutiveSummaryRows();
+      const rows = [
+        ['ช่วงวันที่', `${summary.startDate} ถึง ${summary.endDate}`],
+        ['บุคลากร', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เช็กเข้า (ครั้ง)', 'เช็กออก (ครั้ง)', 'แจ้งลา/ราชการ (ครั้ง)', 'คะแนนเปลี่ยนแปลงช่วงนี้', 'คะแนนสะสมเทอมปัจจุบัน']
+      ];
+      summary.rows.forEach((r) => {
+        rows.push([
+          r.name,
+          r.department,
+          r.checkInCount,
+          r.checkOutCount,
+          r.leaveCount,
+          r.periodPointsDelta,
+          r.currentTermPoints
+        ]);
+      });
+
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `executive-summary-${summary.startDate}-to-${summary.endDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function createAndStartNewTerm() {
@@ -3072,9 +3481,11 @@
     }
 
     async function performCheckIn() {
+      if (isSubmittingCheckIn) return;
       const user = getCurrentUser();
       if (!user) return;
       const todayStr = getTodayISO();
+
       const holiday = getHolidayOnDate(todayStr);
       if (holiday) {
         showToast(`วันนี้เป็น${holiday.title} งดการเช็กชื่อครับ 🗓️`);
@@ -3087,72 +3498,87 @@
         return;
       }
 
+      if (hasCheckedInToday(user, todayStr)) {
+        showToast(`วันนี้คุณเช็กเข้าโรงเรียนไปแล้ว${user.lastCheckInTime ? 'เมื่อเวลา ' + user.lastCheckInTime : ''} (ไม่สามารถเช็กซ้ำได้)`);
+        renderAll();
+        return;
+      }
+
       const loc = getLocationStatus();
       if (!loc.allowed) {
         showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
         return;
       }
 
-      const now = new Date();
-      const mins = now.getHours() * 60 + now.getMinutes();
-      const tier = getTierForMinutes(mins);
-      const pts = Number(tier.points) || 0;
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
-      const activeTerm = getActiveTerm();
-      const timestamp = `${todayStr} ${timeStr}`;
-      const detail = `[เทอม ${activeTerm}] ${tier.label} • ห่าง ${loc.distance} ม.`;
+      isSubmittingCheckIn = true;
+      const btnIn = document.getElementById('btnCheckIn');
+      if (btnIn) btnIn.disabled = true;
 
-      const prevPoints = getStaffTermPoints(user, activeTerm);
-      const prevRank = getRankInfoForPoints(prevPoints).current;
-      const nextPoints = prevPoints + pts;
-      const nextRank = getRankInfoForPoints(nextPoints).current;
-      const promotedRank = nextRank.id !== prevRank.id && nextPoints > prevPoints ? nextRank : null;
+      try {
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const tier = getTierForMinutes(mins);
+        const pts = Number(tier.points) || 0;
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+        const activeTerm = getActiveTerm();
+        const timestamp = `${todayStr} ${timeStr}`;
+        const detail = `[เทอม ${activeTerm}] ${tier.label} • ห่าง ${loc.distance} ม.`;
 
-      setStaffTermPoints(user, nextPoints, activeTerm);
-      if (pts > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
-      user.lastCheckInDate = todayStr;
-      user.lastCheckInTime = timeStr;
+        const prevPoints = getStaffTermPoints(user, activeTerm);
+        const prevRank = getRankInfoForPoints(prevPoints).current;
+        const nextPoints = prevPoints + pts;
+        const nextRank = getRankInfoForPoints(nextPoints).current;
+        const promotedRank = nextRank.id !== prevRank.id && nextPoints > prevPoints ? nextRank : null;
 
-      state.logs.unshift({
-        id: 'log-' + Date.now(),
-        timestamp,
-        staffId: user.id,
-        staffName: user.name,
-        term: activeTerm,
-        type: 'CHECK_IN',
-        detail,
-        pointsDelta: pts
-      });
+        setStaffTermPoints(user, nextPoints, activeTerm);
+        if (pts > 0) user.earlyCount = (Number(user.earlyCount) || 0) + 1;
+        user.lastCheckInDate = todayStr;
+        user.lastCheckInTime = timeStr;
 
-      const cuteMsg = (tier.cuteMessage && tier.cuteMessage.trim())
-        ? tier.cuteMessage.trim()
-        : buildDefaultCuteMessage(tier, user.name);
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          timestamp,
+          staffId: user.id,
+          staffName: user.name,
+          term: activeTerm,
+          type: 'CHECK_IN',
+          detail,
+          pointsDelta: pts
+        });
 
-      const feedbackBox = document.getElementById('cuteCheckInFeedback');
-      const feedbackText = document.getElementById('cuteCheckInText');
-      if (feedbackBox && feedbackText) {
-        feedbackText.textContent = promotedRank
-          ? `${cuteMsg} 🎊 เลื่อนแรงก์ใหม่เป็น "${promotedRank.name}" แล้ว!`
-          : cuteMsg;
-        feedbackBox.classList.remove('hidden');
+        const cuteMsg = (tier.cuteMessage && tier.cuteMessage.trim())
+          ? tier.cuteMessage.trim()
+          : buildDefaultCuteMessage(tier, user.name);
+
+        const feedbackBox = document.getElementById('cuteCheckInFeedback');
+        const feedbackText = document.getElementById('cuteCheckInText');
+        if (feedbackBox && feedbackText) {
+          feedbackText.textContent = promotedRank
+            ? `${cuteMsg} 🎊 เลื่อนแรงก์ใหม่เป็น "${promotedRank.name}" แล้ว!`
+            : cuteMsg;
+          feedbackBox.classList.remove('hidden');
+        }
+
+        openCheckinResultModal(tier, pts, cuteMsg, promotedRank);
+
+        saveState();
+        renderAll();
+
+        await pushToGoogleSheet({
+          action: 'CHECK_IN',
+          staffId: user.id,
+          staffName: user.name,
+          activeTerm,
+          todayStr,
+          timeStr,
+          timestamp,
+          detail,
+          pointsDelta: pts
+        });
+      } finally {
+        isSubmittingCheckIn = false;
+        renderAll();
       }
-
-      openCheckinResultModal(tier, pts, cuteMsg, promotedRank);
-
-      saveState();
-      renderAll();
-
-      await pushToGoogleSheet({
-        action: 'CHECK_IN',
-        staffId: user.id,
-        staffName: user.name,
-        activeTerm,
-        todayStr,
-        timeStr,
-        timestamp,
-        detail,
-        pointsDelta: pts
-      });
     }
 
     async function performCheckOut() {
@@ -3232,6 +3658,7 @@
       const todayStr = getTodayISO();
       const holiday = getHolidayOnDate(todayStr);
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
+      const checkedInToday = hasCheckedInToday(user, todayStr);
       const now = new Date();
       const sortedStaff = [...state.staff].sort((a, b) => getStaffTermPoints(b, activeTerm) - getStaffTermPoints(a, activeTerm));
       const myRankPos = sortedStaff.findIndex((s) => s.id === user.id) + 1;
@@ -3288,9 +3715,9 @@
       } else if (activeLeave) {
         statusEl.textContent = activeLeave.leaveType;
         timeSubEl.textContent = `ยกเว้นไม่ต้องลงเวลา (${activeLeave.startDate} - ${activeLeave.endDate})`;
-      } else if (user.lastCheckInDate === todayStr && user.lastCheckInTime) {
+      } else if (checkedInToday) {
         statusEl.textContent = user.lastCheckOutTime ? 'เช็กออกแล้ว' : 'เช็กเข้าแล้ว';
-        timeSubEl.textContent = `เข้า ${user.lastCheckInTime}${user.lastCheckOutTime ? ' • ออก ' + user.lastCheckOutTime : ''}`;
+        timeSubEl.textContent = `เข้า ${user.lastCheckInTime || 'วันนี้'}${user.lastCheckOutTime ? ' • ออก ' + user.lastCheckOutTime : ''}`;
       } else {
         statusEl.textContent = 'ยังไม่เช็กอิน';
         timeSubEl.textContent = 'รอลงเวลาเข้าโรงเรียน';
@@ -3298,8 +3725,8 @@
 
       document.getElementById('distanceStat').textContent = loc.distance !== null ? `${loc.distance} ม.` : 'รอ GPS';
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
-      document.getElementById('previewPointsStat').textContent = holiday ? 'งดเช็กชื่อ' : activeLeave ? 'ยกเว้น' : formatPointsText(activeTier.points);
-      document.getElementById('previewTierText').textContent = holiday ? holiday.title : activeLeave ? `แจ้ง${activeLeave.leaveType}วันนี้` : activeTier.label;
+      document.getElementById('previewPointsStat').textContent = holiday ? 'งดเช็กชื่อ' : activeLeave ? 'ยกเว้น' : checkedInToday ? 'เช็กเข้าแล้ว' : formatPointsText(activeTier.points);
+      document.getElementById('previewTierText').textContent = holiday ? holiday.title : activeLeave ? `แจ้ง${activeLeave.leaveType}วันนี้` : checkedInToday ? 'ลงเวลาเข้าของวันนี้เรียบร้อยแล้ว' : activeTier.label;
 
       const banner = document.getElementById('locationBanner');
       const bannerTitle = document.getElementById('locationBannerTitle');
@@ -3329,12 +3756,14 @@
           bannerTitle.textContent = `⛔ ยังไม่อยู่ในพื้นที่เช็กชื่อ (${loc.label})`;
           bannerDesc.textContent =
             loc.distance !== null
-              ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด`
+              ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด (ห่าง ${loc.distance} ม.)`
               : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
         }
-        document.getElementById('btnCheckIn').disabled = !loc.allowed;
+        document.getElementById('btnCheckIn').disabled = !loc.allowed || checkedInToday || isSubmittingCheckIn;
         document.getElementById('btnCheckOut').disabled = !loc.allowed;
-        document.getElementById('checkInSubLabel').textContent = `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
+        document.getElementById('checkInSubLabel').textContent = checkedInToday
+          ? `เช็กเข้าแล้ว (${user.lastCheckInTime || 'วันนี้'})`
+          : `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
       }
 
       document.getElementById('tierListContainer').innerHTML = (state.settings.tiers || [])
@@ -3396,6 +3825,9 @@
       fillMyProfileForm(user);
       if (canViewLeaveApprovalTab(user)) {
         renderLeaveApprovalTable();
+      }
+      if (canViewExecutiveSummary(user)) {
+        renderExecutiveSummary();
       }
       if (user.role === 'admin') {
         renderAdminStaffTable();
@@ -4239,6 +4671,9 @@
           .join('');
       }
 
+      document.getElementById('setSystemVersion').value = state.settings.systemVersion || 'Ver 2.5';
+      document.getElementById('setVersionNotice').value = state.settings.versionNotice || '';
+
       document.getElementById('setFestivalTheme').value = state.settings.festivalTheme || 'default';
       document.getElementById('setThemeEffectLevel').value = state.settings.themeEffectLevel || 'normal';
       document.getElementById('setThemeStartDate').value = state.settings.themeStartDate || '';
@@ -4504,29 +4939,28 @@
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          draftPolygon.push({
-            lat: Number(pos.coords.latitude.toFixed(6)),
-            lng: Number(pos.coords.longitude.toFixed(6))
-          });
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          draftPolygon.push({ lat, lng });
           state.settings.polygon = structuredClone(draftPolygon);
           saveState();
           renderPolygonEditor();
-          showToast('เพิ่มพิกัด GPS จุดปัจจุบันเป็นจุดมุมเส้นรอบวงแล้ว');
+          showToast(`เพิ่มพิกัดจุดที่ยืนอยู่ (${lat}, ${lng}) เป็นจุดมุมแล้ว`);
         },
-        () => showToast('ไม่สามารถดึงพิกัด GPS ได้')
+        () => showToast('ไม่สามารถดึงพิกัด GPS ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง'),
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
     function removePolygonVertex(index) {
       if (draftPolygon.length <= 3) {
-        showToast('เส้นรอบวงพื้นที่ต้องมีอย่างน้อย 3 จุดมุม');
+        showToast('เส้นรอบวงพื้นที่ต้องมีจุดมุมอย่างน้อย 3 จุด');
         return;
       }
       draftPolygon.splice(index, 1);
       state.settings.polygon = structuredClone(draftPolygon);
       saveState();
       renderPolygonEditor();
-      showToast('ลบจุดมุมเรียบร้อยแล้ว');
     }
 
     function resetPolygonSample() {
@@ -4534,66 +4968,80 @@
       state.settings.polygon = structuredClone(draftPolygon);
       saveState();
       renderPolygonEditor();
-      showToast('คืนค่าจุดมุมตัวอย่างเรียบร้อยแล้ว');
+      showToast('คืนค่าตัวอย่างเส้นรอบวงพื้นที่แล้ว');
     }
 
     function renderPolygonCanvas() {
       const canvas = document.getElementById('polygonPreviewCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
+      const w = canvas.width;
+      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
       ctx.strokeStyle = '#E2E8F0';
       ctx.lineWidth = 1;
-      for (let x = 24; x < w; x += 24) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      for (let gx = 24; gx < w; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
       }
-      for (let y = 24; y < h; y += 24) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      for (let gy = 24; gy < h; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
       }
 
-      if (!draftPolygon || draftPolygon.length < 2) return;
+      if (!draftPolygon.length) return;
 
-      const lats = draftPolygon.map((p) => Number(p.lat));
-      const lngs = draftPolygon.map((p) => Number(p.lng));
-      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      const allPts = [...draftPolygon];
+      if (realGpsCoords) allPts.push(realGpsCoords);
+
+      const lats = allPts.map((p) => Number(p.lat));
+      const lngs = allPts.map((p) => Number(p.lng));
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs);
+      const maxLng = Math.max(...lngs);
       const pad = 28;
-      const spanLat = Math.max(maxLat - minLat, 0.0001);
-      const spanLng = Math.max(maxLng - minLng, 0.0001);
+      const spanLng = Math.max(maxLng - minLng, 0.0004);
+      const spanLat = Math.max(maxLat - minLat, 0.0004);
 
-      const toXY = (pt) => {
-        const nx = (Number(pt.lng) - minLng) / spanLng;
-        const ny = (Number(pt.lat) - minLat) / spanLat;
-        const x = pad + nx * (w - pad * 2);
-        const y = h - pad - ny * (h - pad * 2);
-        return { x, y };
-      };
+      const toXY = (pt) => ({
+        x: pad + ((Number(pt.lng) - minLng) / spanLng) * (w - pad * 2),
+        y: h - pad - ((Number(pt.lat) - minLat) / spanLat) * (h - pad * 2)
+      });
 
-      const pts = draftPolygon.map(toXY);
       ctx.beginPath();
-      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      draftPolygon.forEach((pt, idx) => {
+        const { x, y } = toXY(pt);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
       ctx.closePath();
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
       ctx.fill();
       ctx.strokeStyle = '#0284C7';
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      pts.forEach((p, idx) => {
+      draftPolygon.forEach((pt, idx) => {
+        const { x, y } = toXY(pt);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#F59E0B';
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0369A1';
         ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#1E293B';
         ctx.font = '600 11px Prompt, sans-serif';
-        ctx.fillText(`จุด ${idx + 1}`, p.x + 8, p.y - 4);
+        ctx.fillStyle = '#0F172A';
+        ctx.fillText(`จุด ${idx + 1}`, x + 7, y + 4);
       });
+
+      if (realGpsCoords) {
+        const me = toXY(realGpsCoords);
+        const inside = isPointInPolygon(realGpsCoords.lat, realGpsCoords.lng, draftPolygon);
+        ctx.beginPath();
+        ctx.arc(me.x, me.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = inside ? '#059669' : '#E11D48';
+        ctx.fill();
+        ctx.font = '700 11px Prompt, sans-serif';
+        ctx.fillText('GPS ปัจจุบัน', me.x + 8, me.y - 6);
+      }
     }
 
     function handleSchoolLogoUpload(e) {
@@ -4601,75 +5049,68 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const preview = document.getElementById('setLogoPreview');
-        if (preview) {
-          preview.dataset.fallbackApplied = '';
-          preview.src = ev.target.result;
-        }
-        showToast('แสดงตัวอย่างรูปภาพแล้ว แนะนำให้อัปโหลดไฟล์ชื่อ logo.png ไว้ที่โฟลเดอร์หลักเพื่อให้ทุกเครื่องเห็นเหมือนกันครับ');
+        document.getElementById('setLogoPreview').src = ev.target.result;
+        showToast('โลโก้หลักของระบบถูกตั้งค่าเป็นไฟล์ logo.png เพื่อให้แสดงตรงกันทุกเครื่อง');
       };
       reader.readAsDataURL(file);
     }
 
     async function handleSaveSettings(e) {
       e.preventDefault();
-      const geofenceMode = document.getElementById('setGeofenceMode').value;
-      if (geofenceMode === 'polygon' && draftPolygon.length < 3) {
-        showToast('กรุณากำหนดจุดมุมเส้นรอบวงอย่างน้อย 3 จุด');
+      if (draftPolygon.length < 3) {
+        showToast('เส้นรอบวงพื้นที่โรงเรียนต้องมีจุดมุมอย่างน้อย 3 จุด');
         return;
       }
 
-      const parsedTiers = readDraftTiersFromDom().map((t, i) => normalizeTier(t, i));
-      if (!parsedTiers.length) {
-        showToast('กรุณากำหนดเกณฑ์ช่วงเวลาอย่างน้อย 1 ช่วง');
-        return;
+      const updatedTiers = readDraftTiersFromDom();
+      for (let i = 0; i < updatedTiers.length; i++) {
+        if (updatedTiers[i].startMin > updatedTiers[i].endMin) {
+          showToast(`ช่วงเวลาที่ ${i + 1} (${updatedTiers[i].label}) เวลาเริ่มต้นต้องไม่มากกว่าเวลาสิ้นสุด`);
+          return;
+        }
       }
 
-      const parsedRanks = readDraftRanksFromDom()
-        .map((r, i) => normalizeRank(r, i))
-        .sort((a, b) => a.minPoints - b.minPoints);
-      if (!parsedRanks.length) {
-        showToast('กรุณากำหนดระดับแรงก์อย่างน้อย 1 ระดับ');
-        return;
-      }
+      const updatedRanks = readDraftRanksFromDom().sort((a, b) => a.minPoints - b.minPoints);
+      const sysVer = (document.getElementById('setSystemVersion').value || '').trim() || 'Ver 2.5';
+      const verNotice = (document.getElementById('setVersionNotice').value || '').trim();
 
       state.settings.webAppUrl = DEFAULT_GOOGLE_SHEET_URL;
-      state.settings.schoolName = document.getElementById('setSchoolName').value.trim();
-      state.settings.logoDataUrl = 'logo.png';
-      state.settings.festivalTheme = document.getElementById('setFestivalTheme')?.value || 'default';
-      state.settings.themeEffectLevel = document.getElementById('setThemeEffectLevel')?.value || 'normal';
-      state.settings.themeStartDate = document.getElementById('setThemeStartDate')?.value || '';
-      state.settings.themeEndDate = document.getElementById('setThemeEndDate')?.value || '';
-      state.settings.festivalBannerText = (document.getElementById('setFestivalBannerText')?.value || '').trim();
-      state.settings.holidays = normalizeHolidays(state.settings.holidays);
-      state.settings.geofenceMode = geofenceMode;
+      state.settings.systemVersion = sysVer;
+      state.settings.versionNotice = verNotice;
+      state.settings.festivalTheme = document.getElementById('setFestivalTheme').value || 'default';
+      state.settings.themeEffectLevel = document.getElementById('setThemeEffectLevel').value || 'normal';
+      state.settings.themeStartDate = document.getElementById('setThemeStartDate').value || '';
+      state.settings.themeEndDate = document.getElementById('setThemeEndDate').value || '';
+      state.settings.festivalBannerText = document.getElementById('setFestivalBannerText').value.trim();
+
+      state.settings.schoolName = document.getElementById('setSchoolName').value.trim() || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
+      state.settings.logoDataUrl = './logo.png';
+      state.settings.geofenceMode = document.getElementById('setGeofenceMode').value;
       state.settings.polygon = structuredClone(draftPolygon);
-      state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat;
-      state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng;
+      state.settings.schoolLat = parseFloat(document.getElementById('setLat').value) || 8.43045;
+      state.settings.schoolLng = parseFloat(document.getElementById('setLng').value) || 99.96315;
       state.settings.allowedRadius = parseInt(document.getElementById('setRadius').value, 10) || 150;
-      state.settings.tiers = parsedTiers;
-      state.settings.ranks = parsedRanks;
-      draftTiers = structuredClone(parsedTiers);
-      draftRanks = structuredClone(parsedRanks);
+      state.settings.tiers = updatedTiers;
+      state.settings.ranks = updatedRanks;
+      draftTiers = structuredClone(updatedTiers);
+      draftRanks = structuredClone(updatedRanks);
 
       saveState();
       applySchoolBranding();
       renderAll();
-      showToast('บันทึกการตั้งค่าระบบ ธีมเทศกาล เกณฑ์แรงก์ เกณฑ์เวลา และพื้นที่เรียบร้อยแล้ว ✨');
-
+      showToast('บันทึกการตั้งค่า Ver ประกาศ ธีมเทศกาล แรงก์ และเกณฑ์เวลาเรียบร้อยแล้ว 🎉');
       await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings });
-      await syncFromGoogleSheet(false);
     }
 
     function exportLogsCSV() {
-      const rows = [['วัน-เวลา', 'บุคลากร', 'ประเภท', 'รายละเอียด', 'คะแนน']];
-      state.logs.forEach((l) => rows.push([l.timestamp, l.staffName, l.type, l.detail, l.pointsDelta]));
-      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const headers = ['วัน-เวลา', 'บุคลากร', 'ประเภท', 'รายละเอียด', 'คะแนนที่เปลี่ยนแปลง'];
+      const rows = state.logs.map((l) => [l.timestamp, l.staffName, l.type, l.detail, l.pointsDelta]);
+      const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'checkin-logs.csv';
+      a.download = `attendance-logs-${getTodayISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -4679,10 +5120,9 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tkw-checkin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `school-checkin-backup-${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว');
     }
 
     function restoreAllDataJSON(e) {
@@ -4693,87 +5133,59 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.staff || !parsed.settings) throw new Error('Invalid format');
-          const activeTerm = (parsed.settings?.activeTerm && String(parsed.settings.activeTerm).trim()) || '2/2569';
           state = {
             ...structuredClone(DEFAULT_STATE),
             ...parsed,
-            leaveRequests: Array.isArray(parsed.leaveRequests)
-              ? parsed.leaveRequests.map((r) => ({ ...r, status: normalizeLeaveStatus(r.status) }))
-              : [],
             settings: {
               ...structuredClone(DEFAULT_STATE.settings),
-              ...parsed.settings,
+              ...(parsed.settings || {}),
               webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
-              logoDataUrl: 'logo.png',
-              activeTerm,
-              terms: Array.isArray(parsed.settings.terms) && parsed.settings.terms.length > 0
-                ? [...new Set([activeTerm, ...parsed.settings.terms])]
-                : [activeTerm],
-              festivalTheme: parsed.settings.festivalTheme || 'default',
-              themeEffectLevel: parsed.settings.themeEffectLevel || 'normal',
-              themeStartDate: parsed.settings.themeStartDate || '',
-              themeEndDate: parsed.settings.themeEndDate || '',
-              festivalBannerText: parsed.settings.festivalBannerText || '',
-              ranks: Array.isArray(parsed.settings.ranks) && parsed.settings.ranks.length > 0
-                ? parsed.settings.ranks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints)
-                : structuredClone(DEFAULT_RANKS),
-              holidays: normalizeHolidays(parsed.settings.holidays),
-              tiers: Array.isArray(parsed.settings.tiers) && parsed.settings.tiers.length > 0
-                ? parsed.settings.tiers.map((t, i) => normalizeTier(t, i))
-                : structuredClone(DEFAULT_TIERS)
+              logoDataUrl: './logo.png',
+              holidays: normalizeHolidays(parsed.settings?.holidays),
+              ranks: (parsed.settings?.ranks || DEFAULT_RANKS).map((r, i) => normalizeRank(r, i)),
+              tiers: (parsed.settings?.tiers || DEFAULT_TIERS).map((t, i) => normalizeTier(t, i))
             }
           };
           ensureUniqueStaffIds();
-          draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
-          draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
-          draftRanks = getSortedRanks();
           saveState();
           syncAuthView();
           renderAll();
-          if (getCurrentUser()?.role === 'admin') fillSettingsForm();
-          showToast('กู้คืนข้อมูลเรียบร้อยแล้ว');
-          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+          showToast('กู้คืนข้อมูลทั้งหมดเรียบร้อยแล้ว');
+          await pushToGoogleSheet({ action: 'RESTORE_ALL', state });
         } catch (err) {
-          showToast('ไฟล์สำรองไม่ถูกต้อง');
+          showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง');
         }
       };
       reader.readAsText(file);
     }
 
-    function resetSystemToDefault() {
-      if (!confirm('ยืนยันการรีเซ็ตข้อมูลในเครื่องนี้กลับเป็นค่าเริ่มต้น (เหลือเฉพาะ admin) ใช่หรือไม่?')) return;
+    async function resetSystemToDefault() {
+      if (!confirm('ยืนยันรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
+      localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
-      draftPolygon = structuredClone(DEFAULT_POLYGON);
-      draftTiers = structuredClone(DEFAULT_TIERS);
-      draftRanks = getSortedRanks();
       saveState();
       syncAuthView();
-      renderAll();
-      if (getCurrentUser()?.role === 'admin') fillSettingsForm();
-      showToast('รีเซ็ตระบบในเครื่องนี้เรียบร้อยแล้ว');
+      showToast('รีเซ็ตระบบกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+      await pushToGoogleSheet({ action: 'RESTORE_ALL', state });
     }
 
-    (function initLeaveDefaultDates() {
-      const today = getTodayISO();
-      const s = document.getElementById('leaveStartDate');
-      const e = document.getElementById('leaveEndDate');
-      if (s && !s.value) s.value = today;
-      if (e && !e.value) e.value = today;
-      const h = document.getElementById('holidayDateInput');
-      if (h && !h.value) h.value = today;
+    (function init() {
+      const todayISO = getTodayISO();
+      const startInput = document.getElementById('leaveStartDate');
+      const endInput = document.getElementById('leaveEndDate');
+      if (startInput) startInput.value = todayISO;
+      if (endInput) endInput.value = todayISO;
+
+      applySchoolBranding();
+      syncAuthView();
+      if (getCurrentUser()) {
+        requestDeviceGps(false);
+        renderAll();
+      }
+      syncFromGoogleSheet(false);
+      setInterval(updateClockOnly, 1000);
+      setInterval(() => syncFromGoogleSheet(false), 60000);
     })();
-
-    applySchoolBranding();
-    syncAuthView();
-    syncFromGoogleSheet(false);
-    if (getCurrentUser()) {
-      requestDeviceGps();
-      renderAll();
-      if (getCurrentUser().role === 'admin') fillSettingsForm();
-    }
-    setInterval(() => {
-      updateClockOnly();
-    }, 1000);
   </script>
 </body>
 </html>
