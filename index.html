@@ -1574,6 +1574,7 @@
               <option value="finance_officer">เจ้าหน้าที่การเงิน</option>
               <option value="supply_officer">เจ้าหน้าที่พัสดุ</option>
               <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+              <option value="student_teacher">นักศึกษาฝึกสอน</option>
             </select>
           </div>
         </div>
@@ -1692,7 +1693,8 @@
       quota_employee: 'โควตาจ้าง',
       admin_officer: 'เจ้าหน้าที่ ธุรการ',
       finance_officer: 'เจ้าหน้าที่การเงิน',
-      supply_officer: 'เจ้าหน้าที่พัสดุ'
+      supply_officer: 'เจ้าหน้าที่พัสดุ',
+      student_teacher: 'นักศึกษาฝึกสอน'
     };
 
     const HEAD_ROLES = [
@@ -4331,6 +4333,7 @@
       if (val.includes('ธุรการ')) return 'admin_officer';
       if (val.includes('การเงิน')) return 'finance_officer';
       if (val.includes('พัสดุ')) return 'supply_officer';
+      if (val.includes('นักศึกษาฝึกสอน') || val.includes('ฝึกสอน')) return 'student_teacher';
       return 'gov_teacher';
     }
 
