@@ -1150,7 +1150,7 @@
             </div>
           </div>
 
-          <div class="stats-grid" style="margin-bottom:16px;">
+          <div class="stats-grid" style="margin-bottom:16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
             <div class="stat-card">
               <div class="stat-label">จำนวนครั้งที่เช็กเข้า</div>
               <div id="sumCheckInCount" class="stat-value">0</div>
@@ -1162,9 +1162,14 @@
               <div class="stat-hint">บันทึกเวลากลับ</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">รายการลา / ไปราชการ</div>
-              <div id="sumLeaveCount" class="stat-value" style="color:var(--violet);">0</div>
-              <div class="stat-hint">คำขอในช่วงเวลา</div>
+              <div class="stat-label">แจ้งลากิจ / ลาป่วย</div>
+              <div id="sumLeaveOnlyCount" class="stat-value" style="color:var(--violet);">0</div>
+              <div class="stat-hint">คำขอลากิจ/ลาป่วยในช่วงเวลา</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">แจ้งไปราชการ</div>
+              <div id="sumOfficialTripCount" class="stat-value" style="color:var(--primary);">0</div>
+              <div class="stat-hint">คำขอไปราชการในช่วงเวลา</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">คะแนนรวมในช่วงเวลา</div>
@@ -1181,7 +1186,8 @@
                   <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
                   <th>เช็กเข้า (ครั้ง)</th>
                   <th>เช็กออก (ครั้ง)</th>
-                  <th>แจ้งลา/ราชการ (ครั้ง)</th>
+                  <th>ลากิจ / ลาป่วย (ครั้ง)</th>
+                  <th>ไปราชการ (ครั้ง)</th>
                   <th>คะแนนเปลี่ยนแปลงช่วงนี้</th>
                   <th>คะแนนสะสมเทอมปัจจุบัน</th>
                 </tr>
@@ -2927,6 +2933,15 @@
       return match ? match[0] : '';
     }
 
+    function isOfficialTripEntry(textOrObj) {
+      if (typeof textOrObj === 'object' && textOrObj !== null) {
+        const leaveType = String(textOrObj.leaveType || '').trim();
+        if (leaveType.includes('ไปราชการ')) return true;
+        return String(textOrObj.detail || '').includes('ไปราชการ');
+      }
+      return String(textOrObj || '').includes('ไปราชการ');
+    }
+
     function computeExecutiveSummaryRows() {
       initSummaryDateRangeIfEmpty();
       let startDate = document.getElementById('summaryStartDate')?.value || getDateISOOffset(-6);
@@ -2950,7 +2965,8 @@
           photoUrl: person.photoUrl || '',
           checkInCount: 0,
           checkOutCount: 0,
-          leaveCount: 0,
+          leaveOnlyCount: 0,
+          officialTripCount: 0,
           periodPointsDelta: 0,
           currentTermPoints: getStaffTermPoints(person, activeTerm)
         });
@@ -2958,7 +2974,8 @@
 
       let totalCheckIn = 0;
       let totalCheckOut = 0;
-      let totalLeave = 0;
+      let totalLeaveOnly = 0;
+      let totalOfficialTrip = 0;
       let totalPointsDelta = 0;
 
       (state.logs || []).forEach((log) => {
@@ -2975,8 +2992,13 @@
           totalCheckOut++;
           if (entry) entry.checkOutCount++;
         } else if (log.type === 'LEAVE_REQUEST') {
-          totalLeave++;
-          if (entry) entry.leaveCount++;
+          if (isOfficialTripEntry(log)) {
+            totalOfficialTrip++;
+            if (entry) entry.officialTripCount++;
+          } else {
+            totalLeaveOnly++;
+            if (entry) entry.leaveOnlyCount++;
+          }
         }
 
         if (log.type === 'CHECK_IN' || log.type === 'ADMIN_ADJUST') {
@@ -2994,7 +3016,8 @@
         endDate,
         totalCheckIn,
         totalCheckOut,
-        totalLeave,
+        totalLeaveOnly,
+        totalOfficialTrip,
         totalPointsDelta,
         rows
       };
@@ -3008,12 +3031,17 @@
       const summary = computeExecutiveSummaryRows();
       document.getElementById('sumCheckInCount').textContent = String(summary.totalCheckIn);
       document.getElementById('sumCheckOutCount').textContent = String(summary.totalCheckOut);
-      document.getElementById('sumLeaveCount').textContent = String(summary.totalLeave);
+      if (document.getElementById('sumLeaveOnlyCount')) {
+        document.getElementById('sumLeaveOnlyCount').textContent = String(summary.totalLeaveOnly);
+      }
+      if (document.getElementById('sumOfficialTripCount')) {
+        document.getElementById('sumOfficialTripCount').textContent = String(summary.totalOfficialTrip);
+      }
       document.getElementById('sumPointsDelta').textContent = formatPointsText(summary.totalPointsDelta);
       document.getElementById('sumPeriodLabel').textContent = `${summary.startDate} ถึง ${summary.endDate}`;
 
       if (!summary.rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลบุคลากร</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลบุคลากร</td></tr>`;
         return;
       }
 
@@ -3034,7 +3062,8 @@
               <td>${escapeHtml(r.department)}</td>
               <td><strong>${r.checkInCount}</strong></td>
               <td><strong>${r.checkOutCount}</strong></td>
-              <td><strong>${r.leaveCount}</strong></td>
+              <td><strong>${r.leaveOnlyCount}</strong></td>
+              <td><strong>${r.officialTripCount}</strong></td>
               <td style="font-weight:700; color:${deltaColor};">${formatPointsText(r.periodPointsDelta)}</td>
               <td style="font-weight:700; color:var(--primary);">${r.currentTermPoints}</td>
             </tr>
@@ -3052,7 +3081,7 @@
       const summary = computeExecutiveSummaryRows();
       const rows = [
         ['ช่วงวันที่', `${summary.startDate} ถึง ${summary.endDate}`],
-        ['บุคลากร', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เช็กเข้า (ครั้ง)', 'เช็กออก (ครั้ง)', 'แจ้งลา/ราชการ (ครั้ง)', 'คะแนนเปลี่ยนแปลงช่วงนี้', 'คะแนนสะสมเทอมปัจจุบัน']
+        ['บุคลากร', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เช็กเข้า (ครั้ง)', 'เช็กออก (ครั้ง)', 'ลากิจ/ลาป่วย (ครั้ง)', 'ไปราชการ (ครั้ง)', 'คะแนนเปลี่ยนแปลงช่วงนี้', 'คะแนนสะสมเทอมปัจจุบัน']
       ];
       summary.rows.forEach((r) => {
         rows.push([
@@ -3060,7 +3089,8 @@
           r.department,
           r.checkInCount,
           r.checkOutCount,
-          r.leaveCount,
+          r.leaveOnlyCount,
+          r.officialTripCount,
           r.periodPointsDelta,
           r.currentTermPoints
         ]);
@@ -4445,7 +4475,13 @@
         document.getElementById('staffPosition').value = person.position || '';
         document.getElementById('staffDept').value = person.department || '';
         document.getElementById('staffPhone').value = person.phone || '';
-        document.getElementById('staffRole').value = ROLE_LABELS[person.role] ? person.role : 'gov_teacher';
+        const roleSelect = document.getElementById('staffRole');
+        const normalizedRole = Object.prototype.hasOwnProperty.call(ROLE_LABELS, person.role) ? person.role : 'gov_teacher';
+        roleSelect.value = normalizedRole;
+        if (roleSelect.value !== normalizedRole) {
+          const opt = [...roleSelect.options].find((o) => o.value === normalizedRole);
+          if (opt) opt.selected = true;
+        }
         document.getElementById('staffPoints').value = getStaffTermPoints(person, activeTerm);
         document.getElementById('staffColor').value = person.color || '#0284C7';
         tempModalPhotoUrl = person.photoUrl || '';
