@@ -2610,13 +2610,33 @@
       }) || null;
     }
 
+    function normalizeDateToISO(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const isoMatch = str.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+      const dmyMatch = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmyMatch) {
+        const day = String(dmyMatch[1]).padStart(2, '0');
+        const month = String(dmyMatch[2]).padStart(2, '0');
+        let year = parseInt(dmyMatch[3], 10);
+        if (year > 2400) year -= 543;
+        return `${year}-${month}-${day}`;
+      }
+      return '';
+    }
+
     function hasCheckedInToday(user, todayStr) {
-      if (!user) return false;
-      if (user.lastCheckInDate === todayStr && user.lastCheckInTime) return true;
+      if (!user || !todayStr) return false;
+      if (normalizeDateToISO(user.lastCheckInDate) === todayStr && String(user.lastCheckInTime || '').trim()) {
+        return true;
+      }
       return (state.logs || []).some(
-        (log) => String(log.staffId) === String(user.id) &&
+        (log) =>
+          String(log.staffId) === String(user.id) &&
           log.type === 'CHECK_IN' &&
-          String(log.timestamp || '').startsWith(todayStr)
+          normalizeDateToISO(log.timestamp) === todayStr
       );
     }
 
