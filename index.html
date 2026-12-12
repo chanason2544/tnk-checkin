@@ -2667,6 +2667,7 @@
       const todayISO = getTodayISO();
       const map = getDismissedPopupMap();
       if (map[`${user.id}::${popupId}`] === todayISO) {
+        modal.classList.remove('show');
         return;
       }
 
@@ -3055,6 +3056,11 @@
       requestDeviceGps(false);
       renderAll();
       if (found.role === 'admin') fillSettingsForm();
+      setTimeout(() => {
+        if (typeof maybeShowAdminBroadcastPopup === 'function') {
+          maybeShowAdminBroadcastPopup();
+        }
+      }, 150);
     }
 
     function logout() {
