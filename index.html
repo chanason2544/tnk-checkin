@@ -1278,7 +1278,8 @@
                   <input type="text" id="holidayTitleInput" class="form-control" placeholder="เช่น วันหยุดราชการ / วันหยุดพิเศษ" />
                 </div>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" id="btnToggleWeekendClosed" class="btn btn-amber btn-sm" onclick="toggleWeekendClosedSetting()">🗓️ หยุดเช็กชื่อเสาร์-อาทิตย์: เปิดอยู่</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="quickDeclareTodayHoliday()">📌 ประกาศวันนี้เป็นวันหยุดราชการ</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="addHolidayFromForm()">+ เพิ่มวันที่หยุด</button>
               </div>
@@ -1903,6 +1904,7 @@
         schoolLat: 8.43045,
         schoolLng: 99.96315,
         allowedRadius: 150,
+        weekendClosed: true,
         holidays: [],
         tiers: structuredClone(DEFAULT_TIERS)
       },
@@ -2079,10 +2081,36 @@
         .sort((a, b) => a.date.localeCompare(b.date));
     }
 
+    function isWeekendClosedEnabled() {
+      const val = state.settings?.weekendClosed;
+      if (val === undefined || val === null || val === '') return true;
+      return val === true || String(val).toLowerCase() === 'true';
+    }
+
+    function isWeekendDateISO(dateISO) {
+      if (!dateISO) return false;
+      const parts = String(dateISO).split('-');
+      if (parts.length !== 3) return false;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const day = d.getDay();
+      return day === 0 || day === 6;
+    }
+
     function getHolidayOnDate(dateISO) {
       if (!dateISO) return null;
       const holidays = normalizeHolidays(state.settings?.holidays);
-      return holidays.find((h) => h.date === dateISO) || null;
+      const found = holidays.find((h) => h.date === dateISO);
+      if (found) return found;
+      if (isWeekendClosedEnabled() && isWeekendDateISO(dateISO)) {
+        const parts = String(dateISO).split('-');
+        const day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+        return {
+          date: dateISO,
+          title: day === 0 ? 'วันหยุดสุดสัปดาห์ (วันอาทิตย์)' : 'วันหยุดสุดสัปดาห์ (วันเสาร์)',
+          isWeekend: true
+        };
+      }
+      return null;
     }
 
     function normalizeLeaveStatus(status) {
@@ -2197,6 +2225,7 @@
             themeEndDate: parsed.settings?.themeEndDate || '',
             festivalBannerText: parsed.settings?.festivalBannerText || '',
             ranks: rawRanks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints),
+            weekendClosed: parsed.settings?.weekendClosed !== undefined ? (parsed.settings.weekendClosed === true || String(parsed.settings.weekendClosed).toLowerCase() === 'true') : true,
             holidays: normalizeHolidays(parsed.settings?.holidays),
             polygon: Array.isArray(parsed.settings?.polygon) && parsed.settings.polygon.length >= 3
               ? parsed.settings.polygon
@@ -2282,6 +2311,7 @@
           themeEndDate: cloudData.settings.themeEndDate ?? state.settings.themeEndDate ?? '',
           festivalBannerText: cloudData.settings.festivalBannerText ?? state.settings.festivalBannerText ?? '',
           ranks: parsedRanks,
+          weekendClosed: cloudData.settings.weekendClosed !== undefined ? (cloudData.settings.weekendClosed === true || String(cloudData.settings.weekendClosed).toLowerCase() === 'true') : isWeekendClosedEnabled(),
           holidays: normalizeHolidays(cloudData.settings.holidays),
           schoolLat: Number(cloudData.settings.schoolLat) || state.settings.schoolLat,
           schoolLng: Number(cloudData.settings.schoolLng) || state.settings.schoolLng,
@@ -3220,6 +3250,44 @@
       });
     }
 
+    function updateWeekendButtonUI() {
+      const btn = document.getElementById('btnToggleWeekendClosed');
+      if (!btn) return;
+      const enabled = isWeekendClosedEnabled();
+      btn.textContent = enabled
+        ? '🗓️ หยุดเช็กชื่อเสาร์-อาทิตย์: เปิดอยู่ (คลิกเพื่อเปิดเช็กอิน)'
+        : '🗓️ หยุดเช็กชื่อเสาร์-อาทิตย์: ปิดอยู่ (คลิกเพื่อหยุดเสาร์-อาทิตย์)';
+      btn.className = enabled ? 'btn btn-amber btn-sm' : 'btn btn-outline btn-sm';
+    }
+
+    async function toggleWeekendClosedSetting() {
+      const nextVal = !isWeekendClosedEnabled();
+      state.settings.weekendClosed = nextVal;
+      const user = getCurrentUser();
+      const desc = nextVal
+        ? 'เปิดระบบหยุดการเช็กชื่ออัตโนมัติในวันเสาร์-อาทิตย์'
+        : 'ปิดการหยุดเช็กชื่อวันเสาร์-อาทิตย์ (อนุญาตให้เช็กชื่อวันเสาร์-อาทิตย์ได้)';
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${user?.name || 'Admin'})`,
+        staffId: user?.id || 'u-admin',
+        staffName: user?.name || 'ผู้ดูแลระบบ',
+        type: 'HOLIDAY_SETTING',
+        detail: desc,
+        pointsDelta: 0
+      };
+      state.logs.unshift(logEntry);
+      saveState();
+      updateWeekendButtonUI();
+      renderAll();
+      showToast(nextVal ? 'เปิดหยุดการเช็กชื่อวันเสาร์-อาทิตย์แล้ว 🗓️' : 'ปิดการหยุดเสาร์-อาทิตย์ (สามารถเช็กชื่อได้ตามปกติ)');
+      await pushToGoogleSheet({
+        action: 'SAVE_SETTINGS',
+        settings: state.settings,
+        logEntry
+      });
+    }
+
     async function persistHolidayList(nextHolidays, logDetailText) {
       const user = getCurrentUser();
       state.settings.holidays = normalizeHolidays(nextHolidays);
@@ -3282,6 +3350,7 @@
     }
 
     function renderHolidayList() {
+      updateWeekendButtonUI();
       const container = document.getElementById('holidayListContainer');
       if (!container) return;
       const list = normalizeHolidays(state.settings.holidays);
