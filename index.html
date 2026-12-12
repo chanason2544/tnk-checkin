@@ -869,7 +869,7 @@
               </button>
               <button type="button" id="btnCheckOut" class="checkin-btn out" onclick="performCheckOut()">
                 <span>🌇 เช็กออกโรงเรียน</span>
-                <span style="font-size:0.78rem; font-weight:400; color:var(--text-muted);">บันทึกเวลากลับ</span>
+                <span id="checkOutSubLabel" style="font-size:0.78rem; font-weight:400; color:var(--text-muted);">บันทึกเวลากลับ</span>
               </button>
             </div>
 
@@ -1296,13 +1296,36 @@
                 </p>
                 <div class="form-grid-2" style="margin-bottom:0;">
                   <div class="form-group" style="margin-bottom:8px;">
-                    <label class="form-label" for="setSystemVersion">เวอร์ชันระบบ (เช่น Ver 2.5 หรือ v2.5)</label>
-                    <input type="text" id="setSystemVersion" class="form-control" placeholder="เช่น Ver 2.5" />
+                    <label class="form-label" for="setSystemVersion">เวอร์ชันระบบ (เช่น Ver 2.6 หรือ v2.6)</label>
+                    <input type="text" id="setSystemVersion" class="form-control" placeholder="เช่น Ver 2.6" />
                   </div>
                   <div class="form-group" style="margin-bottom:8px;">
                     <label class="form-label" for="setVersionNotice">ข้อความแจ้งอัปเดตล่าสุด (เว้นว่างเพื่อซ่อนแถบประกาศ)</label>
                     <input type="text" id="setVersionNotice" class="form-control" placeholder="เช่น อัปเดตระบบกันเช็กชื่อซ้ำและแก้ไขปุ่มรีเฟรช GPS แล้ว" />
                   </div>
+                </div>
+              </div>
+
+              <div class="holiday-box" style="background:#FFFBEB; border-color:#FCD34D; margin-bottom:14px;">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <h3 class="card-title" style="font-size:0.98rem; color:#92400E;">📢 ป๊อปอัปแจ้งเตือนทุกเครื่องหลังล็อกอิน (สำหรับแอดมิน)</h3>
+                </div>
+                <p style="font-size:0.8rem; color:#78350F; margin-bottom:10px;">
+                  เมื่อเปิดใช้งานและบันทึก ระบบจะแสดงป๊อปอัปแจ้งเตือนให้บุคลากรทุกคนเห็นหลังล็อกอิน โดยเลือกกดปิดปกติ หรือกด "ไม่ต้องแจ้งเตือนในวันนี้อีก" ได้
+                </p>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label class="form-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="setAdminPopupEnabled" style="width:16px; height:16px;" />
+                    <span>เปิดแสดงป๊อปอัปแจ้งเตือนให้ทุกเครื่องหลังล็อกอิน</span>
+                  </label>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label class="form-label" for="setAdminPopupTitle">หัวข้อป๊อปอัปแจ้งเตือน</label>
+                  <input type="text" id="setAdminPopupTitle" class="form-control" placeholder="เช่น แจ้งปรับเกณฑ์เวลาเช็กอิน / ประชุมบุคลากร" />
+                </div>
+                <div class="form-group" style="margin-bottom:4px;">
+                  <label class="form-label" for="setAdminPopupMessage">ข้อความรายละเอียดที่ต้องการแจ้ง</label>
+                  <textarea id="setAdminPopupMessage" class="form-control" rows="3" placeholder="พิมพ์ข้อความแจ้งเตือนที่ต้องการให้เด้งขึ้นมาหลังล็อกอิน..."></textarea>
                 </div>
               </div>
 
@@ -1499,6 +1522,19 @@
       </div>
       <div id="checkinPopupMsg" class="checkin-popup-msg">ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ</div>
       <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" onclick="closeCheckinResultModal()">ตกลง / ปิด</button>
+    </div>
+  </div>
+
+  <div id="adminBroadcastModal" class="modal-backdrop">
+    <div class="modal-box checkin-popup-box" style="border-color:#7DD3FC;">
+      <div class="checkin-popup-icon">📢</div>
+      <div class="checkin-popup-tier">ประกาศแจ้งเตือนจากผู้ดูแลระบบ</div>
+      <h3 id="adminBroadcastTitle" style="font-size:1.2rem; font-weight:700; color:var(--text-main); margin-bottom:10px;">ประกาศสำคัญ</h3>
+      <div id="adminBroadcastMessage" class="checkin-popup-msg" style="background:#F0F9FF; border-color:#0284C7; color:#0F172A; text-align:left; white-space:pre-line;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn btn-outline" style="padding:11px;" onclick="dismissAdminBroadcast(false)">ปิดหน้าต่างนี้</button>
+        <button type="button" class="btn btn-primary" style="padding:11px;" onclick="dismissAdminBroadcast(true)">ไม่ต้องแจ้งเตือนในวันนี้อีก</button>
+      </div>
     </div>
   </div>
 
@@ -1889,8 +1925,12 @@
         webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
         schoolName: 'โรงเรียนท่านครญาณวโรภาสอุทิศ',
         logoDataUrl: './logo.png',
-        systemVersion: 'Ver 2.5',
+        systemVersion: 'Ver 2.6',
         versionNotice: '',
+        adminPopupEnabled: false,
+        adminPopupId: '',
+        adminPopupTitle: '',
+        adminPopupMessage: '',
         activeTerm: '2/2569',
         terms: ['2/2569'],
         ranks: structuredClone(DEFAULT_RANKS),
@@ -1923,7 +1963,11 @@
           termPoints: { '2/2569': 0 },
           earlyCount: 0,
           color: '#0284C7',
-          photoUrl: ''
+          photoUrl: '',
+          lastCheckInDate: '',
+          lastCheckInTime: '',
+          lastCheckOutDate: '',
+          lastCheckOutTime: ''
         }
       ],
       leaveRequests: [],
@@ -2215,8 +2259,12 @@
             ...(parsed.settings || {}),
             webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
             logoDataUrl: './logo.png',
-            systemVersion: parsed.settings?.systemVersion || 'Ver 2.5',
+            systemVersion: parsed.settings?.systemVersion || 'Ver 2.6',
             versionNotice: parsed.settings?.versionNotice || '',
+            adminPopupEnabled: parsed.settings?.adminPopupEnabled === true || String(parsed.settings?.adminPopupEnabled || '').toLowerCase() === 'true',
+            adminPopupId: String(parsed.settings?.adminPopupId || '').trim(),
+            adminPopupTitle: String(parsed.settings?.adminPopupTitle || '').trim(),
+            adminPopupMessage: String(parsed.settings?.adminPopupMessage || '').trim(),
             activeTerm,
             terms,
             festivalTheme: parsed.settings?.festivalTheme || 'default',
@@ -2301,8 +2349,14 @@
           ...cloudData.settings,
           webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
           logoDataUrl: './logo.png',
-          systemVersion: cloudData.settings.systemVersion ?? state.settings.systemVersion ?? 'Ver 2.5',
+          systemVersion: cloudData.settings.systemVersion ?? state.settings.systemVersion ?? 'Ver 2.6',
           versionNotice: cloudData.settings.versionNotice ?? state.settings.versionNotice ?? '',
+          adminPopupEnabled: cloudData.settings.adminPopupEnabled !== undefined
+            ? (cloudData.settings.adminPopupEnabled === true || String(cloudData.settings.adminPopupEnabled).toLowerCase() === 'true')
+            : Boolean(state.settings.adminPopupEnabled),
+          adminPopupId: cloudData.settings.adminPopupId !== undefined ? String(cloudData.settings.adminPopupId || '').trim() : String(state.settings.adminPopupId || '').trim(),
+          adminPopupTitle: cloudData.settings.adminPopupTitle !== undefined ? String(cloudData.settings.adminPopupTitle || '').trim() : String(state.settings.adminPopupTitle || '').trim(),
+          adminPopupMessage: cloudData.settings.adminPopupMessage !== undefined ? String(cloudData.settings.adminPopupMessage || '').trim() : String(state.settings.adminPopupMessage || '').trim(),
           activeTerm: cloudActiveTerm,
           terms: cloudTerms,
           festivalTheme: cloudData.settings.festivalTheme || state.settings.festivalTheme || 'default',
@@ -2328,17 +2382,27 @@
 
       if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
         const activeTerm = getActiveTerm();
+        const localById = {};
+        state.staff.forEach((st) => { localById[st.id] = st; });
         state.staff = cloudData.staff.map((s) => {
+          const prevLocal = localById[s.id] || {};
           const mergedTp = {
             ...(localTermPoints[s.id] || {}),
             ...(s.termPoints && typeof s.termPoints === 'object' ? s.termPoints : {})
           };
           mergedTp[activeTerm] = Number(s.points) || 0;
+          const cloudOutDate = normalizeDateToISO(s.lastCheckOutDate || '');
+          const localOutDate = normalizeDateToISO(prevLocal.lastCheckOutDate || '');
+          const chosenOutDate = cloudOutDate || localOutDate || '';
+          const chosenOutTime = String(s.lastCheckOutTime || '').trim() || String(prevLocal.lastCheckOutTime || '').trim() || '';
           return {
+            ...prevLocal,
             ...s,
             points: Number(s.points) || 0,
             termPoints: mergedTp,
-            photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || ''
+            photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || '',
+            lastCheckOutDate: chosenOutDate,
+            lastCheckOutTime: chosenOutTime
           };
         });
         ensureUniqueStaffIds();
@@ -2559,12 +2623,72 @@
       initFestivalCanvas(preset.mode, level);
     }
 
+    const DISMISSED_POPUP_KEY = 'TKW_DISMISSED_POPUP_V1';
+    let shownPopupSessionKey = '';
+
+    function getDismissedPopupMap() {
+      try {
+        const raw = localStorage.getItem(DISMISSED_POPUP_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function dismissAdminBroadcast(hideForToday = false) {
+      const modal = document.getElementById('adminBroadcastModal');
+      const user = getCurrentUser();
+      const popupId = String(state.settings?.adminPopupId || '').trim();
+      if (hideForToday && user && popupId) {
+        const map = getDismissedPopupMap();
+        map[`${user.id}::${popupId}`] = getTodayISO();
+        localStorage.setItem(DISMISSED_POPUP_KEY, JSON.stringify(map));
+        showToast('บันทึกแล้ว: วันนี้จะไม่เด้งป๊อปอัปแจ้งเตือนนี้อีกครับ');
+      }
+      if (modal) modal.classList.remove('show');
+    }
+
+    function maybeShowAdminBroadcastPopup() {
+      const user = getCurrentUser();
+      const modal = document.getElementById('adminBroadcastModal');
+      if (!user || !modal) return;
+
+      const enabled = state.settings?.adminPopupEnabled === true || String(state.settings?.adminPopupEnabled).toLowerCase() === 'true';
+      const popupId = String(state.settings?.adminPopupId || '').trim();
+      const title = String(state.settings?.adminPopupTitle || '').trim();
+      const msg = String(state.settings?.adminPopupMessage || '').trim();
+
+      if (!enabled || !popupId || (!title && !msg)) {
+        modal.classList.remove('show');
+        return;
+      }
+
+      const todayISO = getTodayISO();
+      const map = getDismissedPopupMap();
+      if (map[`${user.id}::${popupId}`] === todayISO) {
+        return;
+      }
+
+      const sessionKey = `${user.id}::${popupId}::${todayISO}`;
+      if (shownPopupSessionKey === sessionKey || modal.classList.contains('show')) {
+        return;
+      }
+
+      shownPopupSessionKey = sessionKey;
+      const titleEl = document.getElementById('adminBroadcastTitle');
+      const msgEl = document.getElementById('adminBroadcastMessage');
+      if (titleEl) titleEl.textContent = title || 'ประกาศแจ้งเตือนจากผู้ดูแลระบบ';
+      if (msgEl) msgEl.textContent = msg || 'มีประกาศแจ้งเตือนใหม่จากผู้ดูแลระบบ';
+      modal.classList.add('show');
+    }
+
     function renderVersionNoticeBar() {
       const bar = document.getElementById('versionNoticeBar');
       const tagEl = document.getElementById('versionNoticeTag');
       const headerVerEl = document.getElementById('headerVersionPill');
       const textEl = document.getElementById('versionNoticeText');
-      const ver = (state.settings?.systemVersion || '').trim() || 'Ver 2.5';
+      const ver = (state.settings?.systemVersion || '').trim() || 'Ver 2.6';
       const notice = (state.settings?.versionNotice || '').trim();
 
       if (headerVerEl) headerVerEl.textContent = `🔖 ${ver}`;
@@ -2681,6 +2805,64 @@
           log.type === 'CHECK_IN' &&
           normalizeDateToISO(log.timestamp) === todayStr
       );
+    }
+
+    function getCheckInWindowBounds() {
+      const tiers = Array.isArray(state.settings?.tiers) ? state.settings.tiers : [];
+      if (!tiers.length) return { startMin: 0, endMin: 1439, startStr: '00:00' };
+      const normalized = tiers.map((t, i) => normalizeTier(t, i));
+      const minStart = normalized.reduce((m, t) => Math.min(m, t.startMin), Infinity);
+      const maxEnd = normalized.reduce((m, t) => Math.max(m, t.endMin), -Infinity);
+      const safeStart = Number.isFinite(minStart) ? minStart : 0;
+      const safeEnd = Number.isFinite(maxEnd) ? maxEnd : 1439;
+      return {
+        startMin: safeStart,
+        endMin: safeEnd,
+        startStr: minutesToHHMM(safeStart)
+      };
+    }
+
+    function isWithinCheckInWindow(minutesNow) {
+      const { startMin, endMin } = getCheckInWindowBounds();
+      return minutesNow >= startMin && minutesNow <= endMin;
+    }
+
+    function getLatestCheckOutRecord(user) {
+      if (!user) return null;
+      const directDate = normalizeDateToISO(user.lastCheckOutDate);
+      const directTime = String(user.lastCheckOutTime || '').trim();
+      let latest = null;
+      if (directDate && directTime) {
+        latest = { dateISO: directDate, timeStr: directTime };
+      }
+      const logs = state.logs || [];
+      for (let i = 0; i < logs.length; i++) {
+        const log = logs[i];
+        if (String(log.staffId) === String(user.id) && log.type === 'CHECK_OUT') {
+          const dISO = normalizeDateToISO(log.timestamp);
+          const timeMatch = String(log.timestamp || '').match(/(\d{1,2}:\d{2}(?:\s*น\.)?)/);
+          const tStr = timeMatch ? timeMatch[1].trim() : directTime;
+          if (dISO && tStr) {
+            if (!latest || dISO > latest.dateISO) {
+              latest = { dateISO: dISO, timeStr: tStr };
+            }
+            break;
+          }
+        }
+      }
+      return latest;
+    }
+
+    function isCheckOutLocked(user, todayStr, minutesNow) {
+      const lastOut = getLatestCheckOutRecord(user);
+      if (!lastOut || !lastOut.dateISO) return false;
+      if (lastOut.dateISO === todayStr) {
+        return !isWithinCheckInWindow(minutesNow);
+      }
+      if (lastOut.dateISO < todayStr) {
+        return !isWithinCheckInWindow(minutesNow);
+      }
+      return true;
     }
 
     function getCheckInLockReason(user, todayStr) {
@@ -3374,6 +3556,7 @@
       e.preventDefault();
       const user = getCurrentUser();
       if (!user) return;
+      maybeShowAdminBroadcastPopup();
 
       const leaveType = document.getElementById('leaveTypeSelect').value;
       const startDate = document.getElementById('leaveStartDate').value;
@@ -3753,9 +3936,18 @@
 
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      if (isCheckOutLocked(user, todayStr, nowMins)) {
+        const win = getCheckInWindowBounds();
+        showToast(`คุณกดเช็กออกไปแล้วครับ ระบบจะเปิดให้กดใหม่อีกครั้งเมื่อถึงเกณฑ์เวลาเช็กเข้า (${win.startStr} น.)`);
+        renderAll();
+        return;
+      }
+
       const activeTerm = getActiveTerm();
       const timestamp = `${todayStr} ${timeStr}`;
       const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
+      user.lastCheckOutDate = todayStr;
       user.lastCheckOutTime = timeStr;
 
       state.logs.unshift({
@@ -3880,6 +4072,9 @@
       const bannerTitle = document.getElementById('locationBannerTitle');
       const bannerDesc = document.getElementById('locationBannerDesc');
 
+      const checkOutSubEl = document.getElementById('checkOutSubLabel');
+      const winBounds = getCheckInWindowBounds();
+
       if (holiday) {
         banner.className = 'status-banner holiday';
         bannerTitle.textContent = `🗓️ วันนี้เป็น "${holiday.title}" — งดการเช็กชื่อ`;
@@ -3887,6 +4082,7 @@
         document.getElementById('btnCheckIn').disabled = true;
         document.getElementById('btnCheckOut').disabled = true;
         document.getElementById('checkInSubLabel').textContent = `งดเช็กชื่อ (${holiday.title})`;
+        if (checkOutSubEl) checkOutSubEl.textContent = `งดเช็กชื่อ (${holiday.title})`;
       } else if (activeLeave) {
         banner.className = 'status-banner leave';
         bannerTitle.textContent = `🌸 วันนี้คุณมีรายการ "${activeLeave.leaveType}" — ยกเว้นไม่ต้องลงเวลา`;
@@ -3894,6 +4090,7 @@
         document.getElementById('btnCheckIn').disabled = true;
         document.getElementById('btnCheckOut').disabled = true;
         document.getElementById('checkInSubLabel').textContent = `ยกเว้นลงเวลา (${activeLeave.leaveType})`;
+        if (checkOutSubEl) checkOutSubEl.textContent = `ยกเว้นลงเวลา (${activeLeave.leaveType})`;
       } else {
         if (loc.allowed) {
           banner.className = 'status-banner ok';
@@ -3908,11 +4105,20 @@
               : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
         }
         const lockReason = getCheckInLockReason(user, todayStr);
+        const outLocked = isCheckOutLocked(user, todayStr, mins);
+        const lastOutRec = getLatestCheckOutRecord(user);
         document.getElementById('btnCheckIn').disabled = !loc.allowed || Boolean(lockReason) || isSubmittingCheckIn;
-        document.getElementById('btnCheckOut').disabled = !loc.allowed;
+        document.getElementById('btnCheckOut').disabled = !loc.allowed || outLocked;
         document.getElementById('checkInSubLabel').textContent = lockReason
           ? lockReason
           : `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
+        if (checkOutSubEl) {
+          if (outLocked) {
+            checkOutSubEl.textContent = `เช็กออกแล้ว${lastOutRec?.timeStr ? ' (' + lastOutRec.timeStr + ')' : ''} • เปิดอีกที ${winBounds.startStr} น.`;
+          } else {
+            checkOutSubEl.textContent = 'บันทึกเวลากลับ';
+          }
+        }
       }
 
       document.getElementById('tierListContainer').innerHTML = (state.settings.tiers || [])
@@ -4827,8 +5033,11 @@
           .join('');
       }
 
-      document.getElementById('setSystemVersion').value = state.settings.systemVersion || 'Ver 2.5';
+      document.getElementById('setSystemVersion').value = state.settings.systemVersion || 'Ver 2.6';
       document.getElementById('setVersionNotice').value = state.settings.versionNotice || '';
+      document.getElementById('setAdminPopupEnabled').checked = Boolean(state.settings.adminPopupEnabled);
+      document.getElementById('setAdminPopupTitle').value = state.settings.adminPopupTitle || '';
+      document.getElementById('setAdminPopupMessage').value = state.settings.adminPopupMessage || '';
 
       document.getElementById('setFestivalTheme').value = state.settings.festivalTheme || 'default';
       document.getElementById('setThemeEffectLevel').value = state.settings.themeEffectLevel || 'normal';
@@ -5227,12 +5436,28 @@
       }
 
       const updatedRanks = readDraftRanksFromDom().sort((a, b) => a.minPoints - b.minPoints);
-      const sysVer = (document.getElementById('setSystemVersion').value || '').trim() || 'Ver 2.5';
+      const sysVer = (document.getElementById('setSystemVersion').value || '').trim() || 'Ver 2.6';
       const verNotice = (document.getElementById('setVersionNotice').value || '').trim();
+      const popupEnabled = Boolean(document.getElementById('setAdminPopupEnabled').checked);
+      const popupTitle = (document.getElementById('setAdminPopupTitle').value || '').trim();
+      const popupMessage = (document.getElementById('setAdminPopupMessage').value || '').trim();
+      const prevContentSignature = `${String(state.settings.adminPopupTitle || '').trim()}||${String(state.settings.adminPopupMessage || '').trim()}`;
+      const nextContentSignature = `${popupTitle}||${popupMessage}`;
+      let nextPopupId = String(state.settings.adminPopupId || '').trim();
+      if (popupEnabled && (!nextPopupId || prevContentSignature !== nextContentSignature)) {
+        nextPopupId = 'pop-' + Date.now();
+      } else if (!popupEnabled) {
+        nextPopupId = '';
+      }
 
       state.settings.webAppUrl = DEFAULT_GOOGLE_SHEET_URL;
       state.settings.systemVersion = sysVer;
       state.settings.versionNotice = verNotice;
+      state.settings.adminPopupEnabled = popupEnabled;
+      state.settings.adminPopupId = nextPopupId;
+      state.settings.adminPopupTitle = popupTitle;
+      state.settings.adminPopupMessage = popupMessage;
+      shownPopupSessionKey = '';
       state.settings.festivalTheme = document.getElementById('setFestivalTheme').value || 'default';
       state.settings.themeEffectLevel = document.getElementById('setThemeEffectLevel').value || 'normal';
       state.settings.themeStartDate = document.getElementById('setThemeStartDate').value || '';
