@@ -1976,13 +1976,22 @@
       return (state.settings?.activeTerm && String(state.settings.activeTerm).trim()) || '2/2569';
     }
 
+    function sanitizeTermName(val) {
+      const s = String(val || '').trim();
+      if (!s || s.length > 25 || /GMT|\d{2}:\d{2}:\d{2}/i.test(s)) return '';
+      return s;
+    }
+
     function getAllTermsList() {
-      const active = getActiveTerm();
+      const active = sanitizeTermName(getActiveTerm()) || '2/2569';
       const base = Array.isArray(state.settings?.terms) ? state.settings.terms : [active];
-      const set = new Set([active, ...base.filter(Boolean)]);
+      const set = new Set([active, ...base.map(sanitizeTermName).filter(Boolean)]);
       (state.staff || []).forEach((s) => {
         if (s.termPoints && typeof s.termPoints === 'object') {
-          Object.keys(s.termPoints).forEach((k) => { if (k) set.add(k); });
+          Object.keys(s.termPoints).forEach((k) => {
+            const cleanKey = sanitizeTermName(k);
+            if (cleanKey) set.add(cleanKey);
+          });
         }
       });
       return [...set];
@@ -2162,9 +2171,9 @@
         const rawRanks = Array.isArray(parsed.settings?.ranks) && parsed.settings.ranks.length > 0
           ? parsed.settings.ranks
           : DEFAULT_RANKS;
-        const activeTerm = (parsed.settings?.activeTerm && String(parsed.settings.activeTerm).trim()) || '2/2569';
+        const activeTerm = sanitizeTermName(parsed.settings?.activeTerm) || '2/2569';
         const terms = Array.isArray(parsed.settings?.terms) && parsed.settings.terms.length > 0
-          ? [...new Set([activeTerm, ...parsed.settings.terms])]
+          ? [...new Set([activeTerm, ...parsed.settings.terms.map(sanitizeTermName).filter(Boolean)])]
           : [activeTerm];
 
         return {
@@ -2249,10 +2258,14 @@
           } catch (e) {}
         }
 
-        const cloudActiveTerm = (cloudData.settings.activeTerm && String(cloudData.settings.activeTerm).trim()) || state.settings.activeTerm;
-        const cloudTerms = Array.isArray(cloudData.settings.terms) && cloudData.settings.terms.length > 0
-          ? [...new Set([cloudActiveTerm, ...cloudData.settings.terms])]
-          : [...new Set([cloudActiveTerm, ...(state.settings.terms || [])])];
+        const cloudActiveTerm = sanitizeTermName(cloudData.settings.activeTerm) || sanitizeTermName(state.settings.activeTerm) || '2/2569';
+        const rawCloudTerms = Array.isArray(cloudData.settings.terms) ? cloudData.settings.terms : [];
+        const rawLocalTerms = Array.isArray(state.settings.terms) ? state.settings.terms : [];
+        const cloudTerms = [...new Set([
+          cloudActiveTerm,
+          ...rawCloudTerms.map(sanitizeTermName).filter(Boolean),
+          ...rawLocalTerms.map(sanitizeTermName).filter(Boolean)
+        ])];
 
         state.settings = {
           ...state.settings,
@@ -2638,6 +2651,19 @@
           log.type === 'CHECK_IN' &&
           normalizeDateToISO(log.timestamp) === todayStr
       );
+    }
+
+    function getCheckInLockReason(user, todayStr) {
+      const holiday = getHolidayOnDate(todayStr);
+      if (holiday) return `งดเช็กชื่อ (${holiday.title})`;
+
+      const activeLeave = getActiveLeaveForUserOnDate(user?.id, todayStr);
+      if (activeLeave) return `ยกเว้นลงเวลา (${activeLeave.leaveType})`;
+
+      if (hasCheckedInToday(user, todayStr)) {
+        return `เช็กเข้าแล้ว (${user?.lastCheckInTime || 'วันนี้'})`;
+      }
+      return '';
     }
 
     function renderAvatar(person, sizeClass = '') {
@@ -3812,10 +3838,11 @@
               ? `ขอบเขต: ${loc.modeText} • อยู่นอกพื้นที่ที่กำหนด (ห่าง ${loc.distance} ม.)`
               : 'กรุณาอนุญาตสิทธิ์ตำแหน่ง (Location) และกดปุ่ม "รีเฟรช GPS"';
         }
-        document.getElementById('btnCheckIn').disabled = !loc.allowed || checkedInToday || isSubmittingCheckIn;
+        const lockReason = getCheckInLockReason(user, todayStr);
+        document.getElementById('btnCheckIn').disabled = !loc.allowed || Boolean(lockReason) || isSubmittingCheckIn;
         document.getElementById('btnCheckOut').disabled = !loc.allowed;
-        document.getElementById('checkInSubLabel').textContent = checkedInToday
-          ? `เช็กเข้าแล้ว (${user.lastCheckInTime || 'วันนี้'})`
+        document.getElementById('checkInSubLabel').textContent = lockReason
+          ? lockReason
           : `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
       }
 
