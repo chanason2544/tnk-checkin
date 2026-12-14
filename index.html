@@ -1992,12 +1992,24 @@
     }
 
     function normalizeTier(t, idx = 0) {
-      const startMin = Number.isFinite(Number(t?.startMin)) ? Number(t.startMin) : hhmmToMinutes(t?.startTime, 0);
-      const endMin = Number.isFinite(Number(t?.endMin)) ? Number(t.endMin) : hhmmToMinutes(t?.endTime, 1439);
+      const startMin = (t?.startTime !== undefined && t?.startTime !== '')
+        ? hhmmToMinutes(t.startTime, 0)
+        : (Number.isFinite(Number(t?.startMin)) ? Number(t.startMin) : 0);
+      const endMin = (t?.endTime !== undefined && t?.endTime !== '')
+        ? hhmmToMinutes(t.endTime, 1439)
+        : (Number.isFinite(Number(t?.endMin)) ? Number(t.endMin) : 1439);
       const points = Number.isFinite(Number(t?.points)) ? Number(t.points) : 0;
       const label = (t?.label && String(t.label).trim()) || `ช่วงเวลาที่ ${idx + 1} (${minutesToHHMM(startMin)} - ${minutesToHHMM(endMin)} น.)`;
       const cuteMessage = (t?.cuteMessage && String(t.cuteMessage).trim()) || '';
-      return { label, startMin, endMin, points, cuteMessage };
+      return {
+        label,
+        startMin,
+        endMin,
+        startTime: minutesToHHMM(startMin),
+        endTime: minutesToHHMM(endMin),
+        points,
+        cuteMessage
+      };
     }
 
     function normalizeRank(r, idx = 0) {
@@ -2226,6 +2238,7 @@
     let gpsStatusMessage = 'รอสัญญาณ GPS จากอุปกรณ์';
     let gpsIsError = true;
     let isSubmittingCheckIn = false;
+    let isSubmittingCheckOut = false;
     let tempModalPhotoUrl = '';
     let tempMyProfilePhotoUrl = '';
     let draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
@@ -2382,25 +2395,48 @@
 
       if (Array.isArray(cloudData.staff) && cloudData.staff.length > 0) {
         const activeTerm = getActiveTerm();
+        const todayStr = getTodayISO();
         const localById = {};
         state.staff.forEach((st) => { localById[st.id] = st; });
         state.staff = cloudData.staff.map((s) => {
           const prevLocal = localById[s.id] || {};
+          const cloudPoints = Number(s.points) || 0;
+          const localPoints = Number(prevLocal.points) || 0;
+
+          const cloudInDate = normalizeDateToISO(s.lastCheckInDate || '');
+          const localInDate = normalizeDateToISO(prevLocal.lastCheckInDate || '');
+          const localCheckedInToday = localInDate === todayStr && String(prevLocal.lastCheckInTime || '').trim() !== '';
+          const cloudCheckedInToday = cloudInDate === todayStr && String(s.lastCheckInTime || '').trim() !== '';
+
+          // ป้องกันกรณี Google Sheets ส่งค่าเดิมกลับมาทับคะแนนที่เพิ่งเช็กเข้าในวันนี้
+          const useLocalTodayCheckIn = localCheckedInToday && !cloudCheckedInToday;
+          const finalPoints = useLocalTodayCheckIn ? Math.max(cloudPoints, localPoints) : cloudPoints;
+          const finalInDate = useLocalTodayCheckIn ? prevLocal.lastCheckInDate : (cloudInDate || localInDate || '');
+          const finalInTime = useLocalTodayCheckIn
+            ? prevLocal.lastCheckInTime
+            : (String(s.lastCheckInTime || '').trim() || String(prevLocal.lastCheckInTime || '').trim() || '');
+
           const mergedTp = {
             ...(localTermPoints[s.id] || {}),
             ...(s.termPoints && typeof s.termPoints === 'object' ? s.termPoints : {})
           };
-          mergedTp[activeTerm] = Number(s.points) || 0;
+          mergedTp[activeTerm] = finalPoints;
+
           const cloudOutDate = normalizeDateToISO(s.lastCheckOutDate || '');
           const localOutDate = normalizeDateToISO(prevLocal.lastCheckOutDate || '');
-          const chosenOutDate = cloudOutDate || localOutDate || '';
-          const chosenOutTime = String(s.lastCheckOutTime || '').trim() || String(prevLocal.lastCheckOutTime || '').trim() || '';
+          const chosenOutDate = (localOutDate === todayStr ? todayStr : (cloudOutDate || localOutDate || ''));
+          const chosenOutTime = (localOutDate === todayStr && String(prevLocal.lastCheckOutTime || '').trim())
+            ? String(prevLocal.lastCheckOutTime || '').trim()
+            : (String(s.lastCheckOutTime || '').trim() || String(prevLocal.lastCheckOutTime || '').trim() || '');
+
           return {
             ...prevLocal,
             ...s,
-            points: Number(s.points) || 0,
+            points: finalPoints,
             termPoints: mergedTp,
             photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || '',
+            lastCheckInDate: finalInDate,
+            lastCheckInTime: finalInTime,
             lastCheckOutDate: chosenOutDate,
             lastCheckOutTime: chosenOutTime
           };
@@ -2858,7 +2894,7 @@
       const lastOut = getLatestCheckOutRecord(user);
       if (!lastOut || !lastOut.dateISO) return false;
       if (lastOut.dateISO === todayStr) {
-        return !isWithinCheckInWindow(minutesNow);
+        return true;
       }
       if (lastOut.dateISO < todayStr) {
         return !isWithinCheckInWindow(minutesNow);
@@ -2972,7 +3008,12 @@
 
     function getTierForMinutes(minutes) {
       const tiers = (state.settings.tiers || []).map((t, i) => normalizeTier(t, i));
-      const matched = tiers.find((t) => minutes >= t.startMin && minutes <= t.endMin);
+      const matched = tiers.find((t) => {
+        if (t.startMin <= t.endMin) {
+          return minutes >= t.startMin && minutes <= t.endMin;
+        }
+        return minutes >= t.startMin || minutes <= t.endMin;
+      });
       if (matched) return matched;
       return {
         label: 'นอกช่วงเวลาที่กำหนดไว้',
@@ -3901,17 +3942,31 @@
         saveState();
         renderAll();
 
-        await pushToGoogleSheet({
+        const checkInPayload = {
           action: 'CHECK_IN',
           staffId: user.id,
+          staffCode: user.code,
           staffName: user.name,
           activeTerm,
           todayStr,
           timeStr,
           timestamp,
           detail,
-          pointsDelta: pts
-        });
+          pointsDelta: pts,
+          newPoints: nextPoints,
+          earlyCount: user.earlyCount,
+          termPoints: user.termPoints
+        };
+        const resJson = await pushToGoogleSheet(checkInPayload);
+        // ซิงก์ตารางคะแนนจาก client เป็นตัวสำรองหากฝั่ง Apps Script บันทึกเฉพาะ Log แต่ไม่ได้บวกคะแนนลงชีต Staff
+        const cloudStaff = resJson?.data?.staff?.find((s) => String(s.id) === String(user.id) || String(s.code).toLowerCase() === String(user.code).toLowerCase());
+        if (resJson && resJson.ok && cloudStaff && Number(cloudStaff.points) < nextPoints) {
+          setStaffTermPoints(user, nextPoints, activeTerm);
+          user.lastCheckInDate = todayStr;
+          user.lastCheckInTime = timeStr;
+          saveState();
+          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+        }
       } finally {
         isSubmittingCheckIn = false;
         renderAll();
@@ -3919,6 +3974,7 @@
     }
 
     async function performCheckOut() {
+      if (isSubmittingCheckOut) return;
       const user = getCurrentUser();
       if (!user) return;
       const todayStr = getTodayISO();
@@ -3950,38 +4006,55 @@
         return;
       }
 
-      const activeTerm = getActiveTerm();
-      const timestamp = `${todayStr} ${timeStr}`;
-      const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
-      user.lastCheckOutDate = todayStr;
-      user.lastCheckOutTime = timeStr;
+      isSubmittingCheckOut = true;
+      const btnOut = document.getElementById('btnCheckOut');
+      if (btnOut) btnOut.disabled = true;
 
-      state.logs.unshift({
-        id: 'log-' + Date.now(),
-        timestamp,
-        staffId: user.id,
-        staffName: user.name,
-        term: activeTerm,
-        type: 'CHECK_OUT',
-        detail,
-        pointsDelta: 0
-      });
+      try {
+        const activeTerm = getActiveTerm();
+        const timestamp = `${todayStr} ${timeStr}`;
+        const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
+        user.lastCheckOutDate = todayStr;
+        user.lastCheckOutTime = timeStr;
 
-      saveState();
-      showToast(`🌇 บันทึกเวลาออกเรียบร้อยแล้วครับ ${user.name} เดินทางกลับปลอดภัยนะครับ 💕`);
-      renderAll();
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          timestamp,
+          staffId: user.id,
+          staffName: user.name,
+          term: activeTerm,
+          type: 'CHECK_OUT',
+          detail,
+          pointsDelta: 0
+        });
 
-      await pushToGoogleSheet({
-        action: 'CHECK_OUT',
-        staffId: user.id,
-        staffName: user.name,
-        activeTerm,
-        todayStr,
-        timeStr,
-        timestamp,
-        detail,
-        pointsDelta: 0
-      });
+        saveState();
+        showToast(`🌇 บันทึกเวลาออกเรียบร้อยแล้วครับ ${user.name} เดินทางกลับปลอดภัยนะครับ 💕`);
+        renderAll();
+
+        const resOut = await pushToGoogleSheet({
+          action: 'CHECK_OUT',
+          staffId: user.id,
+          staffCode: user.code,
+          staffName: user.name,
+          activeTerm,
+          todayStr,
+          timeStr,
+          timestamp,
+          detail,
+          pointsDelta: 0
+        });
+        const cloudStaffOut = resOut?.data?.staff?.find((s) => String(s.id) === String(user.id) || String(s.code).toLowerCase() === String(user.code).toLowerCase());
+        if (resOut && resOut.ok && cloudStaffOut && normalizeDateToISO(cloudStaffOut.lastCheckOutDate) !== todayStr) {
+          user.lastCheckOutDate = todayStr;
+          user.lastCheckOutTime = timeStr;
+          saveState();
+          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+        }
+      } finally {
+        isSubmittingCheckOut = false;
+        renderAll();
+      }
     }
 
     function updateClockOnly() {
@@ -4114,7 +4187,7 @@
         const outLocked = isCheckOutLocked(user, todayStr, mins);
         const lastOutRec = getLatestCheckOutRecord(user);
         document.getElementById('btnCheckIn').disabled = !loc.allowed || Boolean(lockReason) || isSubmittingCheckIn;
-        document.getElementById('btnCheckOut').disabled = !loc.allowed || outLocked;
+        document.getElementById('btnCheckOut').disabled = !loc.allowed || outLocked || isSubmittingCheckOut;
         document.getElementById('checkInSubLabel').textContent = lockReason
           ? lockReason
           : `เวลานี้รับ ${formatPointsText(activeTier.points)} คะแนน`;
