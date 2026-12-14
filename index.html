@@ -2404,17 +2404,9 @@
           const localPoints = Number(prevLocal.points) || 0;
 
           const cloudInDate = normalizeDateToISO(s.lastCheckInDate || '');
-          const localInDate = normalizeDateToISO(prevLocal.lastCheckInDate || '');
-          const localCheckedInToday = localInDate === todayStr && String(prevLocal.lastCheckInTime || '').trim() !== '';
-          const cloudCheckedInToday = cloudInDate === todayStr && String(s.lastCheckInTime || '').trim() !== '';
-
-          // ป้องกันกรณี Google Sheets ส่งค่าเดิมกลับมาทับคะแนนที่เพิ่งเช็กเข้าในวันนี้
-          const useLocalTodayCheckIn = localCheckedInToday && !cloudCheckedInToday;
-          const finalPoints = useLocalTodayCheckIn ? Math.max(cloudPoints, localPoints) : cloudPoints;
-          const finalInDate = useLocalTodayCheckIn ? prevLocal.lastCheckInDate : (cloudInDate || localInDate || '');
-          const finalInTime = useLocalTodayCheckIn
-            ? prevLocal.lastCheckInTime
-            : (String(s.lastCheckInTime || '').trim() || String(prevLocal.lastCheckInTime || '').trim() || '');
+          const finalPoints = cloudPoints;
+          const finalInDate = cloudInDate || '';
+          const finalInTime = cloudInDate ? String(s.lastCheckInTime || '').trim() : '';
 
           const mergedTp = {
             ...(localTermPoints[s.id] || {}),
@@ -2423,12 +2415,12 @@
           mergedTp[activeTerm] = finalPoints;
 
           const cloudOutDate = normalizeDateToISO(s.lastCheckOutDate || '');
-          const localOutDate = normalizeDateToISO(prevLocal.lastCheckOutDate || '');
-          const chosenOutDate = (localOutDate === todayStr ? todayStr : (cloudOutDate || localOutDate || ''));
-          const chosenOutTime = (localOutDate === todayStr && String(prevLocal.lastCheckOutTime || '').trim())
-            ? String(prevLocal.lastCheckOutTime || '').trim()
-            : (String(s.lastCheckOutTime || '').trim() || String(prevLocal.lastCheckOutTime || '').trim() || '');
+          const chosenOutDate = cloudOutDate || '';
+          const chosenOutTime = cloudOutDate ? String(s.lastCheckOutTime || '').trim() : '';
 
+          const wasUnlockedToday =
+            normalizeDateToISO(prevLocal.unlockedCheckOutDate) === todayStr &&
+            !String(prevLocal.lastCheckOutTime || '').trim();
           return {
             ...prevLocal,
             ...s,
@@ -2437,8 +2429,11 @@
             photoUrl: (s.photoUrl && String(s.photoUrl).trim()) || localPhotos[s.id] || '',
             lastCheckInDate: finalInDate,
             lastCheckInTime: finalInTime,
-            lastCheckOutDate: chosenOutDate,
-            lastCheckOutTime: chosenOutTime
+            lastCheckOutDate: wasUnlockedToday ? '' : chosenOutDate,
+            lastCheckOutTime: wasUnlockedToday ? '' : chosenOutTime,
+            unlockedCheckOutDate: wasUnlockedToday
+              ? todayStr
+              : (s.unlockedCheckOutDate || prevLocal.unlockedCheckOutDate || '')
           };
         });
         ensureUniqueStaffIds();
@@ -2891,6 +2886,13 @@
     }
 
     function isCheckOutLocked(user, todayStr, minutesNow) {
+      if (
+        user &&
+        normalizeDateToISO(user.unlockedCheckOutDate) === todayStr &&
+        !String(user.lastCheckOutTime || '').trim()
+      ) {
+        return false;
+      }
       const lastOut = getLatestCheckOutRecord(user);
       if (!lastOut || !lastOut.dateISO) return false;
       if (lastOut.dateISO === todayStr) {
@@ -2982,7 +2984,7 @@
       const centerLat = geofenceMode === 'polygon' ? centroid.lat : state.settings.schoolLat;
       const centerLng = geofenceMode === 'polygon' ? centroid.lng : state.settings.schoolLng;
       const radius = Number(state.settings.allowedRadius) || 150;
-      const modeText = geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : `รัศมี ${radius} ม.`;
+      const modeText = geofenceMode === 'polygon' ? `เส้นรอบวง (${poly.length} จุดมุม)` : 'พื้นที่โรงเรียน';
 
       if (!realGpsCoords) {
         return { distance: null, allowed: false, label: gpsStatusMessage, modeText };
@@ -4006,6 +4008,14 @@
         return;
       }
 
+      if (
+        !confirm(
+          `ยืนยันการเช็กออกโรงเรียน เวลา ${timeStr} ใช่หรือไม่?\n(เมื่อกดยืนยันแล้ว ระบบจะล็อกปุ่มเช็กออกของวันนี้ทันที)`
+        )
+      ) {
+        return;
+      }
+
       isSubmittingCheckOut = true;
       const btnOut = document.getElementById('btnCheckOut');
       if (btnOut) btnOut.disabled = true;
@@ -4696,6 +4706,7 @@
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${person.id}')">ปรับ/ลบคะแนน</button>
+                  <button type="button" class="btn btn-success-soft btn-sm" onclick="unlockStaffCheckOut('${person.id}')">🔓 ปลดล็อกเช็กออก</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${person.id}')">แก้ไข</button>
                   <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaffMember('${person.id}')">ลบ</button>
                 </div>
@@ -5026,6 +5037,42 @@
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+
+    async function unlockStaffCheckOut(staffId) {
+      const person = findStaffByIdOrCode(staffId);
+      if (!person) return;
+      const todayStr = getTodayISO();
+      if (
+        !confirm(
+          `ยืนยันปลดล็อกปุ่ม "เช็กออกโรงเรียน" ของ ${person.name} สำหรับวันที่ ${todayStr} ใช่หรือไม่?`
+        )
+      ) {
+        return;
+      }
+
+      const prevTime = person.lastCheckOutTime || '-';
+      person.lastCheckOutDate = '';
+      person.lastCheckOutTime = '';
+      person.unlockedCheckOutDate = todayStr;
+
+      const user = getCurrentUser();
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${todayStr} (${user?.name || 'Admin'})`,
+        staffId: person.id,
+        staffName: person.name,
+        term: getActiveTerm(),
+        type: 'ADMIN_ADJUST',
+        detail: `ปลดล็อกปุ่มเช็กออกโรงเรียน (ยกเลิกเวลาเช็กออกเดิม ${prevTime}) เพื่อให้กดเช็กออกใหม่ได้`,
+        pointsDelta: 0
+      };
+      state.logs.unshift(logEntry);
+
+      saveState();
+      renderAll();
+      showToast(`ปลดล็อกปุ่มเช็กออกให้ ${person.name} เรียบร้อยแล้ว 🔓`);
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff, logEntry });
     }
 
     async function deleteStaffMember(staffId) {
