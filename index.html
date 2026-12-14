@@ -186,7 +186,6 @@
       border-color: #FDA4AF;
     }
 
-    /* Styles for global admin color theme & falling effect controls */
     .theme-color-swatch-row {
       display: flex;
       flex-wrap: wrap;
@@ -778,7 +777,7 @@
       color: #0F172A;
       border: 1px solid #CBD5E1;
       border-radius: 12px;
-      padding: 26px 28px;
+      padding: 24px 26px;
       font-family: 'Prompt', sans-serif;
     }
     .pdf-sheet-header {
@@ -810,41 +809,87 @@
     .pdf-paper-sheet table { font-size: 0.82rem; }
     .pdf-paper-sheet th, .pdf-paper-sheet td { padding: 8px 8px; border: 1px solid #CBD5E1; }
     .pdf-paper-sheet th { background: #EFF6FF; color: #0F172A; }
-    .pdf-sign-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      margin-top: 26px;
-      text-align: center;
-      font-size: 0.86rem;
+
+    .pdf-page-block {
+      background: #FFFFFF;
+      color: #0F172A;
+      page-break-after: always;
+      break-after: page;
     }
-    .pdf-sign-line {
-      border-bottom: 1px dotted #64748B;
-      width: 220px;
-      height: 28px;
-      margin: 0 auto 6px;
+    .pdf-page-block:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .pdf-page-divider {
+      height: 18px;
+      background: #F1F5F9;
+      border-top: 1px dashed #94A3B8;
+      border-bottom: 1px dashed #94A3B8;
+      margin: 18px -26px;
+    }
+    .pdf-page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: #64748B;
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #E2E8F0;
     }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #pdfPreviewModal, #pdfPreviewModal * { visibility: visible !important; }
+      @page { size: A4 landscape; margin: 10mm; }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#pdfPreviewModal) { display: none !important; }
       #pdfPreviewModal {
         position: static !important;
+        inset: auto !important;
         background: #FFFFFF !important;
         padding: 0 !important;
+        margin: 0 !important;
         display: block !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      .pdf-no-print { display: none !important; }
+      .pdf-no-print, .pdf-page-divider { display: none !important; }
       #pdfPreviewModal .modal-box.pdf-modal-wide {
+        position: static !important;
         max-width: 100% !important;
         width: 100% !important;
         max-height: none !important;
+        height: auto !important;
         overflow: visible !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        animation: none !important;
       }
-      .pdf-paper-sheet { border: none !important; padding: 0 !important; }
+      .pdf-paper-sheet {
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .pdf-page-block {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .pdf-page-block:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .pdf-paper-sheet tr { break-inside: avoid; page-break-inside: avoid; }
+      .pdf-paper-sheet thead { display: table-header-group; }
     }
 
     @media (max-width: 900px) {
@@ -1488,7 +1533,6 @@
               </div>
 
               <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:14px;">
-                <!-- Global Web Color Theme & Falling Effect Category (Synced across all screens & devices) -->
                 <div class="holiday-box" style="background:#F0FDF4; border-color:#86EFAC; margin-bottom:14px;">
                   <div class="card-header" style="margin-bottom:8px;">
                     <h3 class="card-title" style="font-size:0.98rem; color:#15803D;">🎨 สีธีมเว็บส่วนกลาง &amp; หมวดเอฟเฟกต์ของตก (ซิงก์ทุกจอทุกอุปกรณ์)</h3>
@@ -2885,7 +2929,6 @@
       customVars.forEach((v) => document.body.style.removeProperty(v));
       document.body.style.removeProperty('background');
 
-      // If a festival theme is active and admin kept preset as 'default', let festival theme take precedence
       if (presetKey === 'default' && festivalKey !== 'default') {
         return;
       }
@@ -3122,7 +3165,6 @@
           : `${FALLING_EFFECT_LABELS[effectType]} (${effectLevel})`;
       }
 
-      // Live preview on canvas & colors while editing in admin settings
       state.settings.customThemePreset = presetKey;
       state.settings.customThemeColor = activeHex;
       state.settings.fallingEffectType = effectType;
@@ -3986,100 +4028,134 @@
       showToast('ดาวน์โหลดไฟล์ Excel (.xlsx) เรียบร้อยแล้ว 📊');
     }
 
-    function buildExecutivePdfHtml(summary) {
+    function paginateSummaryRows(rows, firstPageSize = 11, nextPageSize = 14) {
+      if (!Array.isArray(rows) || rows.length === 0) return [[]];
+      const pages = [];
+      pages.push(rows.slice(0, firstPageSize));
+      for (let i = firstPageSize; i < rows.length; i += nextPageSize) {
+        pages.push(rows.slice(i, i + nextPageSize));
+      }
+      return pages;
+    }
+
+    function renderSummaryTableRowsHtml(pageRows, startIdx) {
+      if (!pageRows || pageRows.length === 0) {
+        return `<tr><td colspan="9" style="text-align:center; color:#64748B; padding:16px;">ไม่พบข้อมูลในช่วงวันที่ที่เลือก</td></tr>`;
+      }
+      return pageRows.map((r, idx) => {
+        const deltaText = formatPointsText(r.periodPointsDelta);
+        const deltaColor = r.periodPointsDelta > 0 ? '#059669' : r.periodPointsDelta < 0 ? '#E11D48' : '#475569';
+        return `
+          <tr>
+            <td style="text-align:center;">${startIdx + idx + 1}</td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(r.name)}</div>
+              <div style="font-size:0.74rem; color:#64748B;">${escapeHtml(r.position || '')}</div>
+            </td>
+            <td>${escapeHtml(r.department || '-')}</td>
+            <td style="text-align:center; font-weight:600;">${r.checkInCount}</td>
+            <td style="text-align:center; font-weight:600;">${r.checkOutCount}</td>
+            <td style="text-align:center; font-weight:600;">${r.leaveOnlyCount}</td>
+            <td style="text-align:center; font-weight:600;">${r.officialTripCount}</td>
+            <td style="text-align:center; font-weight:700; color:${deltaColor};">${deltaText}</td>
+            <td style="text-align:center; font-weight:700; color:#0284C7;">${r.currentTermPoints}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function buildExecutivePdfPagesHtml(summary) {
       const schoolName = state.settings?.schoolName || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
       const activeTerm = getActiveTerm();
       const exportedAt = new Date().toLocaleString('th-TH');
+      const pages = paginateSummaryRows(summary.rows, 11, 14);
+      const totalPages = pages.length;
 
-      const rowsHtml = summary.rows.length
-        ? summary.rows.map((r, idx) => {
-            const deltaText = formatPointsText(r.periodPointsDelta);
-            const deltaColor = r.periodPointsDelta > 0 ? '#059669' : r.periodPointsDelta < 0 ? '#E11D48' : '#475569';
-            return `
-              <tr>
-                <td style="text-align:center;">${idx + 1}</td>
-                <td>
-                  <div style="font-weight:600;">${escapeHtml(r.name)}</div>
-                  <div style="font-size:0.74rem; color:#64748B;">${escapeHtml(r.position || '')}</div>
-                </td>
-                <td>${escapeHtml(r.department || '-')}</td>
-                <td style="text-align:center; font-weight:600;">${r.checkInCount}</td>
-                <td style="text-align:center; font-weight:600;">${r.checkOutCount}</td>
-                <td style="text-align:center; font-weight:600;">${r.leaveOnlyCount}</td>
-                <td style="text-align:center; font-weight:600;">${r.officialTripCount}</td>
-                <td style="text-align:center; font-weight:700; color:${deltaColor};">${deltaText}</td>
-                <td style="text-align:center; font-weight:700; color:#0284C7;">${r.currentTermPoints}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="9" style="text-align:center; color:#64748B; padding:16px;">ไม่พบข้อมูลในช่วงวันที่ที่เลือก</td></tr>`;
+      let runningIndex = 0;
+      return pages.map((pageRows, pageIdx) => {
+        const startIdxForPage = runningIndex;
+        runningIndex += pageRows.length;
+        const rowsHtml = renderSummaryTableRowsHtml(pageRows, startIdxForPage);
 
-      return `
-        <div class="pdf-sheet-header">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img src="./logo.png" alt="โลโก้โรงเรียน" style="width:52px; height:52px; object-fit:cover; border-radius:50%;" onerror="handleLogoError(this)" />
-            <div>
-              <div class="pdf-sheet-title">รายงานสรุปการลงเวลาปฏิบัติราชการและการลา (เสนอผู้อำนวยการ)</div>
-              <div class="pdf-sheet-sub">${escapeHtml(schoolName)} • ภาคเรียน ${escapeHtml(activeTerm)} • ช่วงวันที่ ${escapeHtml(summary.startDate)} ถึง ${escapeHtml(summary.endDate)}</div>
+        const headerBlock = pageIdx === 0
+          ? `
+            <div class="pdf-sheet-header">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src="./logo.png" alt="โลโก้โรงเรียน" style="width:52px; height:52px; object-fit:cover; border-radius:50%;" onerror="handleLogoError(this)" />
+                <div>
+                  <div class="pdf-sheet-title">รายงานสรุปการลงเวลาปฏิบัติราชการและการลา (เสนอผู้อำนวยการ)</div>
+                  <div class="pdf-sheet-sub">${escapeHtml(schoolName)} • ภาคเรียน ${escapeHtml(activeTerm)} • ช่วงวันที่ ${escapeHtml(summary.startDate)} ถึง ${escapeHtml(summary.endDate)}</div>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:0.76rem; color:#64748B;">
+                <div>ออกรายงานเมื่อ</div>
+                <div><strong>${escapeHtml(exportedAt)}</strong></div>
+              </div>
+            </div>
+
+            <div class="pdf-kpi-row">
+              <div class="pdf-kpi-box">
+                <div class="pdf-kpi-label">เช็กเข้า (ครั้ง)</div>
+                <div class="pdf-kpi-val">${summary.totalCheckIn}</div>
+              </div>
+              <div class="pdf-kpi-box">
+                <div class="pdf-kpi-label">เช็กออก (ครั้ง)</div>
+                <div class="pdf-kpi-val">${summary.totalCheckOut}</div>
+              </div>
+              <div class="pdf-kpi-box">
+                <div class="pdf-kpi-label">ลากิจ / ลาป่วย</div>
+                <div class="pdf-kpi-val" style="color:#6D28D9;">${summary.totalLeaveOnly}</div>
+              </div>
+              <div class="pdf-kpi-box">
+                <div class="pdf-kpi-label">ไปราชการ</div>
+                <div class="pdf-kpi-val" style="color:#0284C7;">${summary.totalOfficialTrip}</div>
+              </div>
+              <div class="pdf-kpi-box">
+                <div class="pdf-kpi-label">คะแนนรวมช่วงนี้</div>
+                <div class="pdf-kpi-val" style="color:#D97706;">${formatPointsText(summary.totalPointsDelta)}</div>
+              </div>
+            </div>
+          `
+          : `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #0284C7; padding-bottom:8px; margin-bottom:12px;">
+              <div style="font-size:0.98rem; font-weight:700; color:#0F172A;">
+                ${escapeHtml(schoolName)} • รายงานสรุปการลงเวลาและการลา (ต่อ)
+              </div>
+              <div style="font-size:0.78rem; color:#475569;">
+                ภาคเรียน ${escapeHtml(activeTerm)} • ${escapeHtml(summary.startDate)} ถึง ${escapeHtml(summary.endDate)}
+              </div>
+            </div>
+          `;
+
+        const dividerHtml = pageIdx < totalPages - 1 ? `<div class="pdf-page-divider"></div>` : '';
+
+        return `
+          <div class="pdf-page-block" data-pdf-page="${pageIdx + 1}">
+            ${headerBlock}
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:center; width:44px;">ที่</th>
+                  <th>บุคลากร</th>
+                  <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
+                  <th style="text-align:center;">เช็กเข้า</th>
+                  <th style="text-align:center;">เช็กออก</th>
+                  <th style="text-align:center;">ลากิจ/ป่วย</th>
+                  <th style="text-align:center;">ไปราชการ</th>
+                  <th style="text-align:center;">แต้มช่วงนี้</th>
+                  <th style="text-align:center;">แต้มเทอมนี้</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            <div class="pdf-page-footer">
+              <span>${escapeHtml(schoolName)} • ระบบเช็กชื่อเข้า-ออกและระบบแรงก์ประจำเทอม</span>
+              <span>หน้า ${pageIdx + 1} / ${totalPages}</span>
             </div>
           </div>
-          <div style="text-align:right; font-size:0.76rem; color:#64748B;">
-            <div>ออกรายงานเมื่อ</div>
-            <div><strong>${escapeHtml(exportedAt)}</strong></div>
-          </div>
-        </div>
-
-        <div class="pdf-kpi-row">
-          <div class="pdf-kpi-box">
-            <div class="pdf-kpi-label">เช็กเข้า (ครั้ง)</div>
-            <div class="pdf-kpi-val">${summary.totalCheckIn}</div>
-          </div>
-          <div class="pdf-kpi-box">
-            <div class="pdf-kpi-label">เช็กออก (ครั้ง)</div>
-            <div class="pdf-kpi-val">${summary.totalCheckOut}</div>
-          </div>
-          <div class="pdf-kpi-box">
-            <div class="pdf-kpi-label">ลากิจ / ลาป่วย</div>
-            <div class="pdf-kpi-val" style="color:#6D28D9;">${summary.totalLeaveOnly}</div>
-          </div>
-          <div class="pdf-kpi-box">
-            <div class="pdf-kpi-label">ไปราชการ</div>
-            <div class="pdf-kpi-val" style="color:#0284C7;">${summary.totalOfficialTrip}</div>
-          </div>
-          <div class="pdf-kpi-box">
-            <div class="pdf-kpi-label">คะแนนรวมช่วงนี้</div>
-            <div class="pdf-kpi-val" style="color:#D97706;">${formatPointsText(summary.totalPointsDelta)}</div>
-          </div>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th style="text-align:center; width:44px;">ที่</th>
-              <th>บุคลากร</th>
-              <th>กลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</th>
-              <th style="text-align:center;">เช็กเข้า</th>
-              <th style="text-align:center;">เช็กออก</th>
-              <th style="text-align:center;">ลากิจ/ป่วย</th>
-              <th style="text-align:center;">ไปราชการ</th>
-              <th style="text-align:center;">แต้มช่วงนี้</th>
-              <th style="text-align:center;">แต้มเทอมนี้</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-
-        <div class="pdf-sign-grid">
-          <div>
-            <div class="pdf-sign-line"></div>
-            <div>ผู้จัดทำรายงาน / ผู้ดูแลระบบ</div>
-          </div>
-          <div>
-            <div class="pdf-sign-line"></div>
-            <div>ผู้อำนวยการ${escapeHtml(schoolName)}</div>
-          </div>
-        </div>
-      `;
+          ${dividerHtml}
+        `;
+      }).join('');
     }
 
     function openSummaryPdfModal() {
@@ -4090,7 +4166,7 @@
       }
       const summary = computeExecutiveSummaryRows();
       const container = document.getElementById('pdfReportSheetContainer');
-      if (container) container.innerHTML = buildExecutivePdfHtml(summary);
+      if (container) container.innerHTML = buildExecutivePdfPagesHtml(summary);
       const modal = document.getElementById('pdfPreviewModal');
       if (modal) modal.classList.add('show');
     }
@@ -4109,7 +4185,7 @@
       const summary = computeExecutiveSummaryRows();
       const container = document.getElementById('pdfReportSheetContainer');
       if (!container) return;
-      container.innerHTML = buildExecutivePdfHtml(summary);
+      container.innerHTML = buildExecutivePdfPagesHtml(summary);
 
       const btn = document.getElementById('btnDownloadPdfFile');
       if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
@@ -4123,14 +4199,14 @@
         btn.textContent = '⏳ กำลังสร้าง PDF...';
       }
 
+      const modal = document.getElementById('pdfPreviewModal');
+      const modalBox = modal ? modal.querySelector('.modal-box') : null;
+      const prevScrollTop = modalBox ? modalBox.scrollTop : 0;
+      if (modalBox) modalBox.scrollTop = 0;
+
       try {
         await document.fonts.ready;
-        const canvas = await html2canvas(container, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#FFFFFF'
-        });
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const pageBlocks = [...container.querySelectorAll('.pdf-page-block')];
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
           orientation: 'landscape',
@@ -4143,19 +4219,27 @@
         const margin = 8;
         const printableWidth = pageWidth - margin * 2;
         const printableHeight = pageHeight - margin * 2;
-        const imgHeight = (canvas.height * printableWidth) / canvas.width;
 
-        let heightLeft = imgHeight;
-        let position = margin;
+        for (let i = 0; i < pageBlocks.length; i++) {
+          const block = pageBlocks[i];
+          const canvas = await html2canvas(block, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#FFFFFF',
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: Math.max(block.scrollWidth, 900)
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          const scaledHeight = (canvas.height * printableWidth) / canvas.width;
+          const drawWidth = scaledHeight > printableHeight
+            ? (canvas.width * printableHeight) / canvas.height
+            : printableWidth;
+          const drawHeight = Math.min(scaledHeight, printableHeight);
+          const offsetX = margin + (printableWidth - drawWidth) / 2;
 
-        pdf.addImage(imgData, 'JPEG', margin, position, printableWidth, imgHeight);
-        heightLeft -= printableHeight;
-
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight + margin;
-          pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', margin, position, printableWidth, imgHeight);
-          heightLeft -= printableHeight;
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', offsetX, margin, drawWidth, drawHeight);
         }
 
         pdf.save(`รายงานสรุป-ผอ-${summary.startDate}-ถึง-${summary.endDate}.pdf`);
@@ -4164,6 +4248,7 @@
         showToast('สร้างไฟล์ PDF อัตโนมัติไม่สำเร็จ — เปิดหน้าพิมพ์เพื่อให้ Save as PDF แทนครับ');
         window.print();
       } finally {
+        if (modalBox) modalBox.scrollTop = prevScrollTop;
         if (btn) {
           btn.disabled = false;
           btn.textContent = '⬇️ บันทึกเป็นไฟล์ .PDF';
@@ -4844,166 +4929,228 @@
       const todayStr = getTodayISO();
       const holiday = getHolidayOnDate(todayStr);
       const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
-      const checkedInToday = hasCheckedInToday(user, todayStr);
-      const now = new Date();
-      const sortedStaff = [...state.staff].sort((a, b) => getStaffTermPoints(b, activeTerm) - getStaffTermPoints(a, activeTerm));
-      const myRankPos = sortedStaff.findIndex((s) => s.id === user.id) + 1;
-      const myTermPts = getStaffTermPoints(user, activeTerm);
-      const myRankInfo = getRankInfoForPoints(myTermPts);
       const loc = getLocationStatus();
+      const now = new Date();
       const mins = now.getHours() * 60 + now.getMinutes();
-      const activeTier = getTierForMinutes(mins);
+      const tier = getTierForMinutes(mins);
 
-      document.getElementById('heroTermLabel').textContent = `เทอม ${activeTerm}`;
-      document.getElementById('myHeroRankEmblem').innerHTML = renderRankEmblemSVG(myRankInfo.current.iconType, myRankInfo.current.color);
-      document.getElementById('myHeroRankName').textContent = myRankInfo.current.name;
-      document.getElementById('myHeroRankName').style.color = myRankInfo.current.color;
-      document.getElementById('myHeroRankSub').textContent = `สะสมแล้ว ${myTermPts} คะแนนในเทอม ${activeTerm}`;
+      const sortedByTerm = [...state.staff].sort(
+        (a, b) => getStaffTermPoints(b, activeTerm) - getStaffTermPoints(a, activeTerm)
+      );
+      const myRankIdx = sortedByTerm.findIndex((s) => s.id === user.id);
+      const myTermPts = getStaffTermPoints(user, activeTerm);
+      const rankInfo = getRankInfoForPoints(myTermPts);
 
-      const progressFill = document.getElementById('nextRankProgressFill');
-      progressFill.style.width = `${myRankInfo.progressPct}%`;
-      progressFill.style.background = myRankInfo.current.color;
-      document.getElementById('nextRankPctText').textContent = `${myRankInfo.progressPct}%`;
+      const heroTermLabel = document.getElementById('heroTermLabel');
+      if (heroTermLabel) heroTermLabel.textContent = `เทอม ${activeTerm}`;
 
-      if (myRankInfo.nextRank) {
-        document.getElementById('nextRankTargetLabel').textContent = `เป้าหมายแรงก์ถัดไป: ${myRankInfo.nextRank.name} (${myRankInfo.nextRank.minPoints} คะแนน)`;
-        document.getElementById('nextRankRemainingHint').textContent = `อีก ${myRankInfo.remaining} คะแนน จะเลื่อนเป็นแรงก์ "${myRankInfo.nextRank.name}"`;
+      const heroEmblem = document.getElementById('myHeroRankEmblem');
+      if (heroEmblem) heroEmblem.innerHTML = renderRankEmblemSVG(rankInfo.current.iconType, rankInfo.current.color);
+
+      const heroName = document.getElementById('myHeroRankName');
+      if (heroName) {
+        heroName.textContent = rankInfo.current.name;
+        heroName.style.color = rankInfo.current.color;
+      }
+
+      const heroSub = document.getElementById('myHeroRankSub');
+      if (heroSub) heroSub.textContent = `สะสมแล้ว ${myTermPts} คะแนนในภาคเรียนที่ ${activeTerm}`;
+
+      const targetLabel = document.getElementById('nextRankTargetLabel');
+      const pctText = document.getElementById('nextRankPctText');
+      const progFill = document.getElementById('nextRankProgressFill');
+      const remHint = document.getElementById('nextRankRemainingHint');
+
+      if (rankInfo.nextRank) {
+        if (targetLabel) targetLabel.textContent = `เป้าหมายแรงก์ถัดไป: ${rankInfo.nextRank.name} (${rankInfo.nextRank.minPoints} คะแนน)`;
+        if (pctText) {
+          pctText.textContent = `${rankInfo.progressPct}%`;
+          pctText.style.color = rankInfo.current.color;
+        }
+        if (progFill) {
+          progFill.style.width = `${rankInfo.progressPct}%`;
+          progFill.style.background = `linear-gradient(90deg, ${rankInfo.current.color}, ${rankInfo.nextRank.color})`;
+        }
+        if (remHint) remHint.textContent = `อีก ${rankInfo.remaining} คะแนนจะเลื่อนเป็นแรงก์ ${rankInfo.nextRank.name}`;
       } else {
-        document.getElementById('nextRankTargetLabel').textContent = '👑 บรรลุแรงก์สูงสุดของเทอมนี้แล้ว!';
-        document.getElementById('nextRankRemainingHint').textContent = 'รักษาวินัยและสะสมคะแนนต่อเนื่องตลอดภาคเรียน';
+        if (targetLabel) targetLabel.textContent = `บรรลุระดับแรงก์สูงสุดประจำเทอมแล้ว (${rankInfo.current.name})`;
+        if (pctText) {
+          pctText.textContent = '100%';
+          pctText.style.color = rankInfo.current.color;
+        }
+        if (progFill) {
+          progFill.style.width = '100%';
+          progFill.style.background = rankInfo.current.color;
+        }
+        if (remHint) remHint.textContent = 'ยอดเยี่ยมมาก! คุณครองระดับแรงก์สูงสุดในเทอมนี้แล้ว';
       }
 
-      const ladderEl = document.getElementById('rankLadderOverview');
-      if (ladderEl) {
-        ladderEl.innerHTML = getSortedRanks()
-          .map((rk) => {
-            const isCurrent = rk.id === myRankInfo.current.id;
-            return `
-              <div class="rank-showcase-item ${isCurrent ? 'current-rank-box' : ''}">
-                <div class="rank-emblem-wrap md">${renderRankEmblemSVG(rk.iconType, rk.color)}</div>
-                <div style="font-size:0.8rem; font-weight:700; color:${escapeHtml(rk.color)}; margin-top:4px;">${escapeHtml(rk.name)}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">ตั้งแต่ ${rk.minPoints} คะแนน</div>
-                ${isCurrent ? '<div style="font-size:0.7rem; font-weight:700; color:#D97706; margin-top:2px;">★ แรงก์ของคุณ</div>' : ''}
-              </div>
-            `;
-          })
-          .join('');
-      }
+      document.getElementById('myTotalPoints').textContent = myTermPts;
+      document.getElementById('myRankText').textContent = myRankIdx >= 0
+        ? `อันดับที่ ${myRankIdx + 1} จาก ${state.staff.length} คน (เทอม ${activeTerm})`
+        : 'อันดับที่ -';
 
-      document.getElementById('myTotalPoints').textContent = `${myTermPts}`;
-      document.getElementById('myRankText').textContent = `อันดับที่ ${myRankPos} จาก ${sortedStaff.length} คน`;
+      const checkedInToday = hasCheckedInToday(user, todayStr);
+      const checkedOutToday = normalizeDateToISO(user.lastCheckOutDate) === todayStr && String(user.lastCheckOutTime || '').trim();
 
-      const statusEl = document.getElementById('myTodayStatus');
-      const timeSubEl = document.getElementById('myTodayTime');
       if (holiday) {
-        statusEl.textContent = 'วันหยุดราชการ';
-        timeSubEl.textContent = `${holiday.title} • งดเช็กชื่อ`;
+        document.getElementById('myTodayStatus').textContent = '🗓️ วันหยุด';
+        document.getElementById('myTodayTime').textContent = holiday.title;
       } else if (activeLeave) {
-        statusEl.textContent = activeLeave.leaveType;
-        timeSubEl.textContent = `ช่วง ${activeLeave.startDate} ถึง ${activeLeave.endDate}`;
-      } else if (user.lastCheckOutDate === todayStr && user.lastCheckOutTime) {
-        statusEl.textContent = 'เช็กออกแล้ว';
-        timeSubEl.textContent = `เข้า ${user.lastCheckInTime || '-'} • ออก ${user.lastCheckOutTime}`;
+        document.getElementById('myTodayStatus').textContent = `📌 ${activeLeave.leaveType}`;
+        document.getElementById('myTodayTime').textContent = `${activeLeave.startDate} ถึง ${activeLeave.endDate}`;
+      } else if (checkedOutToday) {
+        document.getElementById('myTodayStatus').textContent = 'เช็กออกแล้ว';
+        document.getElementById('myTodayTime').textContent = `เข้า ${user.lastCheckInTime || '-'} • ออก ${user.lastCheckOutTime || '-'}`;
       } else if (checkedInToday) {
-        statusEl.textContent = 'เช็กเข้าแล้ว';
-        timeSubEl.textContent = `เวลา ${user.lastCheckInTime || 'วันนี้'}`;
+        document.getElementById('myTodayStatus').textContent = 'เช็กเข้าแล้ว';
+        document.getElementById('myTodayTime').textContent = `เข้าเมื่อ ${user.lastCheckInTime || 'วันนี้'}`;
       } else {
-        statusEl.textContent = 'ยังไม่เช็กอิน';
-        timeSubEl.textContent = 'รอลงเวลาเข้าโรงเรียน';
+        document.getElementById('myTodayStatus').textContent = 'ยังไม่เช็กอิน';
+        document.getElementById('myTodayTime').textContent = 'รอลงเวลาเข้าโรงเรียน';
       }
 
       document.getElementById('distanceStat').textContent = loc.distance !== null ? `${loc.distance} ม.` : '- ม.';
       document.getElementById('geofenceModeLabel').textContent = loc.modeText;
-      document.getElementById('previewPointsStat').textContent = formatPointsText(activeTier.points);
-      document.getElementById('previewTierText').textContent = activeTier.label;
+      document.getElementById('previewPointsStat').textContent = formatPointsText(tier.points);
+      document.getElementById('previewTierText').textContent = tier.label;
 
       const banner = document.getElementById('locationBanner');
       const bannerTitle = document.getElementById('locationBannerTitle');
       const bannerDesc = document.getElementById('locationBannerDesc');
-      const btnIn = document.getElementById('btnCheckIn');
-      const btnOut = document.getElementById('btnCheckOut');
-      const inSubLabel = document.getElementById('checkInSubLabel');
-      const outSubLabel = document.getElementById('checkOutSubLabel');
-      const checkOutLocked = isCheckOutLocked(user, todayStr, mins);
-      const checkInLockReason = getCheckInLockReason(user, todayStr);
+      banner.classList.remove('ok', 'warn', 'leave', 'holiday');
 
       if (holiday) {
-        banner.className = 'status-banner holiday';
+        banner.classList.add('holiday');
         bannerTitle.textContent = `🗓️ วันนี้เป็น${holiday.title} — งดการเช็กชื่อเข้า-ออก`;
-        bannerDesc.textContent = 'ระบบงดการลงเวลาและไม่หักคะแนนในวันหยุดราชการครับ';
-        btnIn.disabled = true;
-        btnOut.disabled = true;
-        if (inSubLabel) inSubLabel.textContent = `งดเช็กชื่อ (${holiday.title})`;
-        if (outSubLabel) outSubLabel.textContent = `งดเช็กชื่อ (${holiday.title})`;
+        bannerDesc.textContent = 'ระบบงดการลงเวลาในวันนี้โดยอัตโนมัติ ไม่หักคะแนนและไม่นับว่าขาดครับ';
       } else if (activeLeave) {
-        banner.className = 'status-banner leave';
-        bannerTitle.textContent = `📌 วันนี้อยู่ในสถานะ "${activeLeave.leaveType}" (${activeLeave.startDate} ถึง ${activeLeave.endDate})`;
-        bannerDesc.textContent = `ระบบยกเว้นการลงเวลาเข้า-ออกอัตโนมัติ • สถานะคำขอ: ${getLeaveStatusLabel(activeLeave)}`;
-        btnIn.disabled = true;
-        btnOut.disabled = true;
-        if (inSubLabel) inSubLabel.textContent = `ยกเว้น (${activeLeave.leaveType})`;
-        if (outSubLabel) outSubLabel.textContent = `ยกเว้น (${activeLeave.leaveType})`;
+        banner.classList.add('leave');
+        bannerTitle.textContent = `📌 วันนี้อยู่ระหว่าง${activeLeave.leaveType} (${activeLeave.startDate} ถึง ${activeLeave.endDate})`;
+        bannerDesc.textContent = `สถานะคำขอ: ${getLeaveStatusText(activeLeave.status)} • ระบบยกเว้นการลงเวลาอัตโนมัติ`;
       } else if (loc.allowed) {
-        banner.className = 'status-banner ok';
-        bannerTitle.textContent = `อยู่ในพื้นที่โรงเรียน (${loc.modeText})`;
+        banner.classList.add('ok');
+        bannerTitle.textContent = '✅ อยู่ในขอบเขตพื้นที่โรงเรียน — พร้อมลงเวลา';
         bannerDesc.textContent = loc.label;
-        btnIn.disabled = Boolean(checkInLockReason) || isSubmittingCheckIn;
-        btnOut.disabled = Boolean(checkOutLocked) || isSubmittingCheckOut;
-        if (inSubLabel) {
-          inSubLabel.textContent = checkInLockReason || 'รับคะแนนตามเวลา';
-        }
-        if (outSubLabel) {
-          outSubLabel.textContent = checkOutLocked ? 'เช็กออกแล้ววันนี้' : 'บันทึกเวลากลับ';
-        }
       } else {
-        banner.className = 'status-banner warn';
-        bannerTitle.textContent = realGpsCoords
-          ? `อยู่นอกพื้นที่โรงเรียน (ระยะห่าง ${loc.distance} ม. จากจุดกลาง)`
-          : 'ยังไม่สามารถยืนยันพิกัดภายในพื้นที่โรงเรียนได้';
-        bannerDesc.textContent = `${loc.label} • หากอยู่ในโรงเรียนกรุณากด "รีเฟรช GPS"`;
-        btnIn.disabled = true;
-        btnOut.disabled = true;
-        if (inSubLabel) {
-          inSubLabel.textContent = checkInLockReason || 'อยู่นอกพื้นที่โรงเรียน';
-        }
-        if (outSubLabel) {
-          outSubLabel.textContent = checkOutLocked ? 'เช็กออกแล้ววันนี้' : 'อยู่นอกพื้นที่โรงเรียน';
-        }
+        banner.classList.add('warn');
+        bannerTitle.textContent = gpsIsError ? '⚠️ ยังไม่ได้รับตำแหน่ง GPS ที่อนุญาต' : '⚠️ อยู่นอกขอบเขตพื้นที่โรงเรียน';
+        bannerDesc.textContent = `${loc.label} • หากเพิ่งเปิด GPS หรือย้ายจุด ให้กดปุ่ม "รีเฟรช GPS"`;
       }
 
-      const tiers = (state.settings.tiers || []).map((t, i) => normalizeTier(t, i));
-      document.getElementById('tierListContainer').innerHTML = tiers
-        .map((t) => {
-          const isNow = activeTier.label === t.label && activeTier.startMin === t.startMin;
-          const ptsClass = t.points > 0 ? '' : t.points < 0 ? 'neg' : 'zero';
+      const checkInLockReason = getCheckInLockReason(user, todayStr);
+      const btnIn = document.getElementById('btnCheckIn');
+      const subIn = document.getElementById('checkInSubLabel');
+      btnIn.disabled = isSubmittingCheckIn || Boolean(checkInLockReason) || !loc.allowed;
+      if (holiday) {
+        subIn.textContent = 'งดเช็กชื่อวันนี้ (วันหยุด)';
+      } else if (activeLeave) {
+        subIn.textContent = `ยกเว้น (${activeLeave.leaveType})`;
+      } else if (checkedInToday) {
+        subIn.textContent = `เช็กเข้าแล้ว (${user.lastCheckInTime || 'วันนี้'})`;
+      } else {
+        subIn.textContent = `${tier.label} (${formatPointsText(tier.points)} แต้ม)`;
+      }
+
+      const checkOutLocked = isCheckOutLocked(user, todayStr, mins);
+      const btnOut = document.getElementById('btnCheckOut');
+      const subOut = document.getElementById('checkOutSubLabel');
+      const win = getCheckInWindowBounds();
+      btnOut.disabled = isSubmittingCheckOut || Boolean(holiday) || Boolean(activeLeave) || !loc.allowed || checkOutLocked;
+      if (holiday) {
+        subOut.textContent = 'งดเช็กชื่อวันนี้ (วันหยุด)';
+      } else if (activeLeave) {
+        subOut.textContent = `ยกเว้น (${activeLeave.leaveType})`;
+      } else if (checkedOutToday) {
+        subOut.textContent = `เช็กออกแล้ว (${user.lastCheckOutTime || 'วันนี้'})`;
+      } else if (checkOutLocked) {
+        subOut.textContent = `เช็กออกแล้ว • เปิดอีกที ${win.startStr} น.`;
+      } else {
+        subOut.textContent = 'บันทึกเวลากลับบ้าน';
+      }
+
+      renderTiers();
+      renderRankLadderOverview(myTermPts);
+      renderMyLeaveRequests(user);
+      renderLogs();
+      renderLeaderboard();
+      renderMyTermHistory(user);
+      if (canViewLeaveApprovalTab(user)) renderLeaveApprovalTable();
+      if (canViewExecutiveSummary(user)) renderExecutiveSummary();
+      if (user.role === 'admin') renderAdminStaffTable();
+    }
+
+    function renderTiers() {
+      const container = document.getElementById('tierListContainer');
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const activeTier = getTierForMinutes(mins);
+
+      container.innerHTML = (state.settings.tiers || [])
+        .map((rawT, idx) => {
+          const t = normalizeTier(rawT, idx);
+          const isActive = t.label === activeTier.label && t.startMin === activeTier.startMin && t.endMin === activeTier.endMin;
+          const pts = Number(t.points) || 0;
+          const pillClass = pts < 0 ? 'pts-pill neg' : pts === 0 ? 'pts-pill zero' : 'pts-pill';
           return `
-            <div class="tier-item ${isNow ? 'active-tier' : ''}">
+            <div class="tier-item ${isActive ? 'active-tier' : ''}">
               <div>
-                <div>${escapeHtml(t.label)} ${isNow ? '• <strong>ช่วงเวลานี้</strong>' : ''}</div>
-                ${t.cuteMessage ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">💬 ${escapeHtml(t.cuteMessage)}</div>` : ''}
+                <div>${isActive ? '👉 ' : ''}${escapeHtml(t.label)}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${minutesToHHMM(t.startMin)} - ${minutesToHHMM(t.endMin)} น.</div>
               </div>
-              <span class="pts-pill ${ptsClass}">${formatPointsText(t.points)} คะแนน</span>
+              <span class="${pillClass}">${formatPointsText(pts)} คะแนน</span>
             </div>
           `;
         })
         .join('');
-
-      renderMyLeaveRequests(user);
-      renderRecentLogs();
-      renderLeaderboard();
-      renderLeaveApprovalTable();
-      renderExecutiveSummary();
-      renderAdminStaffTable();
-      renderHolidayList();
     }
 
-    function getLeaveStatusLabel(req) {
+    function renderRankLadderOverview(currentPoints) {
+      const container = document.getElementById('rankLadderOverview');
+      if (!container) return;
+      const ranks = getSortedRanks();
+      const { current } = getRankInfoForPoints(currentPoints);
+
+      container.innerHTML = ranks
+        .map((rk) => {
+          const isCurrent = rk.id === current.id;
+          return `
+            <div class="rank-showcase-item ${isCurrent ? 'current-rank-box' : ''}">
+              <div class="rank-emblem-wrap md" style="margin:0 auto 6px;">${renderRankEmblemSVG(rk.iconType, rk.color)}</div>
+              <div style="font-size:0.84rem; font-weight:700; color:${escapeHtml(rk.color)};">${escapeHtml(rk.name)}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">ตั้งแต่ ${rk.minPoints} คะแนน</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function getLeaveStatusBadge(req) {
       const st = normalizeLeaveStatus(req.status);
-      if (st === 'WAIT_DEPUTY') return 'รอรอง ผอ. อนุมัติ';
-      if (st === 'WAIT_DIRECTOR') return 'รอง ผอ. อนุมัติแล้ว • รอ ผอ. อนุมัติ';
+      if (st === 'APPROVED') {
+        let extra = '';
+        if (req.forwardedToDeptHead) {
+          extra = req.deptHeadAcknowledged
+            ? `<div style="font-size:0.72rem; color:var(--success); margin-top:3px;">✓ แจ้งกลุ่ม "${escapeHtml(req.forwardedDeptName || '')}" และรับทราบแล้ว</div>`
+            : `<div style="font-size:0.72rem; color:var(--primary); margin-top:3px;">📨 ส่งแจ้งหัวหน้ากลุ่ม "${escapeHtml(req.forwardedDeptName || '')}" แล้ว</div>`;
+        }
+        return `<span class="status-pill approved">✅ อนุมัติแล้ว (รอง ผอ. &amp; ผอ.)</span>${extra}`;
+      }
+      if (st === 'REJECTED') {
+        return `<span class="status-pill rejected">❌ ไม่อนุมัติ / ยกเลิก</span>`;
+      }
+      if (st === 'WAIT_DIRECTOR') {
+        return `<span class="status-pill pending">⏳ รอง ผอ. อนุมัติแล้ว → รอ ผอ. อนุมัติ</span>`;
+      }
+      return `<span class="status-pill pending">⏳ รอรอง ผอ. อนุมัติ (ขั้นที่ 1/2)</span>`;
+    }
+
+    function getLeaveStatusText(status) {
+      const st = normalizeLeaveStatus(status);
       if (st === 'APPROVED') return 'อนุมัติแล้ว';
       if (st === 'REJECTED') return 'ไม่อนุมัติ / ยกเลิก';
-      return st;
+      if (st === 'WAIT_DIRECTOR') return 'รอ ผอ. อนุมัติ';
+      return 'รอรอง ผอ. อนุมัติ';
     }
 
     function renderMyLeaveRequests(user) {
@@ -5011,183 +5158,150 @@
       if (!tbody || !user) return;
       const mine = (state.leaveRequests || []).filter((r) => r.staffId === user.id);
       if (!mine.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">ยังไม่มีประวัติการแจ้งลาหรือไปราชการ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">ยังไม่มีประวัติการแจ้งลาป่วย / ลากิจ / ไปราชการ</td></tr>`;
         return;
       }
       tbody.innerHTML = mine
-        .map((r) => {
-          const st = normalizeLeaveStatus(r.status);
-          const pillClass = st === 'APPROVED' ? 'approved' : st === 'REJECTED' ? 'rejected' : 'pending';
-          const forwardInfo = r.forwardedToDeptHead
-            ? `<div style="font-size:0.74rem; color:var(--primary); margin-top:3px;">ส่งแจ้งหัวหน้ากลุ่มงาน/สาระ "${escapeHtml(r.forwardedDeptName || r.department || '')}" แล้ว${r.deptHeadAcknowledged ? ' (รับทราบแล้ว)' : ''}</div>`
-            : '';
-          return `
-            <tr>
-              <td style="white-space:nowrap;">${escapeHtml(r.createdAt)}</td>
-              <td><strong>${escapeHtml(r.leaveType)}</strong></td>
-              <td style="white-space:nowrap;">${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
-              <td>${escapeHtml(r.note || '-')}</td>
-              <td>
-                <span class="status-pill ${pillClass}">${escapeHtml(getLeaveStatusLabel(r))}</span>
-                ${forwardInfo}
-              </td>
-            </tr>
-          `;
-        })
+        .map((r) => `
+          <tr>
+            <td>${escapeHtml(r.createdAt || '-')}</td>
+            <td><strong>${escapeHtml(r.leaveType)}</strong></td>
+            <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
+            <td>${escapeHtml(r.note || '-')}</td>
+            <td>${getLeaveStatusBadge(r)}</td>
+          </tr>
+        `)
         .join('');
+    }
+
+    function getDepartmentOptionsForForwarding(defaultDept = '') {
+      const depts = new Set([
+        'กลุ่มบริหารบุคคล',
+        'กลุ่มบริหารกิจการนักเรียน',
+        'กลุ่มบริหารทั่วไป',
+        'กลุ่มบริหารการเงิน',
+        'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี',
+        'กลุ่มสาระคณิตศาสตร์',
+        'กลุ่มสาระภาษาไทย',
+        'กลุ่มสาระภาษาต่างประเทศ',
+        'กลุ่มสาระศิลปะ',
+        'กลุ่มสาระสังคมศึกษา ศาสนาและวัฒนธรรม',
+        'กลุ่มสาระการงานอาชีพ',
+        'กลุ่มสาระสุขศึกษาและพลศึกษา'
+      ]);
+      (state.staff || []).forEach((s) => {
+        if (s.department && String(s.department).trim()) depts.add(String(s.department).trim());
+      });
+      if (defaultDept) depts.add(defaultDept);
+      return [...depts].map((d) => `<option value="${escapeHtml(d)}" ${d === defaultDept ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
     }
 
     function renderLeaveApprovalTable() {
       const user = getCurrentUser();
       const tbody = document.getElementById('leaveApprovalBody');
-      if (!tbody || !user || !canViewLeaveApprovalTab(user)) return;
+      if (!tbody || !canViewLeaveApprovalTab(user)) return;
 
-      const filter = document.getElementById('leaveFilterSelect')?.value || 'ALL';
-      const allDepts = [...new Set([
-        ...(state.staff || []).map((s) => (s.department || '').trim()).filter(Boolean),
-        'กลุ่มบริหารบุคคล',
-        'กลุ่มบริหารกิจการนักเรียน',
-        'กลุ่มบริหารทั่วไป',
-        'กลุ่มบริหารการเงิน',
-        'วิทยาศาสตร์และเทคโนโลยี',
-        'คณิตศาสตร์',
-        'ภาษาไทย',
-        'ภาษาต่างประเทศ',
-        'ศิลปะ',
-        'สังคมศึกษา ศาสนาและวัฒนธรรม',
-        'การงานอาชีพ',
-        'สุขศึกษาและพลศึกษา'
-      ])];
-
+      const filterVal = document.getElementById('leaveFilterSelect')?.value || 'ALL';
       const list = (state.leaveRequests || []).filter((r) => {
         const st = normalizeLeaveStatus(r.status);
-        if (filter === 'ALL') return true;
-        return st === filter;
+        if (filterVal !== 'ALL' && st !== filterVal) return false;
+        if (isHeadRole(user.role) && !['admin', 'deputy_director', 'director'].includes(user.role)) {
+          return st === 'APPROVED' && r.forwardedToDeptHead;
+        }
+        return true;
       });
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่มีรายการคำขอลาหรือไปราชการ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบรายการคำขอลา / ไปราชการตามเงื่อนไขที่เลือก</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list
         .map((r) => {
           const st = normalizeLeaveStatus(r.status);
-          const pillClass = st === 'APPROVED' ? 'approved' : st === 'REJECTED' ? 'rejected' : 'pending';
-          const staffObj = findStaffByIdOrCode(r.staffId) || { name: r.staffName, color: '#0284C7', photoUrl: '' };
-
-          const stepTrail = `
-            <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">
-              1. รอง ผอ.: ${r.deputyApprovedBy ? `✅ ${escapeHtml(r.deputyApprovedBy)}` : '⏳ รอ'}<br/>
-              2. ผอ.: ${r.directorApprovedBy ? `✅ ${escapeHtml(r.directorApprovedBy)}` : '⏳ รอ'}<br/>
-              3. หัวหน้ากลุ่มงาน/สาระ: ${r.forwardedToDeptHead
-                ? `📨 ส่งแล้ว (${escapeHtml(r.forwardedDeptName || '-')})${r.deptHeadAcknowledged ? ' • ✅ รับทราบ' : ''}`
-                : 'ไม่ส่ง (เลือกส่งได้)'}
-            </div>
-          `;
-
           const actionButtons = [];
 
           if (user.role === 'deputy_director' && st === 'WAIT_DEPUTY') {
-            actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ รอง ผอ. อนุมัติ</button>`);
-          }
-          if (user.role === 'director' && (st === 'WAIT_DIRECTOR' || st === 'WAIT_DEPUTY')) {
-            actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ ผอ. อนุมัติ</button>`);
-          }
-          if (user.role === 'admin' && st !== 'APPROVED') {
-            actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${r.id}')">✓ อนุมัติขั้นถัดไป</button>`);
+            actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${escapeHtml(r.id)}')">✓ รอง ผอ. อนุมัติ</button>`);
+            actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${escapeHtml(r.id)}', 'REJECT')">✕ ไม่อนุมัติ</button>`);
+          } else if (user.role === 'director' && (st === 'WAIT_DIRECTOR' || st === 'WAIT_DEPUTY')) {
+            actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${escapeHtml(r.id)}')">✓ ผอ. อนุมัติ</button>`);
+            actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${escapeHtml(r.id)}', 'REJECT')">✕ ไม่อนุมัติ</button>`);
+          } else if (user.role === 'admin') {
+            if (st === 'WAIT_DEPUTY') {
+              actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${escapeHtml(r.id)}')">✓ อนุมัติขั้นรอง ผอ.</button>`);
+            } else if (st === 'WAIT_DIRECTOR') {
+              actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${escapeHtml(r.id)}')">✓ อนุมัติขั้น ผอ.</button>`);
+            } else if (st !== 'APPROVED') {
+              actionButtons.push(`<button type="button" class="btn btn-success-soft btn-sm" onclick="advanceLeaveApproval('${escapeHtml(r.id)}')">✓ อนุมัติ</button>`);
+            }
+            if (st !== 'REJECTED') {
+              actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${escapeHtml(r.id)}', 'REJECT')">✕ ปฏิเสธ</button>`);
+            }
+            actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${escapeHtml(r.id)}', 'DELETE')">🗑️ ลบ</button>`);
           }
 
-          if (['director', 'admin'].includes(user.role)) {
-            const defaultDept = r.forwardedDeptName || r.department || allDepts[0] || '';
-            const deptOptions = allDepts
-              .map((d) => `<option value="${escapeHtml(d)}" ${d === defaultDept ? 'selected' : ''}>${escapeHtml(d)}</option>`)
-              .join('');
+          if (['director', 'admin'].includes(user.role) && st === 'APPROVED') {
             actionButtons.push(`
               <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; margin-top:4px;">
-                <select id="forwardDeptSelect-${r.id}" class="form-control" style="width:auto; padding:4px 8px; font-size:0.76rem;">
-                  ${deptOptions}
+                <select id="forwardDeptSelect-${escapeHtml(r.id)}" class="form-control" style="padding:4px 8px; font-size:0.76rem; width:auto; max-width:170px;">
+                  ${getDepartmentOptionsForForwarding(r.department || '')}
                 </select>
-                <button type="button" class="btn btn-outline btn-sm" onclick="forwardLeaveToDeptHead('${r.id}')">📨 ส่งหัวหน้ากลุ่มงาน/สาระ</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="forwardLeaveToDeptHead('${escapeHtml(r.id)}')">📨 แจ้งหัวหน้ากลุ่ม</button>
               </div>
             `);
           }
 
           if (isHeadRole(user.role) && st === 'APPROVED' && r.forwardedToDeptHead && !r.deptHeadAcknowledged) {
-            actionButtons.push(`<button type="button" class="btn btn-primary btn-sm" onclick="acknowledgeDeptHeadLeave('${r.id}')">✓ รับทราบ</button>`);
-          }
-
-          if (['deputy_director', 'director', 'admin'].includes(user.role) && st !== 'REJECTED') {
-            actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'REJECT')">ไม่อนุมัติ</button>`);
-          }
-
-          if (user.role === 'admin') {
-            actionButtons.push(`<button type="button" class="btn btn-danger-soft btn-sm" onclick="rejectOrDeleteLeave('${r.id}', 'DELETE')">🗑️ ลบ</button>`);
+            actionButtons.push(`<button type="button" class="btn btn-primary btn-sm" onclick="acknowledgeDeptHeadLeave('${escapeHtml(r.id)}')">✓ รับทราบการลา</button>`);
           }
 
           return `
             <tr>
-              <td style="white-space:nowrap;">${escapeHtml(r.createdAt)}</td>
+              <td>${escapeHtml(r.createdAt || '-')}</td>
               <td>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  ${renderAvatar(staffObj)}
-                  <div>
-                    <div style="font-weight:600;">${escapeHtml(r.staffName)}</div>
-                    <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(r.department || '-')}</div>
-                  </div>
-                </div>
+                <div style="font-weight:600;">${escapeHtml(r.staffName)}</div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.department || '-')}</div>
               </td>
               <td><strong>${escapeHtml(r.leaveType)}</strong></td>
-              <td style="white-space:nowrap;">${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
+              <td>${escapeHtml(r.startDate)} ถึง ${escapeHtml(r.endDate)}</td>
               <td>${escapeHtml(r.note || '-')}</td>
-              <td>
-                <span class="status-pill ${pillClass}">${escapeHtml(getLeaveStatusLabel(r))}</span>
-                ${stepTrail}
-              </td>
-              <td>
-                <div style="display:flex; flex-direction:column; gap:5px;">
-                  ${actionButtons.join('') || '<span style="font-size:0.78rem; color:var(--text-muted);">-</span>'}
-                </div>
-              </td>
+              <td>${getLeaveStatusBadge(r)}</td>
+              <td><div style="display:flex; gap:6px; flex-wrap:wrap;">${actionButtons.join('') || '<span style="font-size:0.78rem; color:var(--text-muted);">-</span>'}</div></td>
             </tr>
           `;
         })
         .join('');
     }
 
-    function renderRecentLogs() {
+    function renderLogs() {
       const tbody = document.getElementById('recentLogsBody');
-      if (!tbody) return;
-      const logs = state.logs.slice(0, 20);
+      const logs = state.logs || [];
       if (!logs.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่มีประวัติการลงเวลา</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่มีประวัติการลงเวลาหรือปรับคะแนน</td></tr>`;
         return;
       }
 
       tbody.innerHTML = logs
+        .slice(0, 30)
         .map((log) => {
           const pts = Number(log.pointsDelta) || 0;
-          const isAdjust = log.type === 'ADMIN_ADJUST';
-          const isOut = log.type === 'CHECK_OUT';
-          const isLeave = log.type === 'LEAVE_REQUEST' || log.type === 'LEAVE_STATUS';
-          const isHoliday = log.type === 'HOLIDAY_SETTING' || log.type === 'TERM_SETTING';
-          const badge = isHoliday
-            ? `<span class="status-pill exempt">📅 ระบบ/เทอม/วันหยุด</span>`
-            : isLeave
-              ? `<span class="status-pill exempt">📝 ลา/ราชการ</span>`
-              : isAdjust
-                ? `<span class="status-pill pending">✏️ ปรับคะแนน</span>`
-                : isOut
-                  ? `<span class="status-pill approved">🌇 เช็กออก</span>`
-                  : `<span class="status-pill pending">🌅 เช็กเข้า</span>`;
-          const ptsColor = pts > 0 ? 'var(--success)' : pts < 0 ? 'var(--danger)' : 'var(--text-muted)';
+          let badge = '<span class="status-pill approved">เช็กเข้า</span>';
+          if (log.type === 'CHECK_OUT') badge = '<span class="status-pill" style="background:#E0F2FE; color:#0369A1;">เช็กออก</span>';
+          else if (log.type === 'ADMIN_ADJUST') badge = '<span class="status-pill pending">แอดมินปรับคะแนน</span>';
+          else if (log.type === 'LEAVE_REQUEST') badge = '<span class="status-pill exempt">แจ้งลา / ไปราชการ</span>';
+          else if (log.type === 'LEAVE_STATUS') badge = '<span class="status-pill" style="background:#EDE9FE; color:#5B21B6;">สถานะคำขอลา</span>';
+          else if (log.type === 'HOLIDAY_SETTING') badge = '<span class="status-pill" style="background:#E0F2FE; color:#075985;">วันหยุดราชการ</span>';
+          else if (log.type === 'TERM_SETTING') badge = '<span class="status-pill" style="background:#FEF3C7; color:#92400E;">ตั้งค่าเทอม</span>';
+
+          const ptsClass = pts < 0 ? 'pts-pill neg' : pts === 0 ? 'pts-pill zero' : 'pts-pill';
           return `
             <tr>
               <td style="white-space:nowrap;">${escapeHtml(log.timestamp)}</td>
-              <td style="font-weight:600;">${escapeHtml(log.staffName)}</td>
+              <td><strong>${escapeHtml(log.staffName)}</strong></td>
               <td>${badge}</td>
               <td>${escapeHtml(log.detail)}</td>
-              <td style="font-weight:700; color:${ptsColor}; white-space:nowrap;">${formatPointsText(pts)}</td>
+              <td><span class="${ptsClass}">${formatPointsText(pts)}</span></td>
             </tr>
           `;
         })
@@ -5196,176 +5310,165 @@
 
     function renderLeaderboard() {
       const termSelect = document.getElementById('leaderboardTermSelect');
-      const allTerms = getAllTermsList();
+      const terms = getAllTermsList();
       const activeTerm = getActiveTerm();
       if (termSelect) {
         const prevSelected = termSelect.value || activeTerm;
-        termSelect.innerHTML = allTerms
-          .map((t) => `<option value="${escapeHtml(t)}" ${t === prevSelected ? 'selected' : ''}>เทอม ${escapeHtml(t)}${t === activeTerm ? ' (ปัจจุบัน)' : ''}</option>`)
+        termSelect.innerHTML = terms
+          .map((t) => `<option value="${escapeHtml(t)}">📅 เทอม ${escapeHtml(t)}${t === activeTerm ? ' (ปัจจุบัน)' : ''}</option>`)
           .join('');
+        termSelect.value = terms.includes(prevSelected) ? prevSelected : activeTerm;
       }
+      const selectedTerm = (termSelect?.value || activeTerm);
 
-      const selectedTerm = termSelect?.value || activeTerm;
-      const deptFilter = document.getElementById('deptFilter');
-      if (deptFilter) {
-        const currentDept = deptFilter.value || 'ALL';
-        const depts = [...new Set(state.staff.map((s) => s.department).filter(Boolean))];
-        deptFilter.innerHTML = `<option value="ALL">ทุกกลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</option>` +
-          depts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        deptFilter.value = depts.includes(currentDept) ? currentDept : 'ALL';
-      }
+      const deptSelect = document.getElementById('deptFilter');
+      const prevDept = deptSelect.value;
+      const depts = [...new Set(state.staff.map((s) => s.department).filter(Boolean))];
+      deptSelect.innerHTML = `<option value="ALL">ทุกกลุ่มบริหาร / กลุ่มสาระ / ฝ่ายงาน</option>` + depts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if ([...deptSelect.options].some((o) => o.value === prevDept)) deptSelect.value = prevDept;
 
-      const selectedDept = deptFilter ? deptFilter.value : 'ALL';
       const q = (document.getElementById('searchStaffInput')?.value || '').trim().toLowerCase();
+      const selectedDept = deptSelect.value;
 
-      const filtered = state.staff
-        .filter((s) => {
-          const matchDept = selectedDept === 'ALL' || s.department === selectedDept;
-          const matchQ = !q ||
-            String(s.name).toLowerCase().includes(q) ||
-            String(s.code).toLowerCase().includes(q) ||
-            String(s.department).toLowerCase().includes(q);
-          return matchDept && matchQ;
-        })
-        .sort((a, b) => getStaffTermPoints(b, selectedTerm) - getStaffTermPoints(a, selectedTerm));
+      const sorted = [...state.staff]
+        .map((s) => ({ ...s, displayPoints: getStaffTermPoints(s, selectedTerm) }))
+        .sort((a, b) => b.displayPoints - a.displayPoints || (b.earlyCount || 0) - (a.earlyCount || 0));
 
-      const maxPts = Math.max(1, ...filtered.map((s) => getStaffTermPoints(s, selectedTerm)));
       const podium = document.getElementById('podiumContainer');
-      const top3 = filtered.slice(0, 3);
-      const medals = ['🥇 อันดับ 1', '🥈 อันดับ 2', '🥉 อันดับ 3'];
+      const top3 = sorted.slice(0, 3);
+      const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+      const rankLabels = { 0: '🥇 อันดับ 1', 1: '🥈 อันดับ 2', 2: '🥉 อันดับ 3' };
 
-      podium.innerHTML = top3.length
-        ? top3.map((person, idx) => {
-            const pts = getStaffTermPoints(person, selectedTerm);
-            const rk = getRankInfoForPoints(pts).current;
-            return `
-              <div class="podium-card rank-${idx + 1}">
-                <div class="rank-badge">${medals[idx]}</div>
-                <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:8px;">
-                  ${renderAvatar(person, 'md')}
-                  <span class="rank-emblem-wrap md">${renderRankEmblemSVG(rk.iconType, rk.color)}</span>
-                </div>
-                <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(person.name)}</div>
-                <div style="font-size:0.78rem; color:${escapeHtml(rk.color)}; font-weight:700; margin-top:2px;">${escapeHtml(rk.name)}</div>
-                <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
-                <div class="podium-score">${pts} คะแนน</div>
+      podium.innerHTML = order
+        .map((person) => {
+          const trueRank = sorted.findIndex((x) => x.id === person.id);
+          const rkInfo = getRankInfoForPoints(person.displayPoints);
+          return `
+            <div class="podium-card ${trueRank === 0 ? 'rank-1' : ''}">
+              <div class="rank-badge">${rankLabels[trueRank] || `อันดับ ${trueRank + 1}`}</div>
+              <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:8px;">
+                ${renderAvatar(person, 'md')}
+                <span class="rank-emblem-wrap md">${renderRankEmblemSVG(rkInfo.current.iconType, rkInfo.current.color)}</span>
               </div>
-            `;
-          }).join('')
-        : `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">ไม่พบข้อมูลบุคลากร</div>`;
+              <div style="font-weight:700; font-size:1rem;">${escapeHtml(person.name)}</div>
+              <div style="font-size:0.78rem; font-weight:700; color:${escapeHtml(rkInfo.current.color)};">${escapeHtml(rkInfo.current.name)}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
+              <div class="podium-score">${person.displayPoints} คะแนน</div>
+            </div>
+          `;
+        })
+        .join('');
 
+      const filtered = sorted.filter((s) => {
+        const matchDept = selectedDept === 'ALL' || s.department === selectedDept;
+        const matchQ = !q || String(s.name).toLowerCase().includes(q) || String(s.code).toLowerCase().includes(q) || String(s.department).toLowerCase().includes(q);
+        return matchDept && matchQ;
+      });
+
+      const maxPts = Math.max(1, ...sorted.map((s) => s.displayPoints));
       const tbody = document.getElementById('leaderboardBody');
       tbody.innerHTML = filtered
-        .map((person, idx) => {
-          const pts = getStaffTermPoints(person, selectedTerm);
-          const pct = Math.max(0, Math.min(100, Math.round((pts / maxPts) * 100)));
+        .map((person) => {
+          const trueRank = sorted.findIndex((x) => x.id === person.id) + 1;
+          const pct = Math.max(0, Math.min(100, Math.round((person.displayPoints / maxPts) * 100)));
           return `
             <tr>
-              <td><strong>#${idx + 1}</strong></td>
+              <td><strong>#${trueRank}</strong></td>
               <td>
                 <div style="display:flex; align-items:center; gap:10px;">
                   ${renderAvatar(person)}
                   <div>
                     <div style="font-weight:600;">${escapeHtml(person.name)}</div>
-                    <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(person.position || '')}</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(person.position)}</div>
                   </div>
                 </div>
               </td>
-              <td>${renderRankBadgeInline(pts)}</td>
+              <td>${renderRankBadgeInline(person.displayPoints)}</td>
               <td>${escapeHtml(person.department || '-')}</td>
               <td>
                 <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;"></div></div>
                 <span style="font-size:0.78rem; color:var(--text-muted);">${pct}%</span>
               </td>
-              <td style="font-weight:700; color:var(--primary);">${pts}</td>
+              <td><strong style="color:var(--primary); font-size:1rem;">${person.displayPoints}</strong></td>
             </tr>
           `;
         })
         .join('');
     }
 
+    function renderMyTermHistory(user) {
+      const container = document.getElementById('myTermHistoryList');
+      if (!container || !user) return;
+      const activeTerm = getActiveTerm();
+      const terms = getAllTermsList();
+      container.innerHTML = terms
+        .map((t) => {
+          const pts = getStaffTermPoints(user, t);
+          const { current } = getRankInfoForPoints(pts);
+          const isCurrent = t === activeTerm;
+          return `
+            <div class="tier-item ${isCurrent ? 'active-tier' : ''}">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="rank-emblem-wrap sm">${renderRankEmblemSVG(current.iconType, current.color)}</span>
+                <div>
+                  <div style="font-weight:700;">เทอม ${escapeHtml(t)} ${isCurrent ? '(ปัจจุบัน)' : ''}</div>
+                  <div style="font-size:0.78rem; color:${escapeHtml(current.color)}; font-weight:600;">${escapeHtml(current.name)}</div>
+                </div>
+              </div>
+              <span class="pts-pill">${pts} คะแนน</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
     function fillMyProfileForm(user) {
+      if (!user) return;
       tempMyProfilePhotoUrl = user.photoUrl || '';
+      const activeTerm = getActiveTerm();
+      const myPts = getStaffTermPoints(user, activeTerm);
+
       document.getElementById('myProfileCode').value = user.code || '';
       document.getElementById('myProfileRoleText').value = getRoleLabel(user.role);
-      const roleBadge = document.getElementById('profileRoleBadge');
-      roleBadge.className = `role-tag ${user.role || 'gov_teacher'}`;
-      roleBadge.textContent = getRoleLabel(user.role);
+      const badge = document.getElementById('profileRoleBadge');
+      badge.className = `role-tag ${user.role || 'gov_teacher'}`;
+      badge.textContent = getRoleLabel(user.role);
 
       document.getElementById('myProfileName').value = user.name || '';
       document.getElementById('myProfilePosition').value = user.position || '';
       document.getElementById('myProfileDepartment').value = user.department || '';
       document.getElementById('myProfilePhone').value = user.phone || '';
       document.getElementById('myProfileColor').value = user.color || '#0284C7';
-      const activeTerm = getActiveTerm();
-      const termPts = getStaffTermPoints(user, activeTerm);
-      document.getElementById('myProfilePointsSummary').textContent = `${termPts} (เทอม ${activeTerm})`;
-      document.getElementById('myProfileRankBadgeBox').innerHTML = renderRankBadgeInline(termPts);
-
-      const histBox = document.getElementById('myTermHistoryList');
-      if (histBox) {
-        const terms = getAllTermsList();
-        histBox.innerHTML = terms
-          .map((t) => {
-            const p = getStaffTermPoints(user, t);
-            const rk = getRankInfoForPoints(p).current;
-            return `
-              <div class="tier-item ${t === activeTerm ? 'active-tier' : ''}">
-                <div>
-                  <strong>เทอม ${escapeHtml(t)}</strong>
-                  <div style="font-size:0.78rem; color:${escapeHtml(rk.color)}; font-weight:600;">${escapeHtml(rk.name)}</div>
-                </div>
-                <span class="pts-pill">${p} คะแนน</span>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
+      document.getElementById('myProfilePointsSummary').textContent = myPts;
+      const rankBadgeBox = document.getElementById('myProfileRankBadgeBox');
+      if (rankBadgeBox) rankBadgeBox.innerHTML = renderRankBadgeInline(myPts);
       refreshMyProfilePreview();
     }
 
     function refreshMyProfilePreview() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const nameVal = document.getElementById('myProfileName').value || user.name;
-      const colorVal = document.getElementById('myProfileColor').value || user.color || '#0284C7';
-      const previewEl = document.getElementById('myProfileAvatarPreview');
-      if (!previewEl) return;
-
+      const name = document.getElementById('myProfileName')?.value.trim() || 'ค';
+      const color = document.getElementById('myProfileColor')?.value || '#0284C7';
+      const preview = document.getElementById('myProfileAvatarPreview');
+      if (!preview) return;
       if (tempMyProfilePhotoUrl) {
-        previewEl.style.background = colorVal;
-        previewEl.innerHTML = `<img src="${escapeHtml(tempMyProfilePhotoUrl)}" alt="${escapeHtml(nameVal)}" />`;
+        preview.style.background = color;
+        preview.innerHTML = `<img src="${escapeHtml(tempMyProfilePhotoUrl)}" alt="${escapeHtml(name)}" />`;
       } else {
-        previewEl.style.background = colorVal;
-        previewEl.textContent = nameVal.trim().charAt(0) || 'ค';
+        preview.style.background = color;
+        preview.textContent = name.charAt(0) || 'ค';
       }
     }
 
-    async function handleMyProfilePhotoChange(e) {
-      const file = e.target.files?.[0];
+    async function handleMyProfilePhotoChange(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
-      if (file.size > 6 * 1024 * 1024) {
-        showToast('ไฟล์รูปภาพใหญ่เกิน 6MB');
-        return;
+      try {
+        tempMyProfilePhotoUrl = await compressImageFileToDataUrl(file, 240, 0.72);
+        refreshMyProfilePreview();
+        showToast('เตรียมรูปโปรไฟล์แล้ว กด "บันทึกข้อมูลส่วนตัว" เพื่ออัปโหลดขึ้น Google Drive');
+      } catch (err) {
+        showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
       }
-      showToast('กำลังอัปโหลดรูปภาพขึ้น Google Drive...');
-      const compressedDataUrl = await compressImageFileToDataUrl(file, 260, 0.75);
-      const user = getCurrentUser();
-      const uploadRes = await pushToGoogleSheet({
-        action: 'UPLOAD_AVATAR',
-        staffId: user?.id || 'me',
-        staffCode: user?.code || 'user',
-        imageDataUrl: compressedDataUrl
-      });
-      if (uploadRes && uploadRes.ok && uploadRes.photoUrl) {
-        tempMyProfilePhotoUrl = uploadRes.photoUrl;
-        showToast('อัปโหลดรูปขึ้น Google Drive สำเร็จแล้ว ✨');
-      } else {
-        tempMyProfilePhotoUrl = compressedDataUrl;
-        showToast('เตรียมรูปภาพเรียบร้อย (จะซิงก์เมื่อกดบันทึกข้อมูลส่วนตัว)');
-      }
-      refreshMyProfilePreview();
     }
 
     function clearMyProfilePhoto() {
@@ -5380,26 +5483,28 @@
       const user = getCurrentUser();
       if (!user) return;
       const btn = document.getElementById('btnSaveMyProfile');
-      if (btn) btn.disabled = true;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+
       try {
         user.name = document.getElementById('myProfileName').value.trim();
         user.position = document.getElementById('myProfilePosition').value.trim();
         user.department = document.getElementById('myProfileDepartment').value.trim();
         user.phone = document.getElementById('myProfilePhone').value.trim();
-        user.color = document.getElementById('myProfileColor').value;
-        user.photoUrl = tempMyProfilePhotoUrl;
-
+        user.color = document.getElementById('myProfileColor').value || '#0284C7';
+        if (tempMyProfilePhotoUrl && tempMyProfilePhotoUrl.startsWith('data:image')) {
+          const uploadedUrl = await uploadImageToGoogleDrive(tempMyProfilePhotoUrl, `avatar-${user.code || user.id}.jpg`);
+          user.photoUrl = uploadedUrl || tempMyProfilePhotoUrl;
+        } else {
+          user.photoUrl = tempMyProfilePhotoUrl;
+        }
+        tempMyProfilePhotoUrl = user.photoUrl || '';
         saveState();
         syncAuthView();
         renderAll();
-        showToast('บันทึกข้อมูลส่วนตัวและซิงก์ทุกเครื่องแล้ว ✨');
-        await pushToGoogleSheet({
-          action: 'SAVE_STAFF',
-          staffItem: user,
-          staff: state.staff
-        });
+        showToast('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว ✨');
+        await pushToGoogleSheet({ action: 'SAVE_STAFF', staffMember: user, staff: state.staff });
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกข้อมูลส่วนตัว'; }
       }
     }
 
@@ -5412,19 +5517,12 @@
       document.getElementById('newPasswordInput').value = '';
       saveState();
       showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
-      await pushToGoogleSheet({
-        action: 'SAVE_STAFF',
-        staffItem: user,
-        staff: state.staff
-      });
+      await pushToGoogleSheet({ action: 'SAVE_STAFF', staffMember: user, staff: state.staff });
     }
 
     function renderAdminStaffTable() {
-      const user = getCurrentUser();
       const tbody = document.getElementById('adminStaffBody');
-      if (!tbody || !user || user.role !== 'admin') return;
       const activeTerm = getActiveTerm();
-
       tbody.innerHTML = state.staff
         .map((person) => {
           const termPts = getStaffTermPoints(person, activeTerm);
@@ -5444,16 +5542,16 @@
                 <span class="role-tag ${escapeHtml(person.role || 'gov_teacher')}">${escapeHtml(getRoleLabel(person.role))}</span>
               </td>
               <td>
-                <div>${escapeHtml(person.position || '-')}</div>
-                <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department || '-')}</div>
+                <div>${escapeHtml(person.position)}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(person.department)}</div>
               </td>
               <td>${renderRankBadgeInline(termPts)}</td>
-              <td style="font-weight:700; color:var(--primary);">${termPts} <span style="font-size:0.74rem; color:var(--text-muted); font-weight:400;">(${escapeHtml(activeTerm)})</span></td>
+              <td><strong style="color:var(--primary); font-size:1rem;">${termPts}</strong></td>
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${person.id}')">✏️ คะแนน</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${person.id}')">แก้ไข</button>
-                  ${person.id !== user.id ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaff('${person.id}')">ลบ</button>` : ''}
+                  <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${escapeHtml(person.id)}')">✏️ แก้ไข/ลบคะแนน</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${escapeHtml(person.id)}')">แก้ไข</button>
+                  ${person.id !== 'u-admin' ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaff('${escapeHtml(person.id)}')">ลบ</button>` : ''}
                 </div>
               </td>
             </tr>
@@ -5462,84 +5560,11 @@
         .join('');
     }
 
-    function openScoreModal(staffId) {
-      const person = state.staff.find((s) => s.id === staffId);
-      if (!person) return;
-      const termPts = getStaffTermPoints(person, getActiveTerm());
-      document.getElementById('scoreTargetStaffId').value = person.id;
-      document.getElementById('scoreTargetAvatar').innerHTML = renderAvatar(person, 'md');
-      document.getElementById('scoreTargetName').textContent = `${person.name} (${person.code}) • เทอม ${getActiveTerm()}`;
-      document.getElementById('scoreCurrentDisplay').textContent = termPts;
-      document.getElementById('scoreNewValueInput').value = termPts;
-      document.getElementById('scoreReasonInput').value = '';
-      document.getElementById('scoreModal').classList.add('show');
-    }
-
-    function closeScoreModal() {
-      document.getElementById('scoreModal').classList.remove('show');
-    }
-
-    function adjustScoreInput(delta) {
-      const input = document.getElementById('scoreNewValueInput');
-      input.value = (Number(input.value) || 0) + Number(delta);
-    }
-
-    function setScoreInputZero() {
-      document.getElementById('scoreNewValueInput').value = 0;
-    }
-
-    async function handleUpdateScoreSubmit(e) {
-      e.preventDefault();
-      const adminUser = getCurrentUser();
-      if (!adminUser || adminUser.role !== 'admin') return;
-      const staffId = document.getElementById('scoreTargetStaffId').value;
-      const person = state.staff.find((s) => s.id === staffId);
-      if (!person) return;
-
-      const activeTerm = getActiveTerm();
-      const oldPts = getStaffTermPoints(person, activeTerm);
-      const newPts = Number(document.getElementById('scoreNewValueInput').value) || 0;
-      const reason = document.getElementById('scoreReasonInput').value.trim();
-      const diff = newPts - oldPts;
-
-      setStaffTermPoints(person, newPts, activeTerm);
-      const logEntry = {
-        id: 'log-' + Date.now(),
-        timestamp: `${getTodayISO()} (โดย ${adminUser.name})`,
-        staffId: person.id,
-        staffName: person.name,
-        term: activeTerm,
-        type: 'ADMIN_ADJUST',
-        detail: `[เทอม ${activeTerm}] ${newPts === 0 && oldPts !== 0 ? 'ลบคะแนนเป็น 0' : 'ปรับคะแนนจาก ' + oldPts + ' เป็น ' + newPts} • เหตุผล: ${reason}`,
-        pointsDelta: diff
-      };
-      state.logs.unshift(logEntry);
-
-      saveState();
-      closeScoreModal();
-      renderAll();
-      showToast(`อัปเดตคะแนนของ ${person.name} เป็น ${newPts} คะแนนแล้ว`);
-      await pushToGoogleSheet({
-        action: 'ADJUST_SCORE',
-        staffId: person.id,
-        staffCode: person.code,
-        staffName: person.name,
-        activeTerm,
-        oldPoints: oldPts,
-        newPoints: newPts,
-        pointsDelta: diff,
-        reason,
-        termPoints: person.termPoints,
-        logEntry
-      });
-    }
-
     function openStaffModal(staffId) {
       const modal = document.getElementById('staffModal');
-      const title = document.getElementById('staffModalTitle');
       const activeTerm = getActiveTerm();
       if (!staffId) {
-        title.textContent = 'เพิ่มบุคลากรใหม่';
+        document.getElementById('staffModalTitle').textContent = 'เพิ่มบุคลากรใหม่';
         document.getElementById('staffEditingId').value = '';
         document.getElementById('staffCode').value = '';
         document.getElementById('staffPassword').value = '1234';
@@ -5554,13 +5579,13 @@
       } else {
         const person = state.staff.find((s) => s.id === staffId);
         if (!person) return;
-        title.textContent = 'แก้ไขข้อมูลบุคลากร';
+        document.getElementById('staffModalTitle').textContent = 'แก้ไขข้อมูลบุคลากร';
         document.getElementById('staffEditingId').value = person.id;
         document.getElementById('staffCode').value = person.code;
         document.getElementById('staffPassword').value = person.password;
         document.getElementById('staffName').value = person.name;
-        document.getElementById('staffPosition').value = person.position || '';
-        document.getElementById('staffDept').value = person.department || '';
+        document.getElementById('staffPosition').value = person.position;
+        document.getElementById('staffDept').value = person.department;
         document.getElementById('staffPhone').value = person.phone || '';
         document.getElementById('staffRole').value = person.role || 'gov_teacher';
         document.getElementById('staffPoints').value = getStaffTermPoints(person, activeTerm);
@@ -5577,43 +5602,28 @@
     }
 
     function refreshStaffModalAvatarPreview() {
-      const nameVal = document.getElementById('staffName').value || 'ค';
-      const colorVal = document.getElementById('staffColor').value || '#0284C7';
-      const previewEl = document.getElementById('staffModalAvatarPreview');
+      const name = document.getElementById('staffName').value.trim() || 'ค';
+      const color = document.getElementById('staffColor').value || '#0284C7';
+      const preview = document.getElementById('staffModalAvatarPreview');
       if (tempModalPhotoUrl) {
-        previewEl.style.background = colorVal;
-        previewEl.innerHTML = `<img src="${escapeHtml(tempModalPhotoUrl)}" alt="${escapeHtml(nameVal)}" />`;
+        preview.style.background = color;
+        preview.innerHTML = `<img src="${escapeHtml(tempModalPhotoUrl)}" alt="${escapeHtml(name)}" />`;
       } else {
-        previewEl.style.background = colorVal;
-        previewEl.textContent = nameVal.trim().charAt(0) || 'ค';
+        preview.style.background = color;
+        preview.textContent = name.charAt(0) || 'ค';
       }
     }
 
-    async function handleStaffPhotoChange(e) {
-      const file = e.target.files?.[0];
+    async function handleStaffPhotoChange(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
-      if (file.size > 6 * 1024 * 1024) {
-        showToast('ไฟล์รูปภาพใหญ่เกิน 6MB');
-        return;
+      try {
+        tempModalPhotoUrl = await compressImageFileToDataUrl(file, 240, 0.72);
+        refreshStaffModalAvatarPreview();
+        showToast('ย่อขนาดรูปภาพเรียบร้อยแล้ว');
+      } catch (err) {
+        showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
       }
-      showToast('กำลังอัปโหลดรูปภาพขึ้น Google Drive...');
-      const compressedDataUrl = await compressImageFileToDataUrl(file, 260, 0.75);
-      const codeVal = document.getElementById('staffCode').value.trim() || 'staff';
-      const editIdVal = document.getElementById('staffEditingId').value || codeVal;
-      const uploadRes = await pushToGoogleSheet({
-        action: 'UPLOAD_AVATAR',
-        staffId: editIdVal,
-        staffCode: codeVal,
-        imageDataUrl: compressedDataUrl
-      });
-      if (uploadRes && uploadRes.ok && uploadRes.photoUrl) {
-        tempModalPhotoUrl = uploadRes.photoUrl;
-        showToast('อัปโหลดรูปขึ้น Google Drive สำเร็จแล้ว ✨');
-      } else {
-        tempModalPhotoUrl = compressedDataUrl;
-        showToast('เตรียมรูปภาพเรียบร้อย');
-      }
-      refreshStaffModalAvatarPreview();
     }
 
     function clearStaffPhoto() {
@@ -5622,10 +5632,27 @@
       refreshStaffModalAvatarPreview();
     }
 
+    async function uploadImageToGoogleDrive(dataUrl, fileName) {
+      const url = getWebAppUrl();
+      if (!url || !dataUrl || !dataUrl.startsWith('data:image')) return dataUrl;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'UPLOAD_IMAGE', fileName, imageDataUrl: dataUrl })
+        });
+        const json = await res.json();
+        if (json && json.ok && json.imageUrl) return json.imageUrl;
+      } catch (err) {}
+      return dataUrl;
+    }
+
     async function handleSaveStaff(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSaveStaffModal');
-      if (btn) btn.disabled = true;
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังบันทึก...';
+
       try {
         const editingId = document.getElementById('staffEditingId').value;
         const code = document.getElementById('staffCode').value.trim();
@@ -5636,18 +5663,28 @@
         const phone = document.getElementById('staffPhone').value.trim();
         const role = document.getElementById('staffRole').value;
         const points = Number(document.getElementById('staffPoints').value) || 0;
-        const color = document.getElementById('staffColor').value;
+        const color = document.getElementById('staffColor').value || '#0284C7';
         const activeTerm = getActiveTerm();
 
-        const duplicate = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase() && s.id !== editingId);
-        if (duplicate) {
-          showToast('รหัสบุคลากรนี้มีอยู่ในระบบแล้ว');
+        if (!code || !name) {
+          showToast('กรุณากรอกรหัสบุคลากรและชื่อ-นามสกุล');
           return;
         }
 
-        let savedPerson;
+        const duplicate = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase() && s.id !== editingId);
+        if (duplicate) {
+          showToast(`รหัสบุคลากร "${code}" มีอยู่ในระบบแล้ว`);
+          return;
+        }
+
+        let finalPhotoUrl = tempModalPhotoUrl;
+        if (tempModalPhotoUrl && tempModalPhotoUrl.startsWith('data:image')) {
+          finalPhotoUrl = await uploadImageToGoogleDrive(tempModalPhotoUrl, `avatar-${code}.jpg`);
+        }
+
+        let savedMember = null;
         if (!editingId) {
-          savedPerson = {
+          savedMember = {
             id: 'u-' + Date.now(),
             code,
             password,
@@ -5660,14 +5697,14 @@
             termPoints: { [activeTerm]: points },
             earlyCount: 0,
             color,
-            photoUrl: tempModalPhotoUrl,
+            photoUrl: finalPhotoUrl,
             lastCheckInDate: '',
             lastCheckInTime: '',
             lastCheckOutDate: '',
             lastCheckOutTime: ''
           };
-          state.staff.push(savedPerson);
-          showToast('เพิ่มบุคลากรใหม่เรียบร้อยแล้ว');
+          state.staff.push(savedMember);
+          showToast(`เพิ่มบุคลากร "${name}" เรียบร้อยแล้ว`);
         } else {
           const person = state.staff.find((s) => s.id === editingId);
           if (!person) return;
@@ -5680,213 +5717,151 @@
           person.role = role;
           setStaffTermPoints(person, points, activeTerm);
           person.color = color;
-          person.photoUrl = tempModalPhotoUrl;
-          savedPerson = person;
-          showToast('บันทึกการแก้ไขข้อมูลบุคลากรแล้ว');
+          person.photoUrl = finalPhotoUrl;
+          savedMember = person;
+          showToast(`อัปเดตข้อมูล "${name}" เรียบร้อยแล้ว`);
         }
 
         saveState();
         closeStaffModal();
         syncAuthView();
         renderAll();
-        await pushToGoogleSheet({
-          action: 'SAVE_STAFF',
-          staffItem: savedPerson,
-          staff: state.staff
-        });
+        await pushToGoogleSheet({ action: 'SAVE_STAFF', staffMember: savedMember, staff: state.staff });
       } finally {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูล';
       }
     }
 
     async function deleteStaff(staffId) {
-      const currentUser = getCurrentUser();
-      if (!currentUser || staffId === currentUser.id) return;
-      const target = state.staff.find((s) => s.id === staffId);
-      if (!target) return;
-      if (!confirm(`ยืนยันการลบข้อมูลของ "${target.name}" ใช่หรือไม่?`)) return;
+      if (staffId === 'u-admin') return;
+      const person = state.staff.find((s) => s.id === staffId);
+      if (!person) return;
+      if (!confirm(`ยืนยันการลบ "${person.name}" ออกจากระบบใช่หรือไม่?`)) return;
 
       state.staff = state.staff.filter((s) => s.id !== staffId);
+      if (state.currentUserId === staffId) state.currentUserId = null;
       saveState();
+      syncAuthView();
       renderAll();
-      showToast('ลบข้อมูลบุคลากรเรียบร้อยแล้ว');
-      await pushToGoogleSheet({
-        action: 'DELETE_STAFF',
-        staffId,
-        staff: state.staff
-      });
+      showToast(`ลบ "${person.name}" เรียบร้อยแล้ว`);
+      await pushToGoogleSheet({ action: 'DELETE_STAFF', staffId, staff: state.staff });
     }
 
-    function downloadStaffTemplateCSV() {
-      const rows = [
-        ['code', 'password', 'name', 'position', 'department', 'phone', 'role', 'points', 'color'],
-        ['T001', '1234', 'สมชาย ใจดี', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'gov_teacher', 0, '#0284C7'],
-        ['T002', '1234', 'สมหญิง รักเรียน', 'ครูอัตราจ้าง', 'ภาษาไทย', '089-876-5432', 'contract_teacher', 0, '#D97706']
-      ];
-      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'staff-template.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+    function openScoreModal(staffId) {
+      const person = state.staff.find((s) => s.id === staffId);
+      if (!person) return;
+      const activeTerm = getActiveTerm();
+      const curPts = getStaffTermPoints(person, activeTerm);
+
+      document.getElementById('scoreTargetStaffId').value = person.id;
+      document.getElementById('scoreTargetAvatar').innerHTML = renderAvatar(person, 'md');
+      document.getElementById('scoreTargetName').textContent = `${person.name} (${person.code}) • เทอม ${activeTerm}`;
+      document.getElementById('scoreCurrentDisplay').textContent = curPts;
+      document.getElementById('scoreNewValueInput').value = curPts;
+      document.getElementById('scoreReasonInput').value = '';
+      document.getElementById('scoreModal').classList.add('show');
     }
 
-    function parseRoleFromText(rawRole) {
-      const val = String(rawRole || '').trim().toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(ROLE_LABELS, val)) return val;
-      const foundEntry = Object.entries(ROLE_LABELS).find(([, label]) => label.toLowerCase() === val);
-      if (foundEntry) return foundEntry[0];
-      if (val.includes('ผู้อำนวยการ') && !val.includes('รอง')) return 'director';
-      if (val.includes('รอง')) return 'deputy_director';
-      if (val.includes('แอดมิน') || val.includes('admin')) return 'admin';
-      if (val.includes('ฝึกสอน')) return 'student_teacher';
-      if (val.includes('อัตราจ้าง')) return 'contract_teacher';
-      if (val.includes('พนักงานราชการ')) return 'gov_employee';
-      if (val.includes('โควตา')) return 'quota_employee';
-      if (val.includes('ธุรการ')) return 'admin_officer';
-      if (val.includes('การเงิน')) return 'finance_officer';
-      if (val.includes('พัสดุ')) return 'supply_officer';
-      if (val.includes('ลูกจ้าง')) return 'employee';
-      return 'gov_teacher';
+    function closeScoreModal() {
+      document.getElementById('scoreModal').classList.remove('show');
     }
 
-    async function handleImportStaffExcel(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showToast('ไม่พบไลบรารีอ่านไฟล์ Excel/CSV กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
-        e.target.value = '';
+    function adjustScoreInput(delta) {
+      const inp = document.getElementById('scoreNewValueInput');
+      inp.value = (Number(inp.value) || 0) + Number(delta);
+    }
+
+    function setScoreInputZero() {
+      document.getElementById('scoreNewValueInput').value = 0;
+    }
+
+    async function handleUpdateScoreSubmit(e) {
+      e.preventDefault();
+      const adminUser = getCurrentUser();
+      const staffId = document.getElementById('scoreTargetStaffId').value;
+      const person = state.staff.find((s) => s.id === staffId);
+      if (!person) return;
+
+      const activeTerm = getActiveTerm();
+      const oldPts = getStaffTermPoints(person, activeTerm);
+      const newPts = Number(document.getElementById('scoreNewValueInput').value);
+      const reason = document.getElementById('scoreReasonInput').value.trim();
+
+      if (Number.isNaN(newPts)) {
+        showToast('กรุณากรอกคะแนนเป็นตัวเลข');
         return;
       }
 
-      try {
-        const buffer = await file.arrayBuffer();
-        const wb = XLSX.read(buffer, { type: 'array' });
-        const sheetName = wb.SheetNames[0];
-        const ws = wb.Sheets[sheetName];
-        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      const delta = newPts - oldPts;
+      setStaffTermPoints(person, newPts, activeTerm);
 
-        if (!Array.isArray(rows) || rows.length === 0) {
-          showToast('ไม่พบข้อมูลแถวบุคลากรในไฟล์ที่เลือก');
-          e.target.value = '';
-          return;
-        }
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} ${timeStr}`,
+        staffId: person.id,
+        staffName: person.name,
+        term: activeTerm,
+        type: 'ADMIN_ADJUST',
+        detail: `[เทอม ${activeTerm}] ${reason} (${oldPts} → ${newPts} โดย ${adminUser ? adminUser.name : 'Admin'})`,
+        pointsDelta: delta
+      };
+      state.logs.unshift(logEntry);
 
-        const activeTerm = getActiveTerm();
-        const palette = ['#0284C7', '#D97706', '#059669', '#7C3AED', '#E11D48', '#0D9488'];
-        let addedCount = 0;
-        let updatedCount = 0;
+      saveState();
+      closeScoreModal();
+      renderAll();
+      showToast(`อัปเดตคะแนนเทอม ${activeTerm} ของ ${person.name} เป็น ${newPts} คะแนนแล้ว`);
 
-        rows.forEach((row, idx) => {
-          const code = String(row.code || row.รหัส || row.รหัสบุคลากร || row.username || '').trim();
-          const name = String(row.name || row.ชื่อ || row['ชื่อ-นามสกุล'] || '').trim();
-          if (!code && !name) return;
-
-          const resolvedCode = code || `STF${Date.now().toString().slice(-4)}${idx + 1}`;
-          const password = String(row.password || row.รหัสผ่าน || '1234').trim() || '1234';
-          const position = String(row.position || row.ตำแหน่ง || row.วิทยฐานะ || 'ครู').trim();
-          const department = String(row.department || row.กลุ่มบริหาร || row.กลุ่มสาระ || row.ฝ่ายงาน || 'ทั่วไป').trim();
-          const phone = String(row.phone || row.เบอร์โทร || row.โทรศัพท์ || '').trim();
-          const role = parseRoleFromText(row.role || row.บทบาท || row.สิทธิ์ || 'gov_teacher');
-          const points = Number(row.points ?? row.คะแนน ?? 0) || 0;
-          const color = String(row.color || row.สี || palette[idx % palette.length]).trim() || '#0284C7';
-
-          const existing = state.staff.find(
-            (s) => String(s.code).toLowerCase() === resolvedCode.toLowerCase()
-          );
-
-          if (existing) {
-            existing.password = password;
-            existing.name = name || existing.name;
-            existing.position = position;
-            existing.department = department;
-            existing.phone = phone;
-            existing.role = role;
-            existing.color = color;
-            setStaffTermPoints(existing, points, activeTerm);
-            updatedCount++;
-          } else {
-            state.staff.push({
-              id: `u-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
-              code: resolvedCode,
-              password,
-              name: name || resolvedCode,
-              position,
-              department,
-              phone,
-              role,
-              points,
-              termPoints: { [activeTerm]: points },
-              earlyCount: 0,
-              color,
-              photoUrl: '',
-              lastCheckInDate: '',
-              lastCheckInTime: '',
-              lastCheckOutDate: '',
-              lastCheckOutTime: ''
-            });
-            addedCount++;
-          }
-        });
-
-        ensureUniqueStaffIds();
-        saveState();
-        renderAll();
-        showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${addedCount} คน, อัปเดต ${updatedCount} คน 📊`);
-
-        await pushToGoogleSheet({
-          action: 'SYNC_STAFF_LIST',
-          staff: state.staff
-        });
-      } catch (err) {
-        showToast('อ่านไฟล์ Excel/CSV ไม่สำเร็จ กรุณาตรวจสอบรูปแบบไฟล์');
-      } finally {
-        e.target.value = '';
-      }
+      await pushToGoogleSheet({
+        action: 'UPDATE_SCORE',
+        staffId: person.id,
+        staffCode: person.code,
+        activeTerm,
+        oldPoints: oldPts,
+        newPoints: newPts,
+        pointsDelta: delta,
+        reason,
+        adminName: adminUser ? adminUser.name : 'Admin',
+        termPoints: person.termPoints,
+        logEntry
+      });
     }
 
-    function renderDraftRanksEditor() {
+    function renderRankEditor() {
       const container = document.getElementById('rankEditorContainer');
       if (!container) return;
-      if (!draftRanks.length) draftRanks = structuredClone(DEFAULT_RANKS);
-
-      const iconOptions = Object.entries(RANK_ICON_LABELS)
-        .map(([val, lbl]) => `<option value="${val}">${lbl}</option>`)
-        .join('');
-
+      if (!Array.isArray(draftRanks) || draftRanks.length === 0) {
+        draftRanks = structuredClone(DEFAULT_RANKS);
+      }
       container.innerHTML = draftRanks
         .map((rk, idx) => {
-          const item = normalizeRank(rk, idx);
+          const iconOpts = Object.entries(RANK_ICON_LABELS)
+            .map(([k, lbl]) => `<option value="${k}" ${rk.iconType === k ? 'selected' : ''}>${escapeHtml(lbl)}</option>`)
+            .join('');
           return `
             <div class="tier-editor-card">
               <div class="rank-editor-grid">
-                <div>
-                  <label class="form-label">ตรา</label>
-                  <div class="rank-emblem-wrap sm" style="height:38px;">${renderRankEmblemSVG(item.iconType, item.color)}</div>
+                <div class="rank-emblem-wrap sm" style="margin-bottom:4px;">${renderRankEmblemSVG(rk.iconType, rk.color)}</div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">ชื่อแรงก์ที่ ${idx + 1}</label>
+                  <input type="text" class="form-control" value="${escapeHtml(rk.name)}" onchange="updateDraftRank(${idx}, 'name', this.value)" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">ชื่อแรงก์</label>
-                  <input type="text" class="form-control" value="${escapeHtml(item.name)}" onchange="updateDraftRank(${idx}, 'name', this.value)" />
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">แต้มขั้นต่ำ</label>
-                  <input type="number" class="form-control" value="${item.minPoints}" onchange="updateDraftRank(${idx}, 'minPoints', Number(this.value))" />
+                  <label class="form-label">แต้มขั้นต่ำ/เทอม</label>
+                  <input type="number" class="form-control" value="${Number(rk.minPoints) || 0}" onchange="updateDraftRank(${idx}, 'minPoints', Number(this.value))" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label">รูปแบบตรา</label>
-                  <select class="form-control" onchange="updateDraftRank(${idx}, 'iconType', this.value)">
-                    ${iconOptions.replace(`value="${item.iconType}"`, `value="${item.iconType}" selected`)}
-                  </select>
+                  <select class="form-control" onchange="updateDraftRank(${idx}, 'iconType', this.value)">${iconOpts}</select>
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">สี</label>
-                  <input type="color" class="form-control" style="height:38px; padding:3px;" value="${escapeHtml(item.color)}" onchange="updateDraftRank(${idx}, 'color', this.value)" />
+                  <label class="form-label">สีแรงก์</label>
+                  <input type="color" class="form-control" style="height:38px; padding:3px;" value="${escapeHtml(rk.color || '#0284C7')}" onchange="updateDraftRank(${idx}, 'color', this.value)" />
                 </div>
-                <div style="padding-bottom:2px;">
-                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeDraftRankRow(${idx})" ${draftRanks.length <= 1 ? 'disabled' : ''}>✕</button>
-                </div>
+                <button type="button" class="btn btn-danger-soft btn-sm" style="height:38px;" onclick="removeDraftRank(${idx})">ลบ</button>
               </div>
             </div>
           `;
@@ -5897,67 +5872,72 @@
     function updateDraftRank(idx, field, val) {
       if (!draftRanks[idx]) return;
       draftRanks[idx][field] = val;
-      renderDraftRanksEditor();
+      if (field === 'iconType' || field === 'color') {
+        renderRankEditor();
+      }
     }
 
     function addDraftRankRow() {
-      const last = draftRanks[draftRanks.length - 1];
-      const nextMin = last ? (Number(last.minPoints) || 0) + 100 : 0;
+      const maxPts = draftRanks.reduce((m, r) => Math.max(m, Number(r.minPoints) || 0), 0);
       draftRanks.push({
         id: 'rk-' + Date.now(),
-        name: `แรงก์ใหม่ (${nextMin}+ แต้ม)`,
-        minPoints: nextMin,
+        name: `แรงก์ใหม่ระดับ ${draftRanks.length + 1}`,
+        minPoints: maxPts + 100,
         iconType: 'gold',
         color: '#D97706'
       });
-      renderDraftRanksEditor();
+      renderRankEditor();
     }
 
-    function removeDraftRankRow(idx) {
-      if (draftRanks.length <= 1) return;
+    function removeDraftRank(idx) {
+      if (draftRanks.length <= 1) {
+        showToast('ต้องมีระดับแรงก์อย่างน้อย 1 ระดับครับ');
+        return;
+      }
       draftRanks.splice(idx, 1);
-      renderDraftRanksEditor();
+      renderRankEditor();
     }
 
     function sortDraftRanksByPoints() {
-      draftRanks = draftRanks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints);
-      renderDraftRanksEditor();
+      draftRanks.sort((a, b) => (Number(a.minPoints) || 0) - (Number(b.minPoints) || 0));
+      renderRankEditor();
+      showToast('เรียงลำดับแรงก์ตามคะแนนขั้นต่ำแล้ว');
     }
 
-    function renderDraftTiersEditor() {
+    function renderTierEditor() {
       const container = document.getElementById('tierEditorContainer');
       if (!container) return;
-      if (!draftTiers.length) draftTiers = structuredClone(DEFAULT_TIERS);
-
+      if (!Array.isArray(draftTiers) || draftTiers.length === 0) {
+        draftTiers = structuredClone(DEFAULT_TIERS);
+      }
       container.innerHTML = draftTiers
-        .map((t, idx) => {
-          const item = normalizeTier(t, idx);
+        .map((rawT, idx) => {
+          const t = normalizeTier(rawT, idx);
+          draftTiers[idx] = t;
           return `
             <div class="tier-editor-card">
               <div class="tier-editor-top">
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">เริ่ม (HH:MM)</label>
-                  <input type="time" class="form-control" value="${escapeHtml(item.startTime)}" onchange="updateDraftTier(${idx}, 'startTime', this.value)" />
+                  <label class="form-label">เริ่มเวลา</label>
+                  <input type="time" class="form-control" value="${escapeHtml(t.startTime)}" onchange="updateDraftTier(${idx}, 'startTime', this.value)" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">ถึง (HH:MM)</label>
-                  <input type="time" class="form-control" value="${escapeHtml(item.endTime)}" onchange="updateDraftTier(${idx}, 'endTime', this.value)" />
+                  <label class="form-label">ถึงเวลา</label>
+                  <input type="time" class="form-control" value="${escapeHtml(t.endTime)}" onchange="updateDraftTier(${idx}, 'endTime', this.value)" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label">คะแนน</label>
-                  <input type="number" class="form-control" value="${item.points}" onchange="updateDraftTier(${idx}, 'points', Number(this.value))" />
+                  <input type="number" class="form-control" value="${Number(t.points) || 0}" onchange="updateDraftTier(${idx}, 'points', Number(this.value))" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label">ชื่อช่วงเวลา</label>
-                  <input type="text" class="form-control" value="${escapeHtml(item.label)}" onchange="updateDraftTier(${idx}, 'label', this.value)" />
+                  <input type="text" class="form-control" value="${escapeHtml(t.label)}" onchange="updateDraftTier(${idx}, 'label', this.value)" required />
                 </div>
-                <div style="padding-bottom:2px;">
-                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeDraftTierRow(${idx})" ${draftTiers.length <= 1 ? 'disabled' : ''}>✕</button>
-                </div>
+                <button type="button" class="btn btn-danger-soft btn-sm" style="height:38px;" onclick="removeDraftTier(${idx})">ลบ</button>
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">ข้อความแจ้งเตือนน่ารักๆ เมื่อเช็กเข้าช่วงเวลานี้ (มีอีโมจิได้)</label>
-                <input type="text" class="form-control" value="${escapeHtml(item.cuteMessage)}" placeholder="เช่น 🌟 ยินดีต้อนรับยามเช้าครับ! รับคะแนนเต็ม +5 คะแนน ✨💖" onchange="updateDraftTier(${idx}, 'cuteMessage', this.value)" />
+                <label class="form-label">ข้อความแจ้งเตือน &amp; อีโมจิ เมื่อเช็กเข้าช่วงเวลานี้</label>
+                <input type="text" class="form-control" value="${escapeHtml(t.cuteMessage || '')}" placeholder="เช่น 🌟 ยินดีต้อนรับยามเช้าครับ! รับคะแนนเต็ม +5 คะแนน ✨💖" onchange="updateDraftTier(${idx}, 'cuteMessage', this.value)" />
               </div>
             </div>
           `;
@@ -5967,85 +5947,97 @@
 
     function updateDraftTier(idx, field, val) {
       if (!draftTiers[idx]) return;
+      draftTiers[idx][field] = val;
       if (field === 'startTime') {
-        draftTiers[idx].startTime = val;
         draftTiers[idx].startMin = hhmmToMinutes(val, 0);
       } else if (field === 'endTime') {
-        draftTiers[idx].endTime = val;
         draftTiers[idx].endMin = hhmmToMinutes(val, 1439);
-      } else if (field === 'points') {
-        draftTiers[idx].points = Number(val) || 0;
-      } else {
-        draftTiers[idx][field] = val;
       }
     }
 
     function addDraftTierRow() {
-      const last = draftTiers[draftTiers.length - 1];
-      const nextStartMin = last ? Math.min(1439, (Number(last.endMin) || 0) + 1) : 0;
+      const nextNum = draftTiers.length + 1;
       draftTiers.push({
-        label: `ช่วงเวลาใหม่ (${minutesToHHMM(nextStartMin)} - 23:59 น.)`,
-        startMin: nextStartMin,
-        endMin: 1439,
-        startTime: minutesToHHMM(nextStartMin),
-        endTime: '23:59',
+        label: `ช่วงเวลาใหม่ที่ ${nextNum} (08:00 - 09:00 น.)`,
+        startMin: 480,
+        endMin: 540,
+        startTime: '08:00',
+        endTime: '09:00',
         points: 0,
-        cuteMessage: '🌸 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ ขอให้วันนี้เป็นวันที่ดีนะครับ 💕'
+        cuteMessage: '🌼 ลงเวลาเข้าโรงเรียนเรียบร้อยแล้วครับ! ขอให้วันนี้เป็นวันที่ดีนะครับ 💕'
       });
-      renderDraftTiersEditor();
+      renderTierEditor();
     }
 
-    function removeDraftTierRow(idx) {
-      if (draftTiers.length <= 1) return;
+    function removeDraftTier(idx) {
+      if (draftTiers.length <= 1) {
+        showToast('ต้องมีช่วงเวลาอย่างน้อย 1 ช่วงครับ');
+        return;
+      }
       draftTiers.splice(idx, 1);
-      renderDraftTiersEditor();
+      renderTierEditor();
     }
 
     function sortDraftTiersByTime() {
-      draftTiers = draftTiers.map((t, i) => normalizeTier(t, i)).sort((a, b) => a.startMin - b.startMin);
-      renderDraftTiersEditor();
+      draftTiers.sort((a, b) => hhmmToMinutes(a.startTime, a.startMin) - hhmmToMinutes(b.startTime, b.startMin));
+      renderTierEditor();
+      showToast('เรียงลำดับช่วงเวลาตามเวลาเริ่มต้นแล้ว');
     }
 
     function fillSettingsForm() {
-      const termSelect = document.getElementById('setActiveTermSelect');
       const activeTerm = getActiveTerm();
-      const allTerms = getAllTermsList();
+      const terms = getAllTermsList();
+      const termSelect = document.getElementById('setActiveTermSelect');
       if (termSelect) {
-        termSelect.innerHTML = allTerms
+        termSelect.innerHTML = terms
           .map((t) => `<option value="${escapeHtml(t)}" ${t === activeTerm ? 'selected' : ''}>เทอม ${escapeHtml(t)}</option>`)
           .join('');
       }
 
-      document.getElementById('setSystemVersion').value = state.settings.systemVersion || 'Ver 2.6';
-      document.getElementById('setVersionNotice').value = state.settings.versionNotice || '';
+      document.getElementById('setWebAppUrl').value = getWebAppUrl();
+      document.getElementById('setSchoolName').value = state.settings.schoolName || '';
+      const verInput = document.getElementById('setSystemVersion');
+      const noticeInput = document.getElementById('setVersionNotice');
+      if (verInput) verInput.value = state.settings.systemVersion || 'Ver 2.6';
+      if (noticeInput) noticeInput.value = state.settings.versionNotice || '';
+
       const popupEnabledEl = document.getElementById('setAdminPopupEnabled');
       const popupTitleEl = document.getElementById('setAdminPopupTitle');
       const popupMsgEl = document.getElementById('setAdminPopupMessage');
-      if (popupEnabledEl) {
-        popupEnabledEl.checked = state.settings.adminPopupEnabled === true || String(state.settings.adminPopupEnabled).toLowerCase() === 'true';
-      }
+      if (popupEnabledEl) popupEnabledEl.checked = Boolean(state.settings.adminPopupEnabled);
       if (popupTitleEl) popupTitleEl.value = state.settings.adminPopupTitle || '';
       if (popupMsgEl) popupMsgEl.value = state.settings.adminPopupMessage || '';
 
-      const presetVal = Object.prototype.hasOwnProperty.call(CUSTOM_THEME_PRESETS, state.settings.customThemePreset)
+      const presetKey = Object.prototype.hasOwnProperty.call(CUSTOM_THEME_PRESETS, state.settings.customThemePreset)
         ? state.settings.customThemePreset
         : 'default';
-      const colorVal = sanitizeHexColor(state.settings.customThemeColor, '#0284C7');
-      const effTypeVal = normalizeFallingEffectType(state.settings.fallingEffectType);
-      const effLevelVal = normalizeFallingEffectLevel(state.settings.fallingEffectLevel);
+      const customColor = sanitizeHexColor(state.settings.customThemeColor, '#0284C7');
+      const fallingType = normalizeFallingEffectType(state.settings.fallingEffectType);
+      const fallingLevel = normalizeFallingEffectLevel(state.settings.fallingEffectLevel);
 
-      const presetSelectEl = document.getElementById('setCustomThemePreset');
-      const colorPickerEl = document.getElementById('setCustomThemeColor');
-      const hexTextEl = document.getElementById('setCustomThemeColorHex');
-      const effTypeEl = document.getElementById('setFallingEffectType');
-      const effLevelEl = document.getElementById('setFallingEffectLevel');
+      const presetSelect = document.getElementById('setCustomThemePreset');
+      const colorPicker = document.getElementById('setCustomThemeColor');
+      const hexInput = document.getElementById('setCustomThemeColorHex');
+      const effectTypeSelect = document.getElementById('setFallingEffectType');
+      const effectLevelSelect = document.getElementById('setFallingEffectLevel');
 
-      if (presetSelectEl) presetSelectEl.value = presetVal;
-      if (colorPickerEl) colorPickerEl.value = colorVal;
-      if (hexTextEl) hexTextEl.value = colorVal;
-      if (effTypeEl) effTypeEl.value = effTypeVal;
-      if (effLevelEl) effLevelEl.value = effLevelVal;
-      onGlobalThemeDraftChange(false);
+      if (presetSelect) presetSelect.value = presetKey;
+      if (colorPicker) colorPicker.value = customColor;
+      if (hexInput) hexInput.value = customColor;
+      if (effectTypeSelect) effectTypeSelect.value = fallingType;
+      if (effectLevelSelect) effectLevelSelect.value = fallingLevel;
+
+      renderThemePresetSwatches(presetKey, customColor);
+      const dot = document.getElementById('livePreviewColorDot');
+      const lbl = document.getElementById('livePreviewThemeLabel');
+      const effLbl = document.getElementById('livePreviewEffectLabel');
+      if (dot) dot.style.background = presetKey === 'default' ? '#0284C7' : customColor;
+      if (lbl) lbl.textContent = CUSTOM_THEME_PRESETS[presetKey]?.label || 'สีอิสระ';
+      if (effLbl) {
+        effLbl.textContent = (fallingType === 'none' || fallingLevel === 'off')
+          ? 'ปิด'
+          : `${FALLING_EFFECT_LABELS[fallingType]} (${fallingLevel})`;
+      }
 
       document.getElementById('setFestivalTheme').value = state.settings.festivalTheme || 'default';
       document.getElementById('setThemeEffectLevel').value = state.settings.themeEffectLevel || 'normal';
@@ -6053,19 +6045,19 @@
       document.getElementById('setThemeEndDate').value = state.settings.themeEndDate || '';
       document.getElementById('setFestivalBannerText').value = state.settings.festivalBannerText || '';
 
-      document.getElementById('setWebAppUrl').value = getWebAppUrl();
-      document.getElementById('setSchoolName').value = state.settings.schoolName || '';
       document.getElementById('setGeofenceMode').value = state.settings.geofenceMode || 'polygon';
       document.getElementById('setLat').value = state.settings.schoolLat;
       document.getElementById('setLng').value = state.settings.schoolLng;
       document.getElementById('setRadius').value = state.settings.allowedRadius;
+      document.getElementById('setLogoPreview').src = './logo.png';
+
       draftPolygon = structuredClone(state.settings.polygon || DEFAULT_POLYGON);
       draftTiers = structuredClone(state.settings.tiers || DEFAULT_TIERS);
       draftRanks = getSortedRanks();
       toggleGeofenceInputs();
       renderPolygonEditor();
-      renderDraftRanksEditor();
-      renderDraftTiersEditor();
+      renderTierEditor();
+      renderRankEditor();
       renderHolidayList();
     }
 
@@ -6077,83 +6069,71 @@
     }
 
     function renderPolygonEditor() {
-      const chipsEl = document.getElementById('polygonVerticesChips');
-      if (chipsEl) {
-        chipsEl.innerHTML = draftPolygon
-          .map((pt, idx) => `
+      const chips = document.getElementById('polygonVerticesChips');
+      if (chips) {
+        chips.innerHTML = draftPolygon
+          .map((v, idx) => `
             <span class="vertex-chip">
-              จุดที่ ${idx + 1}: (${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)})
-              <button type="button" title="ลบจุดนี้" onclick="removePolygonVertex(${idx})">×</button>
+              จุด ${idx + 1}: (${Number(v.lat).toFixed(5)}, ${Number(v.lng).toFixed(5)})
+              <button type="button" onclick="removePolygonVertex(${idx})" title="ลบจุดมุม">✕</button>
             </span>
           `)
           .join('');
       }
-      drawPolygonPreviewCanvas();
+      drawPolygonPreview();
     }
 
-    function drawPolygonPreviewCanvas() {
+    function drawPolygonPreview() {
       const canvas = document.getElementById('polygonPreviewCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = '#E0F2FE';
       ctx.lineWidth = 1;
       for (let x = 0; x <= w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       for (let y = 0; y <= h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      if (!draftPolygon || draftPolygon.length < 2) return;
-
+      if (!draftPolygon.length) return;
       const lats = draftPolygon.map((p) => Number(p.lat));
       const lngs = draftPolygon.map((p) => Number(p.lng));
-      if (realGpsCoords) {
-        lats.push(Number(realGpsCoords.lat));
-        lngs.push(Number(realGpsCoords.lng));
-      }
-
       const minLat = Math.min(...lats), maxLat = Math.max(...lats);
       const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-      const spanLat = Math.max(maxLat - minLat, 0.0004);
-      const spanLng = Math.max(maxLng - minLng, 0.0004);
       const pad = 28;
+      const spanLat = Math.max(maxLat - minLat, 0.0002);
+      const spanLng = Math.max(maxLng - minLng, 0.0002);
 
-      const toXY = (lat, lng) => {
-        const nx = (Number(lng) - minLng) / spanLng;
-        const ny = (Number(lat) - minLat) / spanLat;
-        const x = pad + nx * (w - pad * 2);
-        const y = h - pad - ny * (h - pad * 2);
-        return { x, y };
-      };
+      const pts = draftPolygon.map((p) => {
+        const nx = (Number(p.lng) - minLng) / spanLng;
+        const ny = (Number(p.lat) - minLat) / spanLat;
+        return {
+          x: pad + nx * (w - pad * 2),
+          y: h - pad - ny * (h - pad * 2)
+        };
+      });
 
-      const ptsXY = draftPolygon.map((p) => toXY(p.lat, p.lng));
       ctx.beginPath();
-      ptsXY.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
-      if (ptsXY.length >= 3) ctx.closePath();
+      pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      if (pts.length >= 3) ctx.closePath();
       ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
       ctx.fill();
       ctx.strokeStyle = '#0284C7';
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ptsXY.forEach((pt, idx) => {
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#D97706'; ctx.fill();
-        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 11px Prompt, sans-serif';
-        ctx.fillText(`${idx + 1}`, pt.x + 7, pt.y - 5);
-      });
-
-      if (realGpsCoords) {
-        const u = toXY(realGpsCoords.lat, realGpsCoords.lng);
-        const inside = isPointInPolygon(realGpsCoords.lat, realGpsCoords.lng, draftPolygon);
-        ctx.beginPath(); ctx.arc(u.x, u.y, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = inside ? '#059669' : '#E11D48'; ctx.fill();
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = inside ? '#065F46' : '#9F1239';
+      pts.forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#1E293B';
         ctx.font = '600 11px Prompt, sans-serif';
-        ctx.fillText(inside ? 'คุณ (ในพื้นที่)' : 'คุณ (นอกพื้นที่)', u.x + 9, u.y + 4);
-      }
+        ctx.fillText(`${idx + 1}`, pt.x + 8, pt.y - 6);
+      });
     }
 
     function addPolygonVertexFromInputs() {
@@ -6171,126 +6151,141 @@
 
     function addCurrentGpsAsVertex() {
       if (!realGpsCoords) {
-        showToast('ยังไม่ได้รับพิกัด GPS จริง กรุณาอนุญาตตำแหน่งและกดรีเฟรช GPS ก่อน');
+        showToast('ยังไม่ได้รับสัญญาณ GPS จากอุปกรณ์ กด "รีเฟรช GPS" ก่อนครับ');
         return;
       }
       draftPolygon.push({ lat: Number(realGpsCoords.lat.toFixed(6)), lng: Number(realGpsCoords.lng.toFixed(6)) });
       renderPolygonEditor();
-      showToast('เพิ่มพิกัด GPS ปัจจุบันเป็นจุดมุมเส้นรอบวงแล้ว');
+      showToast('เพิ่มจุดมุมจากพิกัด GPS ปัจจุบันแล้ว');
     }
 
-    function removePolygonVertex(index) {
+    function removePolygonVertex(idx) {
       if (draftPolygon.length <= 3) {
         showToast('เส้นรอบวงพื้นที่ต้องมีอย่างน้อย 3 จุดมุม');
         return;
       }
-      draftPolygon.splice(index, 1);
+      draftPolygon.splice(idx, 1);
       renderPolygonEditor();
     }
 
     function resetPolygonSample() {
       draftPolygon = structuredClone(DEFAULT_POLYGON);
       renderPolygonEditor();
-      showToast('คืนค่าตัวอย่างเส้นรอบวงพื้นที่แล้ว');
     }
 
-    async function handleSchoolLogoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 4 * 1024 * 1024) {
-        showToast('ไฟล์โลโก้ใหญ่เกิน 4MB');
-        return;
+    function handleSchoolLogoUpload() {
+      const fileInput = document.getElementById('setLogoFile');
+      if (fileInput) fileInput.value = '';
+      const img = document.getElementById('setLogoPreview');
+      if (img) {
+        img.dataset.fallbackApplied = '';
+        img.src = './logo.png';
       }
-      state.settings.logoDataUrl = './logo.png';
-      saveState();
-      applySchoolBranding();
       showToast('ระบบใช้ไฟล์ ./logo.png เป็นตราโรงเรียนหลักทุกเครื่องครับ');
     }
 
     async function handleSaveSettings(e) {
       e.preventDefault();
-      const geofenceMode = document.getElementById('setGeofenceMode').value;
-      if (geofenceMode === 'polygon' && draftPolygon.length < 3) {
+      const mode = document.getElementById('setGeofenceMode').value;
+      if (mode === 'polygon' && draftPolygon.length < 3) {
         showToast('กรุณากำหนดจุดมุมเส้นรอบวงอย่างน้อย 3 จุด');
         return;
       }
 
-      const cleanedTiers = draftTiers.map((t, i) => normalizeTier(t, i));
-      const cleanedRanks = draftRanks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints);
       const centroid = getPolygonCentroid(draftPolygon);
-      const activeTerm = document.getElementById('setActiveTermSelect')?.value || getActiveTerm();
+      const newVersion = (document.getElementById('setSystemVersion')?.value || '').trim() || 'Ver 2.6';
+      const newVersionNotice = (document.getElementById('setVersionNotice')?.value || '').trim();
+      const newPopupEnabled = Boolean(document.getElementById('setAdminPopupEnabled')?.checked);
+      const newPopupTitle = (document.getElementById('setAdminPopupTitle')?.value || '').trim();
+      const newPopupMessage = (document.getElementById('setAdminPopupMessage')?.value || '').trim();
 
-      const popupEnabled = Boolean(document.getElementById('setAdminPopupEnabled')?.checked);
-      const popupTitle = (document.getElementById('setAdminPopupTitle')?.value || '').trim();
-      const popupMessage = (document.getElementById('setAdminPopupMessage')?.value || '').trim();
-      const prevPopupEnabled = Boolean(state.settings.adminPopupEnabled);
-      const prevPopupTitle = (state.settings.adminPopupTitle || '').trim();
-      const prevPopupMessage = (state.settings.adminPopupMessage || '').trim();
+      const prevPopupEnabled = Boolean(state.settings?.adminPopupEnabled);
+      const prevPopupTitle = String(state.settings?.adminPopupTitle || '').trim();
+      const prevPopupMessage = String(state.settings?.adminPopupMessage || '').trim();
       const popupContentChanged =
-        popupEnabled !== prevPopupEnabled ||
-        popupTitle !== prevPopupTitle ||
-        popupMessage !== prevPopupMessage;
-      const popupId = popupEnabled
-        ? (popupContentChanged || !state.settings.adminPopupId ? `popup-${Date.now()}` : state.settings.adminPopupId)
+        newPopupEnabled !== prevPopupEnabled ||
+        newPopupTitle !== prevPopupTitle ||
+        newPopupMessage !== prevPopupMessage;
+      const nextPopupId = newPopupEnabled
+        ? (popupContentChanged || !state.settings?.adminPopupId ? `pop-${Date.now()}` : state.settings.adminPopupId)
         : '';
 
-      const chosenPreset = document.getElementById('setCustomThemePreset')?.value || 'default';
-      const resolvedPreset = Object.prototype.hasOwnProperty.call(CUSTOM_THEME_PRESETS, chosenPreset)
-        ? chosenPreset
+      const presetSelectEl = document.getElementById('setCustomThemePreset');
+      const colorPickerEl = document.getElementById('setCustomThemeColor');
+      const hexInputEl = document.getElementById('setCustomThemeColorHex');
+      const effectTypeEl = document.getElementById('setFallingEffectType');
+      const effectLevelEl = document.getElementById('setFallingEffectLevel');
+
+      const rawPreset = presetSelectEl ? presetSelectEl.value : (state.settings.customThemePreset || 'default');
+      const customThemePreset = Object.prototype.hasOwnProperty.call(CUSTOM_THEME_PRESETS, rawPreset)
+        ? rawPreset
         : 'default';
-      const chosenColor = sanitizeHexColor(
-        document.getElementById('setCustomThemeColor')?.value || document.getElementById('setCustomThemeColorHex')?.value,
-        '#0284C7'
+      const rawColorCandidate = (hexInputEl && /^#?[0-9A-Fa-f]{6}$/.test(hexInputEl.value.trim()))
+        ? (hexInputEl.value.trim().startsWith('#') ? hexInputEl.value.trim() : '#' + hexInputEl.value.trim())
+        : (colorPickerEl ? colorPickerEl.value : state.settings.customThemeColor);
+      const customThemeColor = sanitizeHexColor(rawColorCandidate, '#0284C7');
+      const fallingEffectType = normalizeFallingEffectType(
+        effectTypeEl ? effectTypeEl.value : state.settings.fallingEffectType
       );
-      const chosenFallingType = normalizeFallingEffectType(document.getElementById('setFallingEffectType')?.value);
-      const chosenFallingLevel = normalizeFallingEffectLevel(document.getElementById('setFallingEffectLevel')?.value);
+      const fallingEffectLevel = normalizeFallingEffectLevel(
+        effectLevelEl ? effectLevelEl.value : state.settings.fallingEffectLevel
+      );
+
+      const cleanTiers = draftTiers.map((t, i) => normalizeTier(t, i));
+      const cleanRanks = draftRanks.map((r, i) => normalizeRank(r, i)).sort((a, b) => a.minPoints - b.minPoints);
 
       state.settings = {
         ...state.settings,
         webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
         schoolName: document.getElementById('setSchoolName').value.trim(),
         logoDataUrl: './logo.png',
-        systemVersion: (document.getElementById('setSystemVersion').value || '').trim() || 'Ver 2.6',
-        versionNotice: (document.getElementById('setVersionNotice').value || '').trim(),
-        adminPopupEnabled: popupEnabled,
-        adminPopupId: popupId,
-        adminPopupTitle: popupTitle,
-        adminPopupMessage: popupMessage,
-        activeTerm,
-        terms: getAllTermsList(),
-        ranks: cleanedRanks,
-        customThemePreset: resolvedPreset,
-        customThemeColor: chosenColor,
-        fallingEffectType: chosenFallingType,
-        fallingEffectLevel: chosenFallingLevel,
+        systemVersion: newVersion,
+        versionNotice: newVersionNotice,
+        adminPopupEnabled: newPopupEnabled,
+        adminPopupId: nextPopupId,
+        adminPopupTitle: newPopupTitle,
+        adminPopupMessage: newPopupMessage,
+        customThemePreset,
+        customThemeColor,
+        fallingEffectType,
+        fallingEffectLevel,
         festivalTheme: document.getElementById('setFestivalTheme').value || 'default',
         themeEffectLevel: document.getElementById('setThemeEffectLevel').value || 'normal',
         themeStartDate: document.getElementById('setThemeStartDate').value || '',
         themeEndDate: document.getElementById('setThemeEndDate').value || '',
-        festivalBannerText: (document.getElementById('setFestivalBannerText').value || '').trim(),
-        geofenceMode,
+        festivalBannerText: document.getElementById('setFestivalBannerText').value.trim(),
+        geofenceMode: mode,
         polygon: structuredClone(draftPolygon),
-        schoolLat: geofenceMode === 'polygon' ? centroid.lat : (parseFloat(document.getElementById('setLat').value) || state.settings.schoolLat),
-        schoolLng: geofenceMode === 'polygon' ? centroid.lng : (parseFloat(document.getElementById('setLng').value) || state.settings.schoolLng),
+        schoolLat: mode === 'polygon' ? centroid.lat : parseFloat(document.getElementById('setLat').value),
+        schoolLng: mode === 'polygon' ? centroid.lng : parseFloat(document.getElementById('setLng').value),
         allowedRadius: parseInt(document.getElementById('setRadius').value, 10) || 150,
-        weekendClosed: isWeekendClosedEnabled(),
-        holidays: normalizeHolidays(state.settings.holidays),
-        tiers: cleanedTiers
+        tiers: cleanTiers,
+        ranks: cleanRanks
       };
 
+      const adminUser = getCurrentUser();
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${getTodayISO()} (${adminUser?.name || 'Admin'})`,
+        staffId: adminUser?.id || 'u-admin',
+        staffName: adminUser?.name || 'ผู้ดูแลระบบ',
+        type: 'TERM_SETTING',
+        detail: `อัปเดตการตั้งค่าระบบ (${newVersion}) • ธีมสี: ${CUSTOM_THEME_PRESETS[customThemePreset]?.label || customThemePreset} • ของตก: ${FALLING_EFFECT_LABELS[fallingEffectType] || fallingEffectType} (${fallingEffectLevel}) • แรงก์ ${cleanRanks.length} ระดับ • ช่วงเวลา ${cleanTiers.length} ช่วง`,
+        pointsDelta: 0
+      };
+      state.logs.unshift(logEntry);
+
       saveState();
-      applySchoolBranding();
       renderAll();
-      showToast('บันทึกการตั้งค่าระบบ สีธีม เอฟเฟกต์ของตก แรงก์ และพื้นที่แล้ว');
-      await pushToGoogleSheet({
-        action: 'SAVE_SETTINGS',
-        settings: state.settings
-      });
+      showToast('บันทึกการตั้งค่าระบบ สีธีม เอฟเฟกต์ของตก แรงก์ เวลา และพื้นที่เรียบร้อยแล้ว');
+      await pushToGoogleSheet({ action: 'SAVE_SETTINGS', settings: state.settings, logEntry });
     }
 
     function exportLogsCSV() {
       const rows = [['วัน-เวลา', 'บุคลากร', 'ประเภท', 'รายละเอียด', 'คะแนน']];
-      state.logs.forEach((l) => rows.push([l.timestamp, l.staffName, l.type, l.detail, l.pointsDelta]));
+      (state.logs || []).forEach((l) => {
+        rows.push([l.timestamp, l.staffName, l.type, l.detail, l.pointsDelta]);
+      });
       const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -6301,8 +6296,142 @@
       URL.revokeObjectURL(url);
     }
 
+    function downloadStaffTemplateCSV() {
+      const rows = [
+        ['code', 'password', 'name', 'position', 'department', 'phone', 'role', 'points'],
+        ['T001', '1234', 'สมชาย ใจดี', 'ครูชำนาญการ', 'คณิตศาสตร์', '081-234-5678', 'gov_teacher', '0'],
+        ['T002', '1234', 'สมหญิง รักเรียน', 'ครูอัตราจ้าง', 'ภาษาไทย', '089-876-5432', 'contract_teacher', '0'],
+        ['D001', '1234', 'ผู้อำนวยการ โรงเรียน', 'ผู้อำนวยการสถานศึกษา', 'ผู้บริหารสถานศึกษา', '080-000-0000', 'director', '0'],
+        ['DD01', '1234', 'รองผู้อำนวยการ โรงเรียน', 'รองผู้อำนวยการสถานศึกษา', 'บริหารทั่วไป', '080-111-1111', 'deputy_director', '0'],
+        ['ST01', '1234', 'นักศึกษาฝึกสอน คนที่ 1', 'นักศึกษาฝึกประสบการณ์วิชาชีพครู', 'วิทยาศาสตร์และเทคโนโลยี', '082-333-4444', 'student_teacher', '0']
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'staff-import-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseRoleFromText(rawRole) {
+      const v = String(rawRole || '').trim().toLowerCase();
+      const map = {
+        admin: 'admin', 'ผู้ดูแลระบบ': 'admin',
+        director: 'director', 'ผู้อำนวยการ': 'director', 'ผอ.': 'director',
+        deputy_director: 'deputy_director', 'รองผู้อำนวยการ': 'deputy_director', 'รอง ผอ.': 'deputy_director',
+        head_hr: 'head_hr', 'หัวหน้ากลุ่มบริหารบุคคล': 'head_hr',
+        head_student: 'head_student', 'หัวหน้ากลุ่มบริหารกิจการนักเรียน': 'head_student',
+        head_general: 'head_general', 'หัวหน้ากลุ่มบริหารทั่วไป': 'head_general',
+        head_finance: 'head_finance', 'หัวหน้ากลุ่มบริหารการเงิน': 'head_finance',
+        head_sci: 'head_sci', 'หัวหน้ากลุ่มสาระวิทยาศาสตร์และเทคโนโลยี': 'head_sci',
+        head_math: 'head_math', 'หัวหน้ากลุ่มสาระคณิตศาสตร์': 'head_math',
+        head_thai: 'head_thai', 'หัวหน้ากลุ่มสาระภาษาไทย': 'head_thai',
+        head_foreign: 'head_foreign', 'หัวหน้ากลุ่มสาระภาษาต่างประเทศ': 'head_foreign',
+        head_art: 'head_art', 'หัวหน้ากลุ่มสาระศิลปะ': 'head_art',
+        head_social: 'head_social', 'หัวหน้ากลุ่มสาระสังคมศึกษา ศาสนาและวัฒนธรรม': 'head_social',
+        head_career: 'head_career', 'หัวหน้ากลุ่มสาระการงานอาชีพ': 'head_career',
+        head_pe: 'head_pe', 'หัวหน้ากลุ่มสาระสุขศึกษาและพลศึกษา': 'head_pe',
+        gov_teacher: 'gov_teacher', 'ข้าราชการครู': 'gov_teacher', 'ครู': 'gov_teacher',
+        contract_teacher: 'contract_teacher', 'ลูกจ้างครูอัตราจ้าง': 'contract_teacher', 'ครูอัตราจ้าง': 'contract_teacher',
+        gov_employee: 'gov_employee', 'พนักงานราชการ': 'gov_employee',
+        employee: 'employee', 'ลูกจ้าง': 'employee',
+        quota_employee: 'quota_employee', 'โควตาจ้าง': 'quota_employee',
+        admin_officer: 'admin_officer', 'เจ้าหน้าที่ ธุรการ': 'admin_officer', 'เจ้าหน้าที่ธุรการ': 'admin_officer',
+        finance_officer: 'finance_officer', 'เจ้าหน้าที่การเงิน': 'finance_officer',
+        supply_officer: 'supply_officer', 'เจ้าหน้าที่พัสดุ': 'supply_officer',
+        student_teacher: 'student_teacher', 'นักศึกษาฝึกสอน': 'student_teacher'
+      };
+      return map[v] || 'gov_teacher';
+    }
+
+    async function handleImportStaffExcel(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('ไม่พบไลบรารีอ่านไฟล์ Excel กรุณาใช้ไฟล์ .csv หรือตรวจสอบอินเทอร์เน็ต');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) {
+            showToast('ไม่พบข้อมูลในไฟล์');
+            return;
+          }
+
+          const palette = ['#0284C7', '#059669', '#D97706', '#7C3AED', '#0D9488', '#2563EB'];
+          const activeTerm = getActiveTerm();
+          let added = 0, updated = 0;
+
+          rows.forEach((r, idx) => {
+            const code = String(r.code || r.รหัส || r.รหัสบุคลากร || '').trim();
+            const name = String(r.name || r.ชื่อ || r['ชื่อ-นามสกุล'] || '').trim();
+            if (!code || !name) return;
+
+            const password = String(r.password || r.รหัสผ่าน || '1234').trim() || '1234';
+            const position = String(r.position || r.ตำแหน่ง || 'ข้าราชการครู').trim();
+            const department = String(r.department || r.กลุ่มสาระ || r.กลุ่มบริหาร || r.ฝ่ายงาน || 'ทั่วไป').trim();
+            const phone = String(r.phone || r.เบอร์โทร || '').trim();
+            const role = parseRoleFromText(r.role || r.บทบาท || r.สิทธิ์);
+            const points = Number(r.points ?? r.คะแนน ?? 0) || 0;
+
+            const existing = state.staff.find((s) => String(s.code).toLowerCase() === code.toLowerCase());
+            if (existing) {
+              existing.password = password;
+              existing.name = name;
+              existing.position = position;
+              existing.department = department;
+              existing.phone = phone;
+              existing.role = role;
+              setStaffTermPoints(existing, points, activeTerm);
+              updated++;
+            } else {
+              state.staff.push({
+                id: `u-${Date.now()}-${idx}-${Math.floor(Math.random() * 1000)}`,
+                code,
+                password,
+                name,
+                position,
+                department,
+                phone,
+                role,
+                points,
+                termPoints: { [activeTerm]: points },
+                earlyCount: 0,
+                color: palette[(state.staff.length + idx) % palette.length],
+                photoUrl: '',
+                lastCheckInDate: '',
+                lastCheckInTime: '',
+                lastCheckOutDate: '',
+                lastCheckOutTime: ''
+              });
+              added++;
+            }
+          });
+
+          saveState();
+          renderAll();
+          showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} คน, อัปเดต ${updated} คน`);
+          await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff });
+        } catch (err) {
+          showToast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบรูปแบบคอลัมน์');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     function backupAllDataJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const payload = JSON.stringify({ ...state, settings: { ...state.settings, logoDataUrl: './logo.png' } }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -6311,87 +6440,72 @@
       URL.revokeObjectURL(url);
     }
 
-    async function restoreAllDataJSON(e) {
-      const file = e.target.files?.[0];
+    async function restoreAllDataJSON(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed.staff || !parsed.settings) {
-          showToast('ไฟล์สำรองไม่ถูกต้อง');
-          return;
-        }
-        state = {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          settings: {
-            ...structuredClone(DEFAULT_STATE.settings),
-            ...parsed.settings,
-            webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
-            logoDataUrl: './logo.png'
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.staff || !Array.isArray(parsed.staff)) {
+            showToast('ไฟล์สำรองไม่ถูกต้อง');
+            return;
           }
-        };
-        ensureUniqueStaffIds();
-        saveState();
-        syncAuthView();
-        fillSettingsForm();
-        renderAll();
-        showToast('กู้คืนข้อมูลจากไฟล์สำรองเรียบร้อยแล้ว');
-        await pushToGoogleSheet({
-          action: 'RESTORE_ALL',
-          data: state
-        });
-      } catch (err) {
-        showToast('ไม่สามารถอ่านไฟล์สำรองได้');
-      }
-      e.target.value = '';
+          const currentId = state.currentUserId;
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            currentUserId: currentId,
+            settings: {
+              ...structuredClone(DEFAULT_STATE.settings),
+              ...(parsed.settings || {}),
+              webAppUrl: DEFAULT_GOOGLE_SHEET_URL,
+              logoDataUrl: './logo.png'
+            }
+          };
+          ensureUniqueStaffIds();
+          saveState();
+          syncAuthView();
+          renderAll();
+          fillSettingsForm();
+          showToast('กู้คืนข้อมูลทั้งหมดเรียบร้อยแล้ว');
+          await pushToGoogleSheet({ action: 'RESTORE_ALL', data: state });
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     async function resetSystemToDefault() {
-      if (!confirm('ยืนยันการรีเซ็ตระบบกลับเป็นค่าเริ่มต้น (เหลือเฉพาะผู้ดูแลระบบ admin) ใช่หรือไม่?')) return;
+      if (!confirm('ยืนยันการรีเซ็ตระบบกลับเป็นค่าเริ่มต้น (เหลือเฉพาะบัญชี admin) ใช่หรือไม่?')) return;
       state = structuredClone(DEFAULT_STATE);
       saveState();
       syncAuthView();
-      fillSettingsForm();
       renderAll();
-      showToast('รีเซ็ตระบบกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
-      await pushToGoogleSheet({
-        action: 'RESTORE_ALL',
-        data: state
-      });
+      showToast('รีเซ็ตระบบเรียบร้อยแล้ว');
+      await pushToGoogleSheet({ action: 'RESTORE_ALL', data: state });
     }
 
+    setInterval(updateClockOnly, 1000);
     setInterval(() => {
-      updateClockOnly();
-      if (getCurrentUser()) {
-        const now = new Date();
-        const mins = now.getHours() * 60 + now.getMinutes();
-        const activeTier = getTierForMinutes(mins);
-        const ptsEl = document.getElementById('previewPointsStat');
-        const tierEl = document.getElementById('previewTierText');
-        if (ptsEl) ptsEl.textContent = formatPointsText(activeTier.points);
-        if (tierEl) tierEl.textContent = activeTier.label;
-      }
-    }, 1000);
-
+      if (getCurrentUser()) renderAll();
+    }, 30000);
     setInterval(() => {
-      if (getWebAppUrl()) syncFromGoogleSheet(false);
-    }, 15000);
+      if (getCurrentUser()) syncFromGoogleSheet(false);
+    }, 60000);
 
-    (async function initApp() {
-      applySchoolBranding();
-      syncAuthView();
-      initSummaryDateRangeIfEmpty();
-      if (getCurrentUser()) {
-        requestDeviceGps(false);
-        renderAll();
+    applySchoolBranding();
+    syncAuthView();
+    requestDeviceGps(false);
+    renderAll();
+    syncFromGoogleSheet(false).then(() => {
+      if (getCurrentUser() && typeof maybeShowAdminBroadcastPopup === 'function') {
         maybeShowAdminBroadcastPopup();
       }
-      await syncFromGoogleSheet(false);
-      if (getCurrentUser()) {
-        maybeShowAdminBroadcastPopup();
-      }
-    })();
+    });
   </script>
 </body>
 </html>
