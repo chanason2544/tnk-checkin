@@ -1752,6 +1752,19 @@
     </footer>
   </div>
 
+    <div id="checkoutConfirmModal" class="modal-backdrop">
+    <div class="modal-box checkin-popup-box" style="border-color:#F59E0B;">
+      <div class="checkin-popup-icon">🌇</div>
+      <div class="checkin-popup-tier">ยืนยันการลงเวลากลับ / เช็กออกโรงเรียน</div>
+      <h3 id="checkoutConfirmTitle" style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin-bottom:10px;">ต้องการกดเช็กออกโรงเรียนจริงๆ ใช่ไหม?</h3>
+      <div id="checkoutConfirmDetail" class="checkin-popup-msg" style="text-align:center;">กรุณายืนยันเพื่อบันทึกเวลาออกและป้องกันการกดผิดพลาด</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn btn-outline" style="padding:11px; font-size:0.95rem;" onclick="cancelCheckoutConfirmModal()">ยกเลิก</button>
+        <button type="button" id="btnConfirmCheckoutYes" class="btn btn-amber" style="padding:11px; font-size:0.95rem;" onclick="confirmCheckoutProceed()">✓ ยืนยันเช็กออก</button>
+      </div>
+    </div>
+  </div>
+
   <div id="checkinResultModal" class="modal-backdrop">
     <div class="modal-box checkin-popup-box">
       <div id="checkinPopupIcon" class="checkin-popup-icon">🌟</div>
@@ -4817,57 +4830,50 @@
       }
     }
 
-    async function performCheckOut() {
-      if (isSubmittingCheckOut) return;
-      const user = getCurrentUser();
-      if (!user) return;
-      const todayStr = getTodayISO();
-      const holiday = getHolidayOnDate(todayStr);
-      if (holiday) {
-        showToast(`วันนี้เป็น${holiday.title} งดการเช็กชื่อครับ 🗓️`);
-        return;
-      }
+    let pendingCheckoutPayload = null;
 
-      const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
-      if (activeLeave) {
-        showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาออกครับ 🌸`);
-        return;
+    function openCheckoutConfirmModal(user, timeStr, distance) {
+      pendingCheckoutPayload = { user, timeStr, distance };
+      const modal = document.getElementById('checkoutConfirmModal');
+      const titleEl = document.getElementById('checkoutConfirmTitle');
+      const detailEl = document.getElementById('checkoutConfirmDetail');
+      if (titleEl) {
+        titleEl.textContent = `ยืนยันการเช็กออกของ ${user.name} ใช่ไหม?`;
       }
+      if (detailEl) {
+        detailEl.innerHTML = `เวลาบันทึก: <strong>${escapeHtml(timeStr)}</strong> • ระยะห่าง <strong>${escapeHtml(String(distance))} ม.</strong><br/><span style="font-size:0.84rem; font-weight:500;">เมื่อกดยืนยันแล้ว ระบบจะล็อกปุ่มเช็กออกของวันนี้ทันที เพื่อป้องกันการกดซ้ำหรือกดผิดพลาด</span>`;
+      }
+      if (modal) modal.classList.add('show');
+    }
 
-      const loc = getLocationStatus();
-      if (!loc.allowed) {
-        showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
-        return;
-      }
+    function cancelCheckoutConfirmModal() {
+      pendingCheckoutPayload = null;
+      const modal = document.getElementById('checkoutConfirmModal');
+      if (modal) modal.classList.remove('show');
+    }
 
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      if (isCheckOutLocked(user, todayStr, nowMins)) {
-        const win = getCheckInWindowBounds();
-        showToast(`คุณกดเช็กออกไปแล้วครับ ระบบจะเปิดให้กดใหม่อีกครั้งเมื่อถึงเกณฑ์เวลาเช็กเข้า (${win.startStr} น.)`);
-        renderAll();
+    async function confirmCheckoutProceed() {
+      if (!pendingCheckoutPayload || isSubmittingCheckOut) {
+        cancelCheckoutConfirmModal();
         return;
       }
-
-      if (
-        !confirm(
-          `ยืนยันการเช็กออกโรงเรียน เวลา ${timeStr} ใช่หรือไม่?\n(เมื่อกดยืนยันแล้ว ระบบจะล็อกปุ่มเช็กออกของวันนี้ทันที)`
-        )
-      ) {
-        return;
-      }
+      const { user, timeStr, distance } = pendingCheckoutPayload;
+      pendingCheckoutPayload = null;
+      const modal = document.getElementById('checkoutConfirmModal');
+      if (modal) modal.classList.remove('show');
 
       isSubmittingCheckOut = true;
       const btnOut = document.getElementById('btnCheckOut');
       if (btnOut) btnOut.disabled = true;
 
       try {
+        const todayStr = getTodayISO();
         const activeTerm = getActiveTerm();
         const timestamp = `${todayStr} ${timeStr}`;
-        const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${loc.distance} ม.`;
+        const detail = `[เทอม ${activeTerm}] บันทึกเวลาออก • ห่าง ${distance} ม.`;
         user.lastCheckOutDate = todayStr;
         user.lastCheckOutTime = timeStr;
+        user.unlockedCheckOutDate = '';
 
         state.logs.unshift({
           id: 'log-' + Date.now(),
@@ -4907,6 +4913,78 @@
         isSubmittingCheckOut = false;
         renderAll();
       }
+    }
+
+    async function unlockStaffCheckOut(staffId) {
+      const person = findStaffByIdOrCode(staffId);
+      if (!person) return;
+      const todayStr = getTodayISO();
+      if (
+        !confirm(
+          `ยืนยันปลดล็อกปุ่ม "เช็กออกโรงเรียน" ของ ${person.name} สำหรับวันที่ ${todayStr} ใช่หรือไม่?`
+        )
+      ) {
+        return;
+      }
+
+      const prevTime = person.lastCheckOutTime || '-';
+      person.lastCheckOutDate = '';
+      person.lastCheckOutTime = '';
+      person.unlockedCheckOutDate = todayStr;
+
+      const user = getCurrentUser();
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        timestamp: `${todayStr} (${user?.name || 'Admin'})`,
+        staffId: person.id,
+        staffName: person.name,
+        term: getActiveTerm(),
+        type: 'ADMIN_ADJUST',
+        detail: `ปลดล็อกปุ่มเช็กออกโรงเรียน (ยกเลิกเวลาเช็กออกเดิม ${prevTime}) เพื่อให้กดเช็กออกใหม่ได้`,
+        pointsDelta: 0
+      };
+      state.logs.unshift(logEntry);
+
+      saveState();
+      renderAll();
+      showToast(`ปลดล็อกปุ่มเช็กออกให้ ${person.name} เรียบร้อยแล้ว 🔓`);
+      await pushToGoogleSheet({ action: 'SYNC_STAFF_LIST', staff: state.staff, logEntry });
+    }
+
+    async function performCheckOut() {
+      if (isSubmittingCheckOut) return;
+      const user = getCurrentUser();
+      if (!user) return;
+      const todayStr = getTodayISO();
+      const holiday = getHolidayOnDate(todayStr);
+      if (holiday) {
+        showToast(`วันนี้เป็น${holiday.title} งดการเช็กชื่อครับ 🗓️`);
+        return;
+      }
+
+      const activeLeave = getActiveLeaveForUserOnDate(user.id, todayStr);
+      if (activeLeave) {
+        showToast(`วันนี้คุณแจ้ง${activeLeave.leaveType}ไว้แล้ว ไม่จำเป็นต้องลงเวลาออกครับ 🌸`);
+        return;
+      }
+
+      const loc = getLocationStatus();
+      if (!loc.allowed) {
+        showToast('อยู่นอกพื้นที่โรงเรียนหรือยังไม่ได้รับพิกัด GPS');
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      if (isCheckOutLocked(user, todayStr, nowMins)) {
+        const win = getCheckInWindowBounds();
+        showToast(`คุณกดเช็กออกไปแล้วครับ ระบบจะเปิดให้กดใหม่อีกครั้งเมื่อถึงเกณฑ์เวลาเช็กเข้า (${win.startStr} น.)`);
+        renderAll();
+        return;
+      }
+
+      openCheckoutConfirmModal(user, timeStr, loc.distance);
     }
 
     function updateClockOnly() {
@@ -5550,6 +5628,7 @@
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-amber btn-sm" onclick="openScoreModal('${escapeHtml(person.id)}')">✏️ แก้ไข/ลบคะแนน</button>
+                  <button type="button" class="btn btn-success-soft btn-sm" onclick="unlockStaffCheckOut('${escapeHtml(person.id)}')">🔓 ปลดล็อกเช็กออก</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${escapeHtml(person.id)}')">แก้ไข</button>
                   ${person.id !== 'u-admin' ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteStaff('${escapeHtml(person.id)}')">ลบ</button>` : ''}
                 </div>
