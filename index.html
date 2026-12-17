@@ -1115,7 +1115,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card hidden" id="recentLogsCard">
           <div class="card-header">
             <h2 class="card-title">📋 ประวัติการลงเวลาและการปรับคะแนนล่าสุด (รวมทุกคน)</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportLogsCSV()">📥 ส่งออก CSV</button>
@@ -3723,6 +3723,8 @@
       const showExecSummary = canViewExecutiveSummary(user);
       document.getElementById('navLeaveApproval').classList.toggle('hidden', !showLeaveTab);
       document.getElementById('navExecSummary').classList.toggle('hidden', !showExecSummary);
+      const recentLogsCard = document.getElementById('recentLogsCard');
+      if (recentLogsCard) recentLogsCard.classList.toggle('hidden', !showExecSummary);
       document.getElementById('navAdminStaff').classList.toggle('hidden', !isAdmin);
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
 
@@ -3809,6 +3811,45 @@
       return match ? match[0] : '';
     }
 
+    function extractLogTimeText(timestampStr) {
+      const match = String(timestampStr || '').match(/(\d{1,2}:\d{2}(?:\s*น\.)?)/);
+      return match ? match[1].trim() : '';
+    }
+
+    function parseTimeToMinutes(timeStr) {
+      const match = String(timeStr || '').match(/(\d{1,2}):(\d{2})/);
+      if (!match) return 9999;
+      const h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return 9999;
+      return h * 60 + m;
+    }
+
+    function getStaffCheckInTimeMin(person) {
+      const t = String(person?.lastCheckInTime || '').trim();
+      return parseTimeToMinutes(t);
+    }
+
+    function compareStaffByScoreAndTime(a, b, pointsKey = 'displayPoints') {
+      const pa = Number(a[pointsKey] ?? a.points ?? 0);
+      const pb = Number(b[pointsKey] ?? b.points ?? 0);
+      if (pb !== pa) return pb - pa;
+      const ta = getStaffCheckInTimeMin(a);
+      const tb = getStaffCheckInTimeMin(b);
+      if (ta !== tb) return ta - tb;
+      return (Number(b.earlyCount) || 0) - (Number(a.earlyCount) || 0);
+    }
+
+    function formatTimeListHtml(timesArr, isSingleDay) {
+      if (!Array.isArray(timesArr) || timesArr.length === 0) return '';
+      if (isSingleDay) {
+        return `<div style="font-size:0.72rem; color:var(--text-muted); font-weight:400; margin-top:2px;">เวลา ${escapeHtml(timesArr[0].time)}</div>`;
+      }
+      const shown = timesArr.slice(0, 2).map((x) => `${escapeHtml(x.date.slice(5))} ${escapeHtml(x.time)}`).join(', ');
+      const more = timesArr.length > 2 ? ` +${timesArr.length - 2}` : '';
+      return `<div style="font-size:0.69rem; color:var(--text-muted); font-weight:400; margin-top:2px;">${shown}${more}</div>`;
+    }
+
     function isOfficialTripEntry(textOrObj) {
       if (typeof textOrObj === 'object' && textOrObj !== null) {
         const leaveType = String(textOrObj.leaveType || '').trim();
@@ -3841,6 +3882,8 @@
           photoUrl: person.photoUrl || '',
           checkInCount: 0,
           checkOutCount: 0,
+          checkInTimes: [],
+          checkOutTimes: [],
           leaveOnlyCount: 0,
           officialTripCount: 0,
           periodPointsDelta: 0,
@@ -3861,12 +3904,19 @@
         const entry = mapByStaff.get(log.staffId);
         const delta = Number(log.pointsDelta) || 0;
 
+        const logTime = extractLogTimeText(log.timestamp);
         if (log.type === 'CHECK_IN') {
           totalCheckIn++;
-          if (entry) entry.checkInCount++;
+          if (entry) {
+            entry.checkInCount++;
+            if (logTime) entry.checkInTimes.push({ date: logDate, time: logTime });
+          }
         } else if (log.type === 'CHECK_OUT') {
           totalCheckOut++;
-          if (entry) entry.checkOutCount++;
+          if (entry) {
+            entry.checkOutCount++;
+            if (logTime) entry.checkOutTimes.push({ date: logDate, time: logTime });
+          }
         } else if (log.type === 'LEAVE_REQUEST') {
           if (isOfficialTripEntry(log)) {
             totalOfficialTrip++;
@@ -3936,8 +3986,8 @@
                 </div>
               </td>
               <td>${escapeHtml(r.department)}</td>
-              <td><strong>${r.checkInCount}</strong></td>
-              <td><strong>${r.checkOutCount}</strong></td>
+              <td><strong>${r.checkInCount}</strong>${formatTimeListHtml(r.checkInTimes, summary.startDate === summary.endDate)}</td>
+              <td><strong>${r.checkOutCount}</strong>${formatTimeListHtml(r.checkOutTimes, summary.startDate === summary.endDate)}</td>
               <td><strong>${r.leaveOnlyCount}</strong></td>
               <td><strong>${r.officialTripCount}</strong></td>
               <td style="font-weight:700; color:${deltaColor};">${formatPointsText(r.periodPointsDelta)}</td>
@@ -4090,8 +4140,8 @@
               <div style="font-size:0.74rem; color:#64748B;">${escapeHtml(r.position || '')}</div>
             </td>
             <td>${escapeHtml(r.department || '-')}</td>
-            <td style="text-align:center; font-weight:600;">${r.checkInCount}</td>
-            <td style="text-align:center; font-weight:600;">${r.checkOutCount}</td>
+            <td style="text-align:center; font-weight:600;">${r.checkInCount}${formatTimeListHtml(r.checkInTimes, r._isSingleDay)}</td>
+            <td style="text-align:center; font-weight:600;">${r.checkOutCount}${formatTimeListHtml(r.checkOutTimes, r._isSingleDay)}</td>
             <td style="text-align:center; font-weight:600;">${r.leaveOnlyCount}</td>
             <td style="text-align:center; font-weight:600;">${r.officialTripCount}</td>
             <td style="text-align:center; font-weight:700; color:${deltaColor};">${deltaText}</td>
@@ -4112,7 +4162,8 @@
       return pages.map((pageRows, pageIdx) => {
         const startIdxForPage = runningIndex;
         runningIndex += pageRows.length;
-        const rowsHtml = renderSummaryTableRowsHtml(pageRows, startIdxForPage);
+        const isSingleDayPdf = summary.startDate === summary.endDate;
+        const rowsHtml = renderSummaryTableRowsHtml(pageRows.map((x) => ({ ...x, _isSingleDay: isSingleDayPdf })), startIdxForPage);
 
         const headerBlock = pageIdx === 0
           ? `
@@ -5039,9 +5090,9 @@
       const mins = now.getHours() * 60 + now.getMinutes();
       const tier = getTierForMinutes(mins);
 
-      const sortedByTerm = [...state.staff].sort(
-        (a, b) => getStaffTermPoints(b, activeTerm) - getStaffTermPoints(a, activeTerm)
-      );
+      const sortedByTerm = [...state.staff]
+        .map((s) => ({ ...s, _termPts: getStaffTermPoints(s, activeTerm) }))
+        .sort((a, b) => compareStaffByScoreAndTime(a, b, '_termPts'));
       const myRankIdx = sortedByTerm.findIndex((s) => s.id === user.id);
       const myTermPts = getStaffTermPoints(user, activeTerm);
       const rankInfo = getRankInfoForPoints(myTermPts);
@@ -5437,7 +5488,7 @@
 
       const sorted = [...state.staff]
         .map((s) => ({ ...s, displayPoints: getStaffTermPoints(s, selectedTerm) }))
-        .sort((a, b) => b.displayPoints - a.displayPoints || (b.earlyCount || 0) - (a.earlyCount || 0));
+        .sort((a, b) => compareStaffByScoreAndTime(a, b, 'displayPoints'));
 
       const podium = document.getElementById('podiumContainer');
       const top3 = sorted.slice(0, 3);
@@ -6388,6 +6439,11 @@
     }
 
     function exportLogsCSV() {
+      const user = getCurrentUser();
+      if (!canViewExecutiveSummary(user)) {
+        showToast('เฉพาะผู้อำนวยการและผู้ดูแลระบบ (Admin) เท่านั้น');
+        return;
+      }
       const rows = [['วัน-เวลา', 'บุคลากร', 'ประเภท', 'รายละเอียด', 'คะแนน']];
       (state.logs || []).forEach((l) => {
         rows.push([l.timestamp, l.staffName, l.type, l.detail, l.pointsDelta]);
