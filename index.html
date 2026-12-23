@@ -900,7 +900,115 @@
       .podium-grid { grid-template-columns: 1fr; }
       .checkin-actions, .form-grid-2, .form-grid-3, .tier-editor-top, .rank-editor-grid { grid-template-columns: 1fr; }
     }
+
+    .sig-pad-canvas {
+      width: 100%;
+      max-width: 420px;
+      height: 140px;
+      background: #FFFFFF;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+    .doc-filter-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+    .doc-viewer-modal-box { max-width: 1020px; width: 96%; max-height: 94vh; overflow-y: auto; padding: 18px; }
+    .doc-stage-wrap {
+      position: relative;
+      background: #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      min-height: 360px;
+      max-height: 62vh;
+    }
+    .doc-page-stage {
+      position: relative;
+      display: inline-block;
+      background: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      user-select: none;
+      touch-action: none;
+      max-width: 100%;
+    }
+    .doc-page-stage canvas, .doc-page-stage img.doc-bg-img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .sig-locked-item {
+      position: absolute;
+      pointer-events: auto;
+      border: 1px dashed rgba(5, 150, 105, 0.55);
+      background: rgba(236, 253, 245, 0.25);
+      border-radius: 4px;
+      padding: 2px;
+      z-index: 4;
+    }
+    .sig-locked-item img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .sig-locked-caption {
+      font-size: 0.62rem;
+      line-height: 1.15;
+      color: #065F46;
+      background: rgba(255,255,255,0.88);
+      padding: 1px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      text-align: center;
+      margin-top: 1px;
+    }
+    .sig-draft-item {
+      position: absolute;
+      cursor: grab;
+      border: 2px dashed var(--primary);
+      background: rgba(224, 242, 254, 0.45);
+      border-radius: 6px;
+      padding: 4px;
+      z-index: 10;
+      touch-action: none;
+    }
+    .sig-draft-item:active { cursor: grabbing; }
+    .sig-draft-item img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .sig-chain-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft-emerald);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      border-radius: var(--radius-full);
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .recipient-pick-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      background: #F8FAFC;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 6px;
+    }
+    .recipient-pick-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <canvas id="festivalCanvas" style="position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:20;"></canvas>
@@ -962,6 +1070,9 @@
         <button type="button" class="nav-tab active" data-tab="checkin" onclick="switchTab('checkin')">📍 เช็กชื่อเข้า-ออก</button>
         <button type="button" class="nav-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 อันดับแรงก์ &amp; คะแนนเทอม</button>
         <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ &amp; ตราแรงก์ของฉัน</button>
+        <button type="button" class="nav-tab" id="navEsaraban" data-tab="esaraban" onclick="switchTab('esaraban')">
+          📨 หนังสือราชการ <span id="unreadDocBadge" class="tab-counter" style="background:#FFE4E6; color:#E11D48;">0</span>
+        </button>
         <button type="button" class="nav-tab hidden" id="navLeaveApproval" data-tab="leave-approval" onclick="switchTab('leave-approval')">
           📝 คำขอลา / ไปราชการ <span id="actionLeaveBadge" class="tab-counter">0</span>
         </button>
@@ -1247,6 +1358,25 @@
               <div id="myTermHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
 
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header"><h2 class="card-title">✍️ ลายเซ็นของฉัน (สำหรับลงนามหนังสือราชการ)</h2></div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                วาดลายเซ็นบนกล่องด้านล่าง หรืออัปโหลดไฟล์รูปภาพลายเซ็น (แนะนำพื้นหลังขาว/โปร่งใส) เพื่อใช้ลากวางลงเอกสารราชการผ่านหน้าเว็บ
+              </p>
+              <div id="mySavedSigPreviewWrap" style="margin-bottom:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;"></div>
+              <canvas id="profileSigPad" class="sig-pad-canvas" width="420" height="140"></canvas>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveDrawnSignature()">💾 บันทึกลายเซ็นที่วาด</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="clearProfileSigPad()">ล้างกระดาน</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  🖼️ อัปโหลดรูปลายเซ็น
+                  <input type="file" accept="image/*" class="hidden" onchange="handleUploadSignatureImage(event)" />
+                </label>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteSavedUserSignature()">ลบลายเซ็นที่บันทึก</button>
+              </div>
+            </div>
+
             <div class="card" style="margin-bottom:0;">
               <div class="card-header"><h2 class="card-title">🔐 เปลี่ยนรหัสผ่านส่วนตัว</h2></div>
               <form onsubmit="handleChangePassword(event)">
@@ -1257,6 +1387,48 @@
                 <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
               </form>
             </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section id="tab-esaraban" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📨 ระบบรับ-ส่งหนังสือราชการ &amp; ลงนามสะสมผ่านเว็บ</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                เปิดอ่านหนังสือราชการ ลากวางลายเซ็นของคุณลงบนเอกสาร และส่งต่อให้ผู้เกี่ยวข้องได้ทันทีโดยลายเซ็นก่อนหน้าจะถูกล็อกสะสมไว้ครบถ้วน
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnOpenSendDocModal" class="btn btn-primary btn-sm hidden" onclick="openSendDocModal()">+ ส่งหนังสือราชการใหม่</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="syncFromGoogleSheet(true)">🔄 รีเฟรชกล่องหนังสือ</button>
+            </div>
+          </div>
+
+          <div class="doc-filter-bar">
+            <button type="button" class="btn btn-outline btn-sm doc-filter-btn" data-dfilter="ALL" onclick="setDocFilter('ALL')">ทั้งหมด</button>
+            <button type="button" class="btn btn-outline btn-sm doc-filter-btn" data-dfilter="UNREAD" onclick="setDocFilter('UNREAD')">🔴 ยังไม่อ่าน</button>
+            <button type="button" class="btn btn-outline btn-sm doc-filter-btn" data-dfilter="ACK" onclick="setDocFilter('ACK')">✅ รับทราบแล้ว</button>
+            <button type="button" class="btn btn-outline btn-sm doc-filter-btn" data-dfilter="SENT" onclick="setDocFilter('SENT')">📤 ที่ฉันส่ง</button>
+            <input type="text" id="searchDocInput" class="form-control" style="width:220px; padding:6px 10px;" placeholder="ค้นหาเลขที่/เรื่อง..." oninput="renderEsarabanInbox()" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>เลขที่ / วันที่</th>
+                  <th>เรื่อง / ประเภท</th>
+                  <th>ผู้ส่ง / ส่งต่อมาจาก</th>
+                  <th>สถานะ</th>
+                  <th>ลายเซ็นสะสม</th>
+                  <th>ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="esarabanInboxBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -1961,6 +2133,128 @@
     </div>
   </div>
 
+
+  <div id="sendDocModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📤 ส่งหนังสือราชการใหม่</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSendDocModal()">✕</button>
+      </div>
+      <form onsubmit="handleSendDocumentSubmit(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">เลขที่หนังสือ (ถ้ามี)</label>
+            <input type="text" id="docNoInput" class="form-control" placeholder="เช่น ศธ 04000/1234" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">ประเภทหนังสือ</label>
+            <select id="docCategoryInput" class="form-control">
+              <option value="หนังสือเวียน">หนังสือเวียน</option>
+              <option value="คำสั่งโรงเรียน">คำสั่งโรงเรียน</option>
+              <option value="ประกาศ / แจ้งเพื่อทราบ">ประกาศ / แจ้งเพื่อทราบ</option>
+              <option value="บันทึกข้อความ">บันทึกข้อความ</option>
+              <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ชื่อเรื่อง</label>
+          <input type="text" id="docTitleInput" class="form-control" placeholder="ระบุเรื่องของหนังสือราชการ" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ข้อความ / หมายเหตุถึงผู้รับ</label>
+          <textarea id="docNoteInput" class="form-control" rows="2" placeholder="เช่น แจ้งเพื่อทราบและถือปฏิบัติ / กรุณาลงนามรับทราบ"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">แนบไฟล์หนังสือ (PDF หรือ รูปภาพ)</label>
+          <input type="file" id="docFileInput" class="form-control" accept=".pdf,image/*" required />
+        </div>
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+            <label class="form-label" style="margin-bottom:0;">เลือกผู้รับหนังสือ</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllRecipients('sendRecList', true)">เลือกทุกคน</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllRecipients('sendRecList', false)">ล้าง</button>
+            </div>
+          </div>
+          <div id="sendRecList" class="recipient-pick-list"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="closeSendDocModal()">ยกเลิก</button>
+          <button type="submit" id="btnSubmitSendDoc" class="btn btn-primary">📨 ส่งหนังสือราชการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="docViewerModal" class="modal-backdrop">
+    <div class="modal-box doc-viewer-modal-box">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <div>
+          <h3 id="viewerDocTitle" class="modal-title" style="font-size:1.05rem;">เปิดอ่านหนังสือราชการ</h3>
+          <div id="viewerDocMeta" style="font-size:0.78rem; color:var(--text-muted);">-</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a id="viewerDocDownloadLink" href="#" target="_blank" class="btn btn-outline btn-sm">⬇️ เปิด/ดาวน์โหลดต้นฉบับ</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeDocViewerModal()">✕ ปิด</button>
+        </div>
+      </div>
+
+      <div id="viewerDocNoteBox" style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:8px 12px; font-size:0.84rem; color:#78350F; margin-bottom:10px;" class="hidden"></div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; background:var(--bg-soft); padding:8px 12px; border-radius:10px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="btnPdfPrevPage" class="btn btn-outline btn-sm" onclick="changeDocPdfPage(-1)">◀ ก่อนหน้า</button>
+          <span id="viewerPageIndicator" style="font-size:0.82rem; font-weight:600; min-width:86px; text-align:center;">หน้า 1 / 1</span>
+          <button type="button" id="btnPdfNextPage" class="btn btn-outline btn-sm" onclick="changeDocPdfPage(1)">ถัดไป ▶</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="placeDraftSignatureOnPage()">✍️ วางลายเซ็นของฉัน</button>
+          <button type="button" id="btnRemoveDraftSig" class="btn btn-outline btn-sm hidden" onclick="removeDraftSignature()">ลบลายเซ็นร่าง</button>
+          <label id="draftSigSizeWrap" class="hidden" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:5px;">
+            ขนาด:
+            <input type="range" id="draftSigSizeRange" min="10" max="42" value="22" oninput="resizeDraftSignature(this.value)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="doc-stage-wrap">
+        <div id="docPageStage" class="doc-page-stage">
+          <canvas id="docPdfCanvas"></canvas>
+          <img id="docImgBg" class="doc-bg-img hidden" alt="เอกสาร" />
+          <div id="docLockedSigsLayer" style="position:absolute; inset:0; pointer-events:none;"></div>
+          <div id="docDraftSigLayer" style="position:absolute; inset:0; pointer-events:none;"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:0.82rem; font-weight:600; margin-bottom:6px;">📜 สายการลงนามสะสม (ลายเซ็นก่อนหน้าจะถูกล็อกและคงอยู่เสมอ):</div>
+        <div id="viewerSigChainList" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
+        <div id="viewerForwardBox" class="hidden" style="background:#F8FAFC; border:1px solid var(--border-strong); border-radius:10px; padding:10px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.84rem; font-weight:700;">เลือกผู้รับที่จะส่งต่อหนังสือฉบับนี้ (พร้อมลายเซ็นสะสมทั้งหมด)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllRecipients('forwardRecList', true)">เลือกทุกคน</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllRecipients('forwardRecList', false)">ล้าง</button>
+            </div>
+          </div>
+          <div id="forwardRecList" class="recipient-pick-list"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('viewerForwardBox').classList.add('hidden')">ซ่อน</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="submitForwardOnly()">ส่งต่ออย่างเดียว</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitSignAndForward(true)">✅ ลงนาม &amp; ส่งต่อ</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('viewerForwardBox').classList.toggle('hidden')">➡️ ส่งต่อให้คนอื่น...</button>
+          <button type="button" id="btnAckSignOnly" class="btn btn-primary btn-sm" onclick="submitSignAndForward(false)">✅ บันทึกลงรับทราบ (พร้อมลายเซ็นที่วาง)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -2263,7 +2557,10 @@
         }
       ],
       leaveRequests: [],
-      logs: []
+      logs: [],
+      documents: [],
+      docRecipients: [],
+      docSignatures: []
     };
 
     function minutesToHHMM(min) {
@@ -2816,6 +3113,9 @@
           status: normalizeLeaveStatus(r.status)
         }));
       }
+      if (Array.isArray(cloudData.documents)) state.documents = cloudData.documents;
+      if (Array.isArray(cloudData.docRecipients)) state.docRecipients = cloudData.docRecipients;
+      if (Array.isArray(cloudData.docSignatures)) state.docSignatures = cloudData.docSignatures;
     }
 
     async function syncFromGoogleSheet(notify = false) {
@@ -3728,6 +4028,7 @@
       document.getElementById('navAdminSettings').classList.toggle('hidden', !isAdmin);
 
       updateActionLeaveBadge(user);
+      updateUnreadDocBadge(user);
 
       headerUserArea.innerHTML = `
         <div class="user-chip">
@@ -3760,13 +4061,14 @@
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
 
-      ['checkin', 'leaderboard', 'profile', 'leave-approval', 'exec-summary', 'admin-staff', 'admin-settings'].forEach((t) => {
+      ['checkin', 'leaderboard', 'profile', 'esaraban', 'leave-approval', 'exec-summary', 'admin-staff', 'admin-settings'].forEach((t) => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
 
       renderAll();
-      if (tabName === 'profile' && user) fillMyProfileForm(user);
+      if (tabName === 'profile' && user) { fillMyProfileForm(user); initProfileSigPad(); renderMySavedSigPreview(); }
+      if (tabName === 'esaraban') renderEsarabanInbox();
       if (tabName === 'admin-settings' && user?.role === 'admin') fillSettingsForm();
     }
 
@@ -5251,6 +5553,7 @@
       renderMyTermHistory(user);
       if (canViewLeaveApprovalTab(user)) renderLeaveApprovalTable();
       if (canViewExecutiveSummary(user)) renderExecutiveSummary();
+      renderEsarabanInbox();
       if (user.role === 'admin') renderAdminStaffTable();
     }
 
@@ -6686,6 +6989,619 @@
         maybeShowAdminBroadcastPopup();
       }
     });
+
+    /* =========================================================================
+     * ระบบรับ-ส่งหนังสือราชการ (E-Saraban) & ลงลายเซ็นสะสมผ่านเว็บ (v6.4)
+     * ========================================================================= */
+    let currentDocFilter = 'ALL';
+    let viewerState = {
+      docId: null,
+      pdfDoc: null,
+      pageNum: 1,
+      numPages: 1,
+      draftSig: null // { pageNum, xRatio, yRatio, widthRatio, url }
+    };
+    let sigPadInitialized = false;
+    let sigPadHasInk = false;
+
+    function canSendOfficialDoc(user) {
+      if (!user) return false;
+      return ['admin', 'director', 'deputy_director'].includes(user.role) || isHeadRole(user.role);
+    }
+
+    function updateUnreadDocBadge(user) {
+      const badge = document.getElementById('unreadDocBadge');
+      const sendBtn = document.getElementById('btnOpenSendDocModal');
+      if (sendBtn) sendBtn.classList.toggle('hidden', !canSendOfficialDoc(user));
+      if (!badge) return;
+      if (!user) { badge.textContent = '0'; return; }
+      const unread = (state.docRecipients || []).filter(
+        (r) => String(r.recipientId) === String(user.id) && String(r.status) === 'unread'
+      ).length;
+      badge.textContent = String(unread);
+      badge.style.display = unread > 0 ? 'inline-block' : 'none';
+    }
+
+    function setDocFilter(f) {
+      currentDocFilter = f;
+      renderEsarabanInbox();
+    }
+
+    function renderEsarabanInbox() {
+      const user = getCurrentUser();
+      const tbody = document.getElementById('esarabanInboxBody');
+      if (!tbody || !user) return;
+      updateUnreadDocBadge(user);
+
+      document.querySelectorAll('.doc-filter-btn').forEach((btn) => {
+        const active = btn.dataset.dfilter === currentDocFilter;
+        btn.className = active ? 'btn btn-primary btn-sm doc-filter-btn' : 'btn btn-outline btn-sm doc-filter-btn';
+      });
+
+      const q = (document.getElementById('searchDocInput')?.value || '').trim().toLowerCase();
+      const docs = Array.isArray(state.documents) ? state.documents : [];
+      const recs = Array.isArray(state.docRecipients) ? state.docRecipients : [];
+      const sigs = Array.isArray(state.docSignatures) ? state.docSignatures : [];
+
+      const items = [];
+      docs.forEach((doc) => {
+        const myRec = recs.find((r) => String(r.docId) === String(doc.docId) && String(r.recipientId) === String(user.id));
+        const isSender = String(doc.senderId) === String(user.id);
+        const isAdmin = user.role === 'admin';
+        if (!myRec && !isSender && !isAdmin) return;
+
+        const status = myRec ? String(myRec.status || 'unread') : 'sent';
+        if (currentDocFilter === 'UNREAD' && status !== 'unread') return;
+        if (currentDocFilter === 'ACK' && status !== 'ack') return;
+        if (currentDocFilter === 'SENT' && !isSender) return;
+
+        if (q) {
+          const hay = `${doc.docNo} ${doc.title} ${doc.category} ${doc.senderName}`.toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        const sigCount = sigs.filter((s) => String(s.docId) === String(doc.docId)).length;
+        items.push({ doc, myRec, status, isSender, sigCount });
+      });
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบหนังสือราชการในกล่องนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(({ doc, myRec, status, isSender, sigCount }) => {
+        let statusHtml = '<span class="status-pill pending">🔴 ยังไม่อ่าน</span>';
+        if (status === 'read') statusHtml = '<span class="status-pill" style="background:#E0F2FE; color:#0369A1;">👁️ อ่านแล้ว (รอลงรับทราบ)</span>';
+        else if (status === 'ack') statusHtml = '<span class="status-pill approved">✅ รับทราบ/ลงนามแล้ว</span>';
+        else if (status === 'sent' && isSender) statusHtml = '<span class="status-pill exempt">📤 ส่งแล้ว</span>';
+
+        const fromText = myRec && myRec.forwardedFromName && String(myRec.forwardedFromId) !== String(doc.senderId)
+          ? `${escapeHtml(doc.senderName)} <div style="font-size:0.74rem; color:var(--primary);">↳ ส่งต่อโดย ${escapeHtml(myRec.forwardedFromName)}</div>`
+          : escapeHtml(doc.senderName || '-');
+
+        const delBtn = user.role === 'admin'
+          ? ` <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteOfficialDocument('${escapeHtml(doc.docId)}')">ลบ</button>`
+          : '';
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">
+              <div style="font-weight:600;">${escapeHtml(doc.docNo || '-')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(doc.createdAt || '')}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(doc.title)}</div>
+              <span class="role-tag gov_teacher" style="font-size:0.7rem;">${escapeHtml(doc.category || 'หนังสือเวียน')}</span>
+            </td>
+            <td>${fromText}</td>
+            <td>${statusHtml}</td>
+            <td><span class="pts-pill" style="background:var(--bg-soft); color:var(--text-main);">✍️ ${sigCount} รายชื่อ</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openDocViewerModal('${escapeHtml(doc.docId)}')">เปิดอ่าน / ลงนาม</button>${delBtn}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRecipientCheckboxes(containerId, excludeIds = []) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const excl = new Set(excludeIds.map(String));
+      box.innerHTML = (state.staff || [])
+        .filter((s) => !excl.has(String(s.id)))
+        .map((s) => `
+          <label class="recipient-pick-item">
+            <input type="checkbox" value="${escapeHtml(s.id)}" data-name="${escapeHtml(s.name)}" />
+            <div style="min-width:0;">
+              <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.name)}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(s.position || getRoleLabel(s.role))}</div>
+            </div>
+          </label>
+        `).join('');
+    }
+
+    function toggleAllRecipients(containerId, checked) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = checked; });
+    }
+
+    function getCheckedRecipients(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return [];
+      return [...box.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => ({
+        id: cb.value,
+        name: cb.dataset.name || ''
+      }));
+    }
+
+    function openSendDocModal() {
+      const user = getCurrentUser();
+      if (!canSendOfficialDoc(user)) {
+        showToast('เฉพาะแอดมิน ผู้บริหาร และหัวหน้ากลุ่มงาน/สาระเท่านั้น');
+        return;
+      }
+      renderRecipientCheckboxes('sendRecList', []);
+      document.getElementById('sendDocModal').classList.add('show');
+    }
+
+    function closeSendDocModal() {
+      document.getElementById('sendDocModal').classList.remove('show');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSendDocumentSubmit(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const recipients = getCheckedRecipients('sendRecList');
+      if (!recipients.length) {
+        showToast('กรุณาเลือกผู้รับอย่างน้อย 1 คนครับ');
+        return;
+      }
+      const fileInput = document.getElementById('docFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        showToast('กรุณาแนบไฟล์หนังสือ (PDF หรือรูปภาพ)');
+        return;
+      }
+      const btn = document.getElementById('btnSubmitSendDoc');
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังอัปโหลดและส่ง...';
+      try {
+        const fileDataUrl = await readFileAsDataUrl(file);
+        const payload = {
+          action: 'SEND_DOCUMENT',
+          docNo: document.getElementById('docNoInput').value.trim(),
+          category: document.getElementById('docCategoryInput').value,
+          title: document.getElementById('docTitleInput').value.trim(),
+          note: document.getElementById('docNoteInput').value.trim(),
+          senderId: user.id,
+          senderName: user.name,
+          senderPosition: user.position || getRoleLabel(user.role),
+          fileName: file.name,
+          fileMime: file.type,
+          fileDataUrl,
+          recipients
+        };
+        const res = await pushToGoogleSheet(payload);
+        if (res && res.ok) {
+          showToast('ส่งหนังสือราชการเรียบร้อยแล้ว 📨');
+          document.getElementById('docNoInput').value = '';
+          document.getElementById('docTitleInput').value = '';
+          document.getElementById('docNoteInput').value = '';
+          fileInput.value = '';
+          closeSendDocModal();
+          renderEsarabanInbox();
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📨 ส่งหนังสือราชการ';
+      }
+    }
+
+    async function deleteOfficialDocument(docId) {
+      const user = getCurrentUser();
+      if (!user || user.role !== 'admin') return;
+      if (!confirm('ยืนยันการลบหนังสือราชการฉบับนี้พร้อมลายเซ็นสะสมทั้งหมด?')) return;
+      await pushToGoogleSheet({ action: 'DELETE_DOCUMENT', docId });
+      showToast('ลบหนังสือเรียบร้อยแล้ว');
+      renderEsarabanInbox();
+    }
+
+    /* ---------- Profile Signature Pad & Upload ---------- */
+    function initProfileSigPad() {
+      const canvas = document.getElementById('profileSigPad');
+      if (!canvas || sigPadInitialized) return;
+      sigPadInitialized = true;
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0F172A';
+      let drawing = false;
+
+      const getPos = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        return {
+          x: (pt.clientX - rect.left) * (canvas.width / rect.width),
+          y: (pt.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+      const start = (ev) => {
+        ev.preventDefault();
+        drawing = true;
+        sigPadHasInk = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (ev) => {
+        if (!drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function clearProfileSigPad() {
+      const canvas = document.getElementById('profileSigPad');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      sigPadHasInk = false;
+    }
+
+    function renderMySavedSigPreview() {
+      const user = getCurrentUser();
+      const wrap = document.getElementById('mySavedSigPreviewWrap');
+      if (!wrap || !user) return;
+      if (user.signatureUrl) {
+        wrap.innerHTML = `<span style="font-size:0.8rem; color:var(--success); font-weight:600;">✓ ลายเซ็นที่บันทึกไว้:</span><img src="${escapeHtml(user.signatureUrl)}" alt="ลายเซ็นของฉัน" style="height:46px; border:1px solid var(--border-strong); border-radius:6px; background:#fff; padding:2px 6px;" />`;
+      } else {
+        wrap.innerHTML = `<span style="font-size:0.8rem; color:var(--text-muted);">ยังไม่ได้บันทึกลายเซ็นประจำตัว</span>`;
+      }
+    }
+
+    async function saveDrawnSignature() {
+      const user = getCurrentUser();
+      const canvas = document.getElementById('profileSigPad');
+      if (!user || !canvas || !sigPadHasInk) {
+        showToast('กรุณาวาดลายเซ็นบนกระดานก่อนกดบันทึกครับ');
+        return;
+      }
+      const dataUrl = canvas.toDataURL('image/png');
+      const res = await pushToGoogleSheet({
+        action: 'SAVE_USER_SIGNATURE',
+        staffId: user.id,
+        signatureDataUrl: dataUrl
+      });
+      if (res && res.ok) {
+        clearProfileSigPad();
+        renderMySavedSigPreview();
+        showToast('บันทึกลายเซ็นของคุณเรียบร้อยแล้ว ✍️');
+      }
+    }
+
+    async function handleUploadSignatureImage(ev) {
+      const user = getCurrentUser();
+      const file = ev.target.files && ev.target.files[0];
+      if (!user || !file) return;
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file, 420, 0.9);
+        const res = await pushToGoogleSheet({
+          action: 'SAVE_USER_SIGNATURE',
+          staffId: user.id,
+          signatureDataUrl: dataUrl
+        });
+        if (res && res.ok) {
+          renderMySavedSigPreview();
+          showToast('อัปโหลดรูปลายเซ็นเรียบร้อยแล้ว ✍️');
+        }
+      } catch (err) {
+        showToast('ไม่สามารถอ่านไฟล์รูปลายเซ็นได้');
+      } finally {
+        ev.target.value = '';
+      }
+    }
+
+    async function deleteSavedUserSignature() {
+      const user = getCurrentUser();
+      if (!user || !user.signatureUrl) return;
+      if (!confirm('ยืนยันการลบลายเซ็นที่บันทึกไว้ในโปรไฟล์?')) return;
+      const res = await pushToGoogleSheet({
+        action: 'SAVE_USER_SIGNATURE',
+        staffId: user.id,
+        clearSignature: true
+      });
+      if (res && res.ok) {
+        renderMySavedSigPreview();
+        showToast('ลบลายเซ็นแล้ว');
+      }
+    }
+
+    /* ---------- Document Viewer & Cumulative Drag-and-Drop Signatures ---------- */
+    async function openDocViewerModal(docId) {
+      const user = getCurrentUser();
+      const doc = (state.documents || []).find((d) => String(d.docId) === String(docId));
+      if (!doc || !user) return;
+
+      viewerState = { docId: doc.docId, pdfDoc: null, pageNum: 1, numPages: 1, draftSig: null };
+      document.getElementById('viewerDocTitle').textContent = `${doc.docNo ? doc.docNo + ' • ' : ''}${doc.title}`;
+      document.getElementById('viewerDocMeta').textContent = `ส่งโดย: ${doc.senderName} (${doc.senderPosition || ''}) • ${doc.createdAt || ''}`;
+      const dl = document.getElementById('viewerDocDownloadLink');
+      if (dl) dl.href = doc.fileUrl || '#';
+
+      const noteBox = document.getElementById('viewerDocNoteBox');
+      if (doc.note) {
+        noteBox.textContent = `หมายเหตุ: ${doc.note}`;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      document.getElementById('viewerForwardBox').classList.add('hidden');
+      renderRecipientCheckboxes('forwardRecList', [user.id]);
+      renderViewerSigChain(doc.docId);
+      document.getElementById('docViewerModal').classList.add('show');
+
+      // Mark unread -> read silently
+      const myRec = (state.docRecipients || []).find((r) => String(r.docId) === String(doc.docId) && String(r.recipientId) === String(user.id));
+      if (myRec && myRec.status === 'unread') {
+        myRec.status = 'read';
+        saveState();
+        updateUnreadDocBadge(user);
+        pushToGoogleSheet({ action: 'MARK_DOC_READ', docId: doc.docId, userId: user.id });
+      }
+
+      const canvas = document.getElementById('docPdfCanvas');
+      const imgBg = document.getElementById('docImgBg');
+      const isPdf = String(doc.fileMime || '').toLowerCase().includes('pdf') || String(doc.fileName || '').toLowerCase().endsWith('.pdf');
+
+      if (isPdf && window.pdfjsLib && doc.fileUrl) {
+        imgBg.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        try {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const loadingTask = pdfjsLib.getDocument(doc.fileUrl);
+          viewerState.pdfDoc = await loadingTask.promise;
+          viewerState.numPages = viewerState.pdfDoc.numPages || 1;
+          await renderDocPdfPage(1);
+        } catch (err) {
+          canvas.classList.add('hidden');
+          showToast('แสดงผล PDF ในกรอบไม่สำเร็จ (อาจติด CORS ของ Drive) — กด "เปิด/ดาวน์โหลดต้นฉบับ" เพื่อดูไฟล์ได้ครับ');
+          renderViewerSignatureLayers();
+        }
+      } else {
+        canvas.classList.add('hidden');
+        imgBg.classList.remove('hidden');
+        imgBg.src = doc.fileUrl || '';
+        imgBg.onload = () => renderViewerSignatureLayers();
+        document.getElementById('viewerPageIndicator').textContent = 'หน้า 1 / 1';
+        renderViewerSignatureLayers();
+      }
+    }
+
+    async function renderDocPdfPage(num) {
+      if (!viewerState.pdfDoc) return;
+      const pageNum = Math.max(1, Math.min(viewerState.numPages, num));
+      viewerState.pageNum = pageNum;
+      const page = await viewerState.pdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.35 });
+      const canvas = document.getElementById('docPdfCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      document.getElementById('viewerPageIndicator').textContent = `หน้า ${pageNum} / ${viewerState.numPages}`;
+      renderViewerSignatureLayers();
+    }
+
+    function changeDocPdfPage(delta) {
+      if (!viewerState.pdfDoc) return;
+      renderDocPdfPage(viewerState.pageNum + delta);
+    }
+
+    function closeDocViewerModal() {
+      document.getElementById('docViewerModal').classList.remove('show');
+      viewerState.docId = null;
+      viewerState.pdfDoc = null;
+      viewerState.draftSig = null;
+      renderEsarabanInbox();
+    }
+
+    function renderViewerSigChain(docId) {
+      const box = document.getElementById('viewerSigChainList');
+      if (!box) return;
+      const sigs = (state.docSignatures || [])
+        .filter((s) => String(s.docId) === String(docId))
+        .sort((a, b) => (Number(a.signOrder) || 0) - (Number(b.signOrder) || 0));
+      if (!sigs.length) {
+        box.innerHTML = '<span style="font-size:0.8rem; color:var(--text-muted);">ยังไม่มีผู้ลงนามในเอกสารฉบับนี้</span>';
+        return;
+      }
+      box.innerHTML = sigs.map((s) => `
+        <span class="sig-chain-chip">
+          ${Number(s.signOrder) || 1}. ${escapeHtml(s.signerNameSnapshot)} (${escapeHtml(s.signerPositionSnapshot || 'บุคลากร')}) • หน้า ${Number(s.pageNum) || 1}
+        </span>
+      `).join('');
+    }
+
+    function placeDraftSignatureOnPage() {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (!user.signatureUrl) {
+        showToast('กรุณาไปที่แท็บ "โปรไฟล์ & ตราแรงก์ของฉัน" เพื่อวาดหรืออัปโหลดลายเซ็นก่อนครับ ✍️');
+        return;
+      }
+      viewerState.draftSig = {
+        pageNum: viewerState.pageNum,
+        xRatio: 0.62,
+        yRatio: 0.72,
+        widthRatio: Number(document.getElementById('draftSigSizeRange')?.value || 22) / 100,
+        url: user.signatureUrl
+      };
+      renderViewerSignatureLayers();
+      showToast('วางลายเซ็นแล้ว! ลากย้ายตำแหน่งบนเอกสารได้เลยครับ');
+    }
+
+    function removeDraftSignature() {
+      viewerState.draftSig = null;
+      renderViewerSignatureLayers();
+    }
+
+    function resizeDraftSignature(pct) {
+      if (!viewerState.draftSig) return;
+      viewerState.draftSig.widthRatio = Math.max(0.08, Math.min(0.5, Number(pct) / 100));
+      renderViewerSignatureLayers();
+    }
+
+    function renderViewerSignatureLayers() {
+      const lockedLayer = document.getElementById('docLockedSigsLayer');
+      const draftLayer = document.getElementById('docDraftSigLayer');
+      const btnRem = document.getElementById('btnRemoveDraftSig');
+      const sizeWrap = document.getElementById('draftSigSizeWrap');
+      if (!lockedLayer || !draftLayer) return;
+
+      // 1. Existing locked signatures for this doc & page
+      const sigs = (state.docSignatures || []).filter(
+        (s) => String(s.docId) === String(viewerState.docId) && Number(s.pageNum || 1) === Number(viewerState.pageNum || 1)
+      );
+      lockedLayer.innerHTML = sigs.map((s) => `
+        <div class="sig-locked-item" style="left:${(Number(s.xRatio) * 100).toFixed(2)}%; top:${(Number(s.yRatio) * 100).toFixed(2)}%; width:${(Number(s.widthRatio || 0.22) * 100).toFixed(2)}%;" title="ลงนามโดย ${escapeHtml(s.signerNameSnapshot)} (${escapeHtml(s.signedAt || '')})">
+          ${s.signatureUrl ? `<img src="${escapeHtml(s.signatureUrl)}" alt="sig" />` : ''}
+          <div class="sig-locked-caption">${escapeHtml(s.signerNameSnapshot)}</div>
+        </div>
+      `).join('');
+
+      // 2. Draft draggable signature
+      const ds = viewerState.draftSig;
+      if (!ds || Number(ds.pageNum) !== Number(viewerState.pageNum)) {
+        draftLayer.innerHTML = '';
+        if (btnRem) btnRem.classList.add('hidden');
+        if (sizeWrap) sizeWrap.classList.add('hidden');
+        return;
+      }
+      if (btnRem) btnRem.classList.remove('hidden');
+      if (sizeWrap) sizeWrap.classList.remove('hidden');
+      draftLayer.innerHTML = `
+        <div id="activeDraftSigEl" class="sig-draft-item" style="left:${(ds.xRatio * 100).toFixed(2)}%; top:${(ds.yRatio * 100).toFixed(2)}%; width:${(ds.widthRatio * 100).toFixed(2)}%;">
+          <img src="${escapeHtml(ds.url)}" alt="ลายเซ็นของฉัน" />
+          <div class="sig-locked-caption" style="color:var(--primary);">ลากเพื่อย้ายตำแหน่ง</div>
+        </div>
+      `;
+      const dragEl = document.getElementById('activeDraftSigEl');
+      const stage = document.getElementById('docPageStage');
+      if (dragEl && stage) {
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        const onStart = (ev) => {
+          ev.preventDefault();
+          dragging = true;
+          const pt = ev.touches ? ev.touches[0] : ev;
+          startX = pt.clientX;
+          startY = pt.clientY;
+          origLeft = ds.xRatio;
+          origTop = ds.yRatio;
+        };
+        const onMove = (ev) => {
+          if (!dragging) return;
+          ev.preventDefault();
+          const pt = ev.touches ? ev.touches[0] : ev;
+          const rect = stage.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dx = (pt.clientX - startX) / rect.width;
+          const dy = (pt.clientY - startY) / rect.height;
+          ds.xRatio = Math.max(0, Math.min(0.92, origLeft + dx));
+          ds.yRatio = Math.max(0, Math.min(0.92, origTop + dy));
+          dragEl.style.left = `${(ds.xRatio * 100).toFixed(2)}%`;
+          dragEl.style.top = `${(ds.yRatio * 100).toFixed(2)}%`;
+        };
+        const onEnd = () => { dragging = false; };
+        dragEl.addEventListener('mousedown', onStart);
+        dragEl.addEventListener('touchstart', onStart, { passive: false });
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchend', onEnd);
+      }
+    }
+
+    async function submitSignAndForward(doForward) {
+      const user = getCurrentUser();
+      if (!user || !viewerState.docId) return;
+      const forwardTo = doForward ? getCheckedRecipients('forwardRecList') : [];
+      if (doForward && !forwardTo.length) {
+        showToast('กรุณาเลือกผู้รับที่จะส่งต่ออย่างน้อย 1 คนครับ');
+        return;
+      }
+      const ds = viewerState.draftSig;
+      const payload = {
+        action: 'SIGN_DOC_AND_FORWARD',
+        docId: viewerState.docId,
+        signerId: user.id,
+        signerName: user.name,
+        signerPosition: user.position || getRoleLabel(user.role),
+        actionType: 'ack',
+        pageNum: ds ? ds.pageNum : viewerState.pageNum,
+        xRatio: ds ? Number(ds.xRatio.toFixed(4)) : 0.62,
+        yRatio: ds ? Number(ds.yRatio.toFixed(4)) : 0.72,
+        widthRatio: ds ? Number(ds.widthRatio.toFixed(4)) : 0.22,
+        signatureUrl: ds ? ds.url : (user.signatureUrl || ''),
+        forwardTo
+      };
+      const res = await pushToGoogleSheet(payload);
+      if (res && res.ok) {
+        showToast(doForward ? 'ลงนามสะสมและส่งต่อหนังสือเรียบร้อยแล้ว ✅' : 'บันทึกลงรับทราบเรียบร้อยแล้ว ✅');
+        viewerState.draftSig = null;
+        renderViewerSigChain(viewerState.docId);
+        renderViewerSignatureLayers();
+        renderEsarabanInbox();
+        if (doForward) document.getElementById('viewerForwardBox').classList.add('hidden');
+      }
+    }
+
+    async function submitForwardOnly() {
+      const user = getCurrentUser();
+      if (!user || !viewerState.docId) return;
+      const forwardTo = getCheckedRecipients('forwardRecList');
+      if (!forwardTo.length) {
+        showToast('กรุณาเลือกผู้รับที่จะส่งต่ออย่างน้อย 1 คนครับ');
+        return;
+      }
+      const res = await pushToGoogleSheet({
+        action: 'FORWARD_DOCUMENT',
+        docId: viewerState.docId,
+        fromId: user.id,
+        fromName: user.name,
+        forwardTo
+      });
+      if (res && res.ok) {
+        showToast('ส่งต่อหนังสือเรียบร้อยแล้ว (ลายเซ็นเดิมยังคงอยู่ครบ) ➡️');
+        document.getElementById('viewerForwardBox').classList.add('hidden');
+      }
+    }
+
   </script>
 </body>
 </html>
