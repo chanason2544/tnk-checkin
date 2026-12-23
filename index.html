@@ -839,7 +839,7 @@
     }
 
     @media print {
-      @page { size: A4 landscape; margin: 10mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       html, body {
         background: #FFFFFF !important;
         margin: 0 !important;
@@ -1363,7 +1363,6 @@
                   <th>เช็กออก (ครั้ง)</th>
                   <th>ลากิจ / ลาป่วย (ครั้ง)</th>
                   <th>ไปราชการ (ครั้ง)</th>
-                  <th>คะแนนเปลี่ยนแปลงช่วงนี้</th>
                   <th>คะแนนสะสมเทอมปัจจุบัน</th>
                 </tr>
               </thead>
@@ -3830,10 +3829,35 @@
       return parseTimeToMinutes(t);
     }
 
-    function compareStaffByScoreAndTime(a, b, pointsKey = 'displayPoints') {
+    function getStaffActualWorkingDays(staffId, termName = null) {
+      const targetTerm = termName || getActiveTerm();
+      const seenDates = new Set();
+      (state.logs || []).forEach((log) => {
+        if (String(log.staffId) !== String(staffId)) return;
+        if (log.type !== 'CHECK_IN') return;
+        if (log.term && String(log.term).trim() !== String(targetTerm).trim()) return;
+        const dISO = extractLogDateISO(log.timestamp);
+        if (dISO) seenDates.add(dISO);
+      });
+      return seenDates.size;
+    }
+
+    function getStaffAvgScorePerDay(person, pointsVal, termName = null) {
+      const pts = Number(pointsVal) || 0;
+      const workDays = getStaffActualWorkingDays(person?.id || person?.staffId, termName);
+      if (workDays > 0) return pts / workDays;
+      const fallbackDays = Number(person?.checkInCount || person?.earlyCount || 0);
+      if (fallbackDays > 0) return pts / fallbackDays;
+      return pts;
+    }
+
+    function compareStaffByScoreAndTime(a, b, pointsKey = 'displayPoints', termName = null) {
       const pa = Number(a[pointsKey] ?? a.points ?? 0);
       const pb = Number(b[pointsKey] ?? b.points ?? 0);
       if (pb !== pa) return pb - pa;
+      const avgA = getStaffAvgScorePerDay(a, pa, termName);
+      const avgB = getStaffAvgScorePerDay(b, pb, termName);
+      if (Math.abs(avgB - avgA) > 1e-6) return avgB - avgA;
       const ta = getStaffCheckInTimeMin(a);
       const tb = getStaffCheckInTimeMin(b);
       if (ta !== tb) return ta - tb;
@@ -3934,7 +3958,7 @@
       });
 
       const rows = [...mapByStaff.values()].sort(
-        (a, b) => b.periodPointsDelta - a.periodPointsDelta || b.checkInCount - a.checkInCount
+        (a, b) => compareStaffByScoreAndTime(a, b, 'currentTermPoints', activeTerm)
       );
 
       return {
@@ -3967,7 +3991,7 @@
       document.getElementById('sumPeriodLabel').textContent = `${summary.startDate} ถึง ${summary.endDate}`;
 
       if (!summary.rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลบุคลากร</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลบุคลากร</td></tr>`;
         return;
       }
 
@@ -3990,7 +4014,6 @@
               <td><strong>${r.checkOutCount}</strong>${formatTimeListHtml(r.checkOutTimes, summary.startDate === summary.endDate)}</td>
               <td><strong>${r.leaveOnlyCount}</strong></td>
               <td><strong>${r.officialTripCount}</strong></td>
-              <td style="font-weight:700; color:${deltaColor};">${formatPointsText(r.periodPointsDelta)}</td>
               <td style="font-weight:700; color:var(--primary);">${r.currentTermPoints}</td>
             </tr>
           `;
@@ -4007,7 +4030,7 @@
       const summary = computeExecutiveSummaryRows();
       const rows = [
         ['ช่วงวันที่', `${summary.startDate} ถึง ${summary.endDate}`],
-        ['บุคลากร', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เช็กเข้า (ครั้ง)', 'เช็กออก (ครั้ง)', 'ลากิจ/ลาป่วย (ครั้ง)', 'ไปราชการ (ครั้ง)', 'คะแนนเปลี่ยนแปลงช่วงนี้', 'คะแนนสะสมเทอมปัจจุบัน']
+        ['บุคลากร', 'กลุ่มบริหาร/กลุ่มสาระ/ฝ่ายงาน', 'เช็กเข้า (ครั้ง)', 'เช็กออก (ครั้ง)', 'ลากิจ/ลาป่วย (ครั้ง)', 'ไปราชการ (ครั้ง)', 'คะแนนสะสมเทอมปัจจุบัน']
       ];
       summary.rows.forEach((r) => {
         rows.push([
@@ -4017,7 +4040,6 @@
           r.checkOutCount,
           r.leaveOnlyCount,
           r.officialTripCount,
-          r.periodPointsDelta,
           r.currentTermPoints
         ]);
       });
@@ -4072,7 +4094,6 @@
         'เช็กออก (ครั้ง)',
         'ลากิจ / ลาป่วย (ครั้ง)',
         'ไปราชการ (ครั้ง)',
-        'คะแนนเปลี่ยนแปลงช่วงนี้',
         `คะแนนสะสมเทอม (${activeTerm})`
       ];
 
@@ -4085,7 +4106,6 @@
         r.checkOutCount,
         r.leaveOnlyCount,
         r.officialTripCount,
-        r.periodPointsDelta,
         r.currentTermPoints
       ]);
 
@@ -4127,7 +4147,7 @@
 
     function renderSummaryTableRowsHtml(pageRows, startIdx) {
       if (!pageRows || pageRows.length === 0) {
-        return `<tr><td colspan="9" style="text-align:center; color:#64748B; padding:16px;">ไม่พบข้อมูลในช่วงวันที่ที่เลือก</td></tr>`;
+        return `<tr><td colspan="8" style="text-align:center; color:#64748B; padding:16px;">ไม่พบข้อมูลในช่วงวันที่ที่เลือก</td></tr>`;
       }
       return pageRows.map((r, idx) => {
         const deltaText = formatPointsText(r.periodPointsDelta);
@@ -4144,7 +4164,6 @@
             <td style="text-align:center; font-weight:600;">${r.checkOutCount}${formatTimeListHtml(r.checkOutTimes, r._isSingleDay)}</td>
             <td style="text-align:center; font-weight:600;">${r.leaveOnlyCount}</td>
             <td style="text-align:center; font-weight:600;">${r.officialTripCount}</td>
-            <td style="text-align:center; font-weight:700; color:${deltaColor};">${deltaText}</td>
             <td style="text-align:center; font-weight:700; color:#0284C7;">${r.currentTermPoints}</td>
           </tr>
         `;
@@ -4155,7 +4174,7 @@
       const schoolName = state.settings?.schoolName || 'โรงเรียนท่านครญาณวโรภาสอุทิศ';
       const activeTerm = getActiveTerm();
       const exportedAt = new Date().toLocaleString('th-TH');
-      const pages = paginateSummaryRows(summary.rows, 11, 14);
+      const pages = paginateSummaryRows(summary.rows, 16, 22);
       const totalPages = pages.length;
 
       let runningIndex = 0;
@@ -4230,7 +4249,6 @@
                   <th style="text-align:center;">เช็กออก</th>
                   <th style="text-align:center;">ลากิจ/ป่วย</th>
                   <th style="text-align:center;">ไปราชการ</th>
-                  <th style="text-align:center;">แต้มช่วงนี้</th>
                   <th style="text-align:center;">แต้มเทอมนี้</th>
                 </tr>
               </thead>
@@ -4297,7 +4315,7 @@
         const pageBlocks = [...container.querySelectorAll('.pdf-page-block')];
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
-          orientation: 'landscape',
+          orientation: 'portrait',
           unit: 'mm',
           format: 'a4'
         });
